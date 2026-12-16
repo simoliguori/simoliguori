@@ -44,7 +44,7 @@ const SOCIAL = [insta('instagram, av work', 'eccerobot', 'eccerobot'), insta('in
 const SEC = {
   about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head" role="img"></div><div class="bio"><p>simone liguori, funny man likes funny beep boop music</p>
     <h3>identity</h3><p>Name: Simone Liguori<br>Pronouns: he / they<br>Location: Napoli, IT</p>
-    <h3>skills</h3><p>multimedia · deconstructed club · electronic music · IDM · glitch · noise · generative visuals · real-time performance systems</p>
+    <h3>skills</h3><p>multimedia · deconstructed club · electronic music<br>IDM · glitch · noise · generative visuals<br>real-time performance systems</p>
     <h3>study</h3><p>Electronic music @ Conservatorio S. Pietro a Majella</p>
     <h3>tools</h3><p>Ableton Live · TouchDesigner · Max/MSP · DaVinci Resolve</p></div><div class="list top">${NOTES.map((n, i) => row(n.t, i, '→')).join('')}</div>` },
   portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(`<em>${String(i + 1).padStart(2, '0')}</em>${w.t}`, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
@@ -213,7 +213,11 @@ addEventListener('click', e => { const l = e.target.closest?.('a[target=_blank]'
 /* tastiera: su e giù dentro la colonna, invio o destra apre, backspace o sinistra torna. le stesse istruzioni stanno scritte a sinistra */
 const BK = ['backspace', 'back'], OP = [['↑↓', 'move'], ['↵', 'open'], BK], HINT = { 0: OP, 1: OP, 2: OP, 3: [['←→', 'photo'], ['↵', 'view'], BK] };
 const level = () => c2 ? (document.activeElement?.matches?.('.sheet .ph') ? 3 : 2) : c1 ? 1 : 0;
-let lv = -1; function hint() { const l = level(); if (l === lv) return; lv = l; keys.innerHTML = HINT[l].map(([k, t]) => `<span><b>${[...(k === 'backspace' ? [k] : k)].map(c => `<kbd data-k="${c}">${c}</kbd>`).join('')}</b><i>${t}</i></span>`).join(''); }
+/* frecce disegnate a pixel interi: la stessa punta da cinque per tutte, invio largo quanto la coppia su e giù */
+const PX = (() => { const svg = (w, h, P) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges"><path d="${P.map(([x, y, a, b]) => `M${x} ${y}h${a}v${b}h${-a}z`).join('')}"/></svg>`;
+  return { '↑': svg(5, 11, [[2, 0, 1, 11], [1, 1, 3, 1], [0, 2, 1, 1], [4, 2, 1, 1]]), '↓': svg(5, 11, [[2, 0, 1, 11], [1, 9, 3, 1], [0, 8, 1, 1], [4, 8, 1, 1]]), '←': svg(11, 5, [[0, 2, 11, 1], [1, 1, 1, 3], [2, 0, 1, 1], [2, 4, 1, 1]]), '→': svg(11, 5, [[0, 2, 11, 1], [9, 1, 1, 3], [8, 0, 1, 1], [8, 4, 1, 1]]),
+    '↵': svg(21, 7, [[0, 4, 21, 1], [20, 0, 1, 4], [1, 3, 1, 3], [2, 2, 1, 1], [2, 6, 1, 1]]) }; })();
+let lv = -1; function hint() { const l = level(); if (l === lv) return; lv = l; keys.innerHTML = HINT[l].map(([k, t]) => `<span><b${k === 'backspace' ? '' : ' class="px"'}>${(k === 'backspace' ? [k] : [...k]).map(c => `<kbd data-k="${c}">${PX[c] || c}</kbd>`).join('')}</b><i>${t}</i></span>`).join(''); }
 hint(); addEventListener('focusin', hint);
 const lit = k => { const b = $(`kbd[data-k="${k}"]`, keys); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); } };
 const stops = el => el === nav ? $$('button', nav) : $$('button:not(.back),a', el).filter(x => x.offsetParent);
@@ -227,7 +231,7 @@ addEventListener('keydown', e => {
   if (k === ' ' && open === 'demos' && c2) { e.preventDefault(); return DEMOS.toggle(work); }
   const enter = k0 === 'Enter' && k === 'ArrowRight'; const dir = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[k]; if (!dir) { if (k === 'Enter') lit('↵'); return; }
   e.preventDefault(); const at = box || c2 || c1 || nav, L = stops(at), i = L.indexOf(f); lit(enter ? '↵' : $(`kbd[data-k="${dir}"]`, keys) ? dir : dir === '←' ? 'backspace' : '↵');
-  if (k === 'ArrowDown' || k === 'ArrowUp') return focus(i < 0 ? (k === 'ArrowDown' ? L[0] : L[L.length - 1]) : L[(i + (k === 'ArrowDown' ? 1 : -1) + L.length) % L.length]);
+  if (k === 'ArrowDown' || k === 'ArrowUp') return focus(i < 0 ? (k === 'ArrowDown' || at === nav ? L[0] : L[L.length - 1]) : L[(i + (k === 'ArrowDown' ? 1 : -1) + L.length) % L.length]);
   const ph = f.matches?.('.ph') && box === c2;
   if (k === 'ArrowRight') {
     if (ph) return focus(L[i + 1]?.matches('.ph') ? L[i + 1] : null);
@@ -257,6 +261,8 @@ function shatter() {
   CRK.n = 10; CRK.v = Math.max(CRK.v, 9); CRK.j = 1; CRK.ph = 'fall'; CRK.t = clk(); CRK.off = 0; CRK.up = 0; if (DEMOS.state === 'play' || DEMOS.state === 'load') DEMOS.pause(); root.classList.add('fell'); mark2(null); SFX.play(0, 'shatter'); if (!CRK.seen) SFX.droneOn(5); nav.inert = true;
   drops = calm ? [] : letters.map(s => s.animate([{ transform: 'none' }, { transform: `translate(${(R() - .5) * 80}px,${innerHeight * 1.1}px) rotate(${(R() - .5) * 160}deg)` }], { duration: 620 + R() * 380, delay: R() * 260, easing: 'cubic-bezier(.6,0,1,.6)', fill: 'both' }));
 }
+/* su, un piano alla volta: controller, messaggio, sito */
+function rise() { if (CRK.ph !== 'pad') return climb(); if (VOID.busy) return; CRK.ph = 'void'; CRK.wait = 1; SFX.play(0, 'scan', .5, -1); VOID.unpad(); }
 function climb() { if (CRK.ph !== 'void' && CRK.ph !== 'pad' || VOID.busy) return; CRK.low = CRK.ph === 'pad' ? 0 : 1; if (VOID.done || CRK.ph === 'pad') CRK.seen = 1; CRK.ph = 'up'; CRK.t = clk(); VOID.close(); SFX.droneOff(1.6); SFX.play(0, 'rebuild', 2.1); drops.forEach(a => { a.playbackRate = -1; a.play(); a.pause(); }); }
 /* finito il messaggio, ancora giù: il controller, e da lì /egg */
 function pad() { if (CRK.ph !== 'void' || !VOID.done || !VOID.end) return; CRK.ph = 'pad'; CRK.t = clk(); SFX.play(0, 'scan', .5, 1); VOID.pad(climb, () => { location.href = local ? '../egg/' : 'https://eccerobot.xyz/egg/'; }); }
@@ -267,8 +273,8 @@ function glassTick(now, dt) { /* rende vero se lo schermo è già tutto vuoto */
   if (CRK.mend) { CRK.v = Math.max(0, CRK.v - dt * 4.5); CRK.n = Math.ceil(CRK.v); if (!CRK.n) { CRK.mend = 0; CRK.seed = R() * 250 | 0; } } else
   CRK.v += (CRK.n - CRK.v) * Math.min(1, dt * 9); if (Math.abs(CRK.n - CRK.v) < .01) CRK.v = CRK.n; CRK.j *= Math.pow(calm ? 0 : .22, dt); if (CRK.j < .01) CRK.j = 0; let f = 0; const t = (now - CRK.t) / 1000;
   if (CRK.ph === 'fall') { f = Math.min(1, t / T_OUT); CRK.sp = sm(t / 1.3) * (1 - .95 * sm((t - T_LAND() + 2.2) / 2.2)); CRK.heat = 0; CRK.lum = sm(t / .5) * (.50 + .50 * CRK.sp); if (t > T_LAND()) { CRK.ph = 'void'; VOID.open(climb, CRK.seen); } }
-  if (CRK.ph === 'void') { f = 1; CRK.heat += (VOID.heat - CRK.heat) * Math.min(1, dt * 1.1); CRK.sp = .05 + .16 * CRK.heat; CRK.lum = .52 + .48 * CRK.heat; }
-  if (CRK.ph === 'pad') { f = 1; CRK.sp = .12 + .62 * sm(t / .3) * (1 - sm((t - .8) / .9)); CRK.lum = (.52 + .48 * CRK.sp) * (1 - sm((t - .25) / 1.5)); }   /* il controller sta sul nero: la pioggia si spegne mentre arriva */
+  if (CRK.ph === 'void') { f = 1; CRK.heat += (VOID.heat - CRK.heat) * Math.min(1, dt * 1.1); CRK.sp = .05 + .16 * CRK.heat; CRK.lum += (.52 + .48 * CRK.heat - CRK.lum) * Math.min(1, dt * 2.2); }
+  if (CRK.ph === 'pad') { f = 1; CRK.sp = .12 + .5 * sm(t / .3) * (1 - sm((t - .5) / .6)); CRK.lum = (.52 + .48 * CRK.sp) * (1 - sm(t / 1.15)); }   /* prima la pioggia si spegne del tutto, poi sul nero arriva il controller */
   if (CRK.ph === 'up') { const a = calm ? .01 : .75, b = calm ? .02 : 2.1; f = t < a ? 1 : 1 - sm((t - a) / (b - a)); CRK.sp = sm(t / .4) * (1 - sm((t - a) / .6)); CRK.lum = (.52 + .48 * CRK.sp) * (1 - sm((t - b + .5) / .5)) * (CRK.low ? 1 : sm(t / .5)); if (t > a && drops.length && drops[0].playState === 'paused') drops.forEach(d => d.play()); if (t >= b) { CRK.ph = ''; CRK.n = 0; CRK.j = .8; CRK.last = now + 700; CRK.seed = R() * 250 | 0; CRK.heal = 1; drops.forEach(d => d.cancel()); drops = []; root.classList.remove('fell'); nav.inert = false; } }
   CRK.off += dt * (CRK.ph === 'up' ? -1 : 1) * (3 + 120 * CRK.sp); CRK.veil = (CRK.veil || 0) + ((CRK.ph === 'void' || CRK.ph === 'pad' ? 1 : 0) - (CRK.veil || 0)) * Math.min(1, dt * 1.6);
   if (!CRK.ph && !CRK.n && CRK.v < .05) { CRK.v = 0; CRK.heal = 0; } if (!CRK.heal || !st.ck) CRK.sd = CRK.seed;
@@ -276,10 +282,10 @@ function glassTick(now, dt) { /* rende vero se lo schermo è già tutto vuoto */
 }
 addEventListener('wheel', e => {
   const y = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), n = clk(), gap = n - CRK.ev, a = Math.abs(y), kick = gap > 140 || a >= 90 && gap > 24 || a > CRK.abs * 1.4; CRK.ev = n; CRK.abs = a; if (e.ctrlKey) return;   /* l'inerzia del trackpad non conta: solo i gesti */
-  if (y > 3 && kick) VOID.on ? pad() : crack(); if (VOID.on) { CRK.up = y < 0 && (VOID.done || CRK.ph === 'pad') && $('#void').scrollTop <= 0 ? CRK.up - y : 0; if (CRK.up > 260) { CRK.up = 0; climb(); } }
+  if (y > 3 && kick) VOID.on ? pad() : crack(); if (VOID.on) { CRK.up = y < 0 && (VOID.done || CRK.ph === 'pad') && $('#void').scrollTop <= 0 ? CRK.up - y : 0; if (gap > 140) CRK.wait = 0; if (CRK.wait) CRK.up = 0; if (CRK.up > 260) { CRK.up = 0; rise(); } }
 }, { passive: true });
-{ let y0 = 0, done = true, top = 0, end = false; addEventListener('touchstart', e => { y0 = e.touches[0].clientY; done = e.touches.length > 1; top = VOID.on ? $('#void').scrollTop : 0; end = VOID.end; }, { passive: true }); addEventListener('touchmove', e => { if (done) return; const d = e.touches[0].clientY - y0; if (VOID.on) { if (d > 110 && top <= 0 && (VOID.done || CRK.ph === 'pad')) { done = true; climb(); } else if (d < -42 && end) { done = true; pad(); } } else if (d < -42) { done = true; crack(); } }, { passive: true }); }
-addEventListener('keydown', e => { if (CRK.ph) { if (['Escape', 'Backspace', 'PageUp'].includes(e.key)) climb(); if (CRK.ph === 'pad') VOID.key(e); else if (['ArrowDown', 'PageDown', ' '].includes(e.key) && VOID.end) { e.preventDefault(); pad(); } if (!VOID.on) e.preventDefault(); e.stopImmediatePropagation(); } else if (e.key === 'PageDown') { e.preventDefault(); crack(); } }, true);
+{ let y0 = 0, done = true, top = 0, end = false; addEventListener('touchstart', e => { y0 = e.touches[0].clientY; done = e.touches.length > 1; { const b = VOID.on && CRK.ph !== 'pad' && $('#void'); top = b && b.scrollHeight - b.clientHeight > 160 ? b.scrollTop : 0; }   /* se il testo sborda appena, si risale da ovunque */ end = VOID.end; }, { passive: true }); addEventListener('touchmove', e => { if (done) return; const d = e.touches[0].clientY - y0; if (VOID.on) { if (d > 110 && top <= 0 && (VOID.done || CRK.ph === 'pad')) { done = true; rise(); } else if (d < -42 && end) { done = true; pad(); } } else if (d < -42) { done = true; crack(); } }, { passive: true }); }
+addEventListener('keydown', e => { if (CRK.ph) { if (['Escape', 'Backspace', 'PageUp'].includes(e.key)) { rise(); e.preventDefault(); } if (CRK.ph === 'pad') VOID.key(e); else if (['ArrowDown', 'PageDown', ' '].includes(e.key) && VOID.end) { e.preventDefault(); pad(); } if (!VOID.on) e.preventDefault(); e.stopImmediatePropagation(); } else if (e.key === 'PageDown') { e.preventDefault(); crack(); } }, true);
 
 /* ---------- ciclo ---------- */
 let last = 0, lt = 0, shrink = 0;

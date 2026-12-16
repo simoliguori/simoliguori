@@ -46,11 +46,13 @@ const VOID = (() => {
     d.querySelector('.up').onclick = back; const sn = d.querySelector('.sn');
     let pd = -1e4; sn.onpointerdown = e => { pd = performance.now(); const r = d.querySelector('.pw').getBoundingClientRect(), s = sn.getBoundingClientRect(), w = r.width, x = e.clientX - s.left, y = e.clientY - s.top; let m = w * .075, k = null; for (const b in AT) { const [l, t, W, H] = AT[b], q = Math.hypot((l + W / 2) / 100 * s.width - x, (t + H / 2) / 100 * s.height - y); if (q < m) { m = q; k = b; } } if (k) { e.preventDefault(); press(k); } };   /* sul telefono i tasti sono piccoli: vale il più vicino al dito */
     sn.onclick = e => { if (!e.detail && performance.now() - pd > 800 && e.target.dataset.b) press(e.target.dataset.b); };
-    document.body.append(d); await Promise.race([d.querySelector('img').decode().catch(() => {}), sleep(2500)]); if (dev !== d) return; void d.offsetWidth; d.classList.add('in'); fire = go;
+    document.body.append(d); await Promise.all([sleep(1250), Promise.race([d.querySelector('img').decode().catch(() => {}), sleep(2500)])]); if (dev !== d) return; void d.offsetWidth; d.classList.add('in'); fire = go;
   }
   return {
     pad, get busy() { return !!dev && !fire && step >= K.length; },
     key(e) { const k = KEY[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!k || e.repeat || k === 'start' && document.activeElement?.dataset?.b || document.activeElement?.matches?.('#pad .up') && k === 'start') return; e.preventDefault(); press(k); },
+    /* dal controller si torna al messaggio, che resta scritto tutto */
+    unpad() { if (!dev || !box) return; const d = dev; dev = fire = null; d.inert = true; d.classList.remove('in'); setTimeout(() => d.remove(), 1500); box.classList.remove('gone'); done = true; box.focus({ preventScroll: true }); },
     get heat() { return heat; }, get done() { return done; }, get end() { return !!box && box.scrollTop + box.clientHeight >= box.scrollHeight - 6; },
     get on() { return !!box; },
     open(back, all) {
