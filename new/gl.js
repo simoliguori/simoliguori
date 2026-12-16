@@ -245,7 +245,7 @@ const GLX = (() => {
   const HVS = `#version 300 es
   precision highp float;
   layout(location=0) in vec4 a;layout(location=1) in vec4 b;
-  uniform vec4 view;uniform float yaw,pit,form,size,t,kick,bias,solid;uniform int M,pre;
+  uniform vec4 view;uniform float yaw,pit,form,size,t,kick,bias,solid,grain;uniform int M,pre;
   out float d;
   float h(float n){return fract(sin(n*127.1)*43758.5453);}
   float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -253,15 +253,17 @@ const GLX = (() => {
     return mix(mix(mix(Q(0,0,0),Q(1,0,0),f.x),mix(Q(0,1,0),Q(1,1,0),f.x),f.y),mix(mix(Q(0,0,1),Q(1,0,1),f.x),mix(Q(0,1,1),Q(1,1,1),f.x),f.y),f.z);}
   void main(){
     float cy=cos(yaw),sy=sin(yaw),cp=cos(pit),sp=sin(pit);
-    vec3 p=a.xyz,n=b.xyz;float r=b.w,f=clamp(form*1.7-r*.7,0.,1.);f=f*f*(3.-2.*f);
+    vec3 p=a.xyz,n=b.xyz;float r=b.w,I=float(gl_InstanceID);
+    if(I>.5){r=fract(r*7.31+I*.37);vec3 g=vec3(h(r*211.),h(r*223.),h(r*227.))-.5;p+=(g-n*dot(g,n))*grain;}   /* ogni punto ne semina altri accanto: grana più fine, stesso file */
+    float f=clamp(form*1.7-r*.7,0.,1.);f=f*f*(3.-2.*f);
     float k=1.-f;
     vec3 p0=p;
-    p+=n*sin(t*1.3+r*40.)*.006;
-    /* la scansione è guasta: superficie mossa a chiazze, buchi, punti che colano in colonna */
+    p+=n*sin(t*1.3+r*40.)*.003;
+    /* la scansione è appena guasta: il puntinato resta pulito, i toni sono quelli delle foto */
     float nz=n3(p*3.1+vec3(0,t*.05,0)),nf=n3(p*11.+7.),q=h(r*313.);
-    p+=n*((nz-.5)*.050+(nf-.5)*.026)+(vec3(h(r*17.),h(r*29.),h(r*43.))-.5)*(.007+.050*smoothstep(.62,.82,nz)*step(.60,q));
-    float hole=smoothstep(.62,.80,n3(p*4.3+31.))*.55;
-    float col=h(floor(p.x*46.)+3.);if(col>.74&&q>.90)p.y-=pow(h(r*71.),2.5)*(.10+.38*(col-.70)/.30);
+    p+=n*(nz-.5)*.012;
+    float hole=smoothstep(.62,.80,n3(p*4.3+31.))*.12;
+    float col=h(floor(p.x*46.)+3.);bool loose=false;if(col>.84&&q>.97){loose=solid<.5;p.y-=pow(h(r*71.),2.5)*(.10+.38*(col-.70)/.30);}
     if(solid>.5){p=p0;hole=-1.;}   /* nuda: com'è davvero il modello, senza guasti */
     p=vec3(cy*p.x+sy*p.z,p.y,-sy*p.x+cy*p.z);n=vec3(cy*n.x+sy*n.z,n.y,-sy*n.x+cy*n.z);
     p=vec3(p.x,cp*p.y-sp*p.z,sp*p.y+cp*p.z);n=vec3(n.x,cp*n.y-sp*n.z,sp*n.y+cp*n.z);
@@ -271,11 +273,11 @@ const GLX = (() => {
     /* righe di quadro slittate, sempre le stesse */
     float ln=floor(p.y*34.),sl=floor(p.y*5.5+.3);if(solid<.5)p.x+=(h(ln)-.5)*.014+(h(ln+50.)>.91?(h(ln+9.)-.5)*.15:0.)+(h(sl+4.)>.72?(h(sl)-.5)*.07:0.);
     float bd=floor(p.y*16.+t*9.);if(h(bd)<kick*.5)p.x+=(h(bd+3.)-.5)*.5*kick;
-    float stray=step(.975,h(r*777.))*(1.-solid);p+=stray*vec3(pow(abs(h(r*3.)-.5)*2.,3.)*sign(h(r*3.)-.5)*.75,(h(r*5.)-.5)*.10,0);
+    float stray=step(.998,h(r*777.))*(1.-solid);p+=stray*vec3(pow(abs(h(r*3.)-.5)*2.,3.)*sign(h(r*3.)-.5)*.75,(h(r*5.)-.5)*.10,0);
     d=min(1.,abs(a.w)*(.80+.50*h(r*191.)));if((n.z<.04&&a.w>=0.)||h(r*83.)<hole)d=-1.;
     if(solid>.5&&n.z>.02){float l=max(0.,dot(normalize(n),normalize(vec3(-.35,.5,.8))));d=1.-(.10+.82*l)*(1.-.38*abs(a.w));}
     gl_Position=vec4(view.xy+p.xy*view.zw,-p.z*.3+(pre==1?bias:0.),1);
-    gl_PointSize=pre==1?size*(bias>.03?4.4:3.6):size;if(solid>.5)gl_PointSize=size*3.2;if(pre==1&&(f<.98||a.w<0.))gl_Position.z=2.;
+    gl_PointSize=pre==1?size*(bias>.03?4.4:3.6):size*.72;if(solid>.5)gl_PointSize=size*3.2;if(pre==1&&(f<.98||a.w<0.||loose||stray>.5))gl_Position.z=2.;
   }`;
   const HFS = `#version 300 es
   precision highp float;precision highp int;in float d;uniform vec3 ink;uniform int pre;out vec4 o;
@@ -406,9 +408,9 @@ const GLX = (() => {
       const u = Math.min(w / head.box[0], h / head.box[1]), X = cv.width, Y = cv.height;
       gl.enable(gl.SCISSOR_TEST); gl.scissor(x * dpr, Y - (y + h) * dpr, w * dpr, h * dpr);
       gl.enable(gl.DEPTH_TEST); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindVertexArray(head.v);
-      const o = { view: [(x + w / 2) / vw * 2 - 1, 1 - (y + h * head.box[2]) / vh * 2, u / vw * 2, u / vh * 2], yaw: s.yaw, pit: s.pitch, form: s.headForm, size: Math.max(head.box[3] ? 1.15 : 1.5, u / (head.box[3] || 100)) * dpr, bias: head.box[3] ? .032 : .02, t, kick: s.kick, solid: s.solid ? 1 : 0, M, ink: s.red > .5 ? [1, .23, .21] : [1, 1, 1] };
+      const o = { view: [(x + w / 2) / vw * 2 - 1, 1 - (y + h * head.box[2]) / vh * 2, u / vw * 2, u / vh * 2], yaw: s.yaw, pit: s.pitch, form: s.headForm, size: Math.max(head.box[3] ? 1.15 : 1.5, u / (head.box[3] || 100)) * dpr, bias: head.box[3] ? .032 : .02, t, kick: s.kick, solid: s.solid ? 1 : 0, grain: head.box[4] || .022, M, ink: s.red > .5 ? [1, .23, .21] : [1, 1, 1] };
       gl.colorMask(false, false, false, false); set(P.head, { ...o, pre: 1 }); gl.drawArrays(gl.POINTS, 0, head.n);
-      gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); set(P.head, { ...o, pre: 0 }); gl.drawArrays(gl.POINTS, 0, head.n);
+      gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); set(P.head, { ...o, pre: 0 }); gl.drawArraysInstanced(gl.POINTS, 0, head.n, s.solid ? 1 : 2);
       gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.SCISSOR_TEST);
     }
   }

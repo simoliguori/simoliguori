@@ -19,10 +19,12 @@ const WORKS = [
   { t: 'resonant bends', k: 'live', y: '2025', g: 'nema', html: () => spec({ what: 'realtime audio-responsive visuals, improvised', with: a(IG + 'nemaensemble/', 'nema ensemble'), where: `Spazio Arena, Avellino<br>Contemporary Speech, ${a('https://progettosonora.it', 'Progetto Sonora')}`, when: 'october 5, 2025', tools: 'touchdesigner', watch: a(YT, 'full performance') }) + sheet('nema', 'resonant bends, projection', 0, 3) + `
     <p>A concert-project conceived by NEMA Ensemble exploring timbre as a generative force of musical form. It unfolds as a continuous perceptual journey, listening guided by evolving sonic qualities rather than themes or narratives.</p>` + sheet('nema', 'resonant bends, poster', 3, 4) },
   { t: 'last resort', k: 'live', y: '2022', g: 'last', html: () => spec({ what: 'session guitarist', with: 'demoncandy × demoni caramella', where: `${a(IG + 'lastresortstudio/', 'Last Resort Studio')}, opening night<br>Via Carlo De Marco 30, Napoli`, when: 'november 26, 2022' }) + sheet('last', 'last resort, live', 0, 6) + `
-    <p>With the band I re-shaped the beats produced by ${a(IG + 'mr.m0nk3y/', 'Mr. Monkey')} into a rock, analog live arrangement.</p>` + sheet('last', 'last resort, poster', 6, 7) },
-  { t: 'demos', k: 'sound', y: '22-24', html: () => spec({ what: 'unmixed and unmastered sound experimentation, in chronological order', listen: `${a('https://soundcloud.com/eccerobot/sets/demo', 'soundcloud')}<br>${a('https://eccerobot.bandcamp.com/', 'bandcamp')}` }) }
+    <p>With the band I re-shaped the beats produced by ${a(IG + 'mr.m0nk3y/', 'Mr. Monkey')} into a rock, analog live arrangement.</p>` + sheet('last', 'last resort, poster', 6, 7) }
 ];
 const row = (t, i, m = '') => `<button class="r" data-w="${i}" aria-expanded="false"><span>${t}</span>${m && `<i>${m}</i>`}</button>`, out = (h, t) => `<a class="r" href="${h}" target="_blank" rel="noopener"><span>${t}</span><i>↗</i></a>`;
+/* bandcamp non c'è ancora: spento, e al passaggio lo dice */
+const SOON = `<button class="r soon" aria-disabled="true" aria-label="bandcamp, soon"><span>bandcamp</span><i>soon(tm)</i></button>`;
+const demoList = () => { let y = ''; return DEMOS.L.map((t, i) => (t.y === y ? '' : `<p class="k">${(y = t.y) === '22-24' ? '2022-24, unmixed and unmastered' : y}</p>`) + row(`<em>${String(t.n).padStart(2, '0')}</em>${t.t}`, i, DEMOS.mm(t.ms))).join(''); };
 /* sottomenu di about */
 const NOTES = [
   { t: 'statement', html: () => `
@@ -47,10 +49,11 @@ const NOTES = [
     <article class="paper" aria-live="polite"></article>` }
 ];
 const SEC = {
-  about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head, drag to turn" role="img"></div><div class="which hv" role="group" aria-label="Head view"><button data-hv="0">cloud</button><button data-hv="1">solid</button></div><div class="bio">
+  about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head, drag to turn" role="img"></div><div class="which hv"><span role="group" aria-label="Scan"><button data-sc="1">scan 1</button><button data-sc="2">scan 2</button></span><span role="group" aria-label="Head view"><button data-hv="0">cloud</button><button data-hv="1">solid</button></span></div><div class="bio">
     <p>Simone Liguori, Napoli. he / they<br>Electronic music at Conservatorio San Pietro a Majella.</p><p>mi·rài is the sound, ecce robot is the image.</p></div><div class="list top">${NOTES.map((n, i) => row(n.t, i, '→')).join('')}</div>` },
   portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(`<em>${String(i + 1).padStart(2, '0')}</em>${w.t}`, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
-  links: { html: () => `<div class="list">${out(IG + 'eccerobot', 'instagram, av work')}${out(IG + 'mi.rai____', 'instagram, personal')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${out('https://eccerobot.bandcamp.com/', 'bandcamp')}</div>` },
+  demos: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
+  links: { html: () => `<div class="list">${out(IG + 'eccerobot', 'instagram, av work')}${out(IG + 'mi.rai____', 'instagram, personal')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
   guestbook: { html: () => `<div class="list"><p class="k">This version doesn't take messages yet. The guestbook is open on the current site.</p>${out('https://eccerobot.xyz/', 'eccerobot.xyz')}</div>` }
 };
 
@@ -126,25 +129,25 @@ function scramble(el) { // solo testi brevi, restano leggibili a fine corsa
 }
 function emit(el) {
   if (calm) return;
-  $$('.r,p,figure,.ph,dt,dd,h3,h1,h2,li', el).forEach((e, i) => {
+  $$('.r,p,figure,.ph,.cv,.ct,dt,dd,h3,h1,h2,li', el).forEach((e, i) => {
     if (i > 60) return; const d = 160 + Math.min(i, 26) * 30, m = st.mode, f = m === 0 ? [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }] : m === 1 ? [{ transform: `translateX(${i % 2 ? 70 : -70}px)`, clipPath: i % 2 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { transform: 'none', clipPath: 'inset(0 0 0 0)' }] : [{ transform: 'translateY(-34px) scaleY(3.4)', clipPath: 'inset(0 0 100% 0)', transformOrigin: 'top' }, { transform: 'none', clipPath: 'inset(0 0 0 0)', transformOrigin: 'top' }];
     e.animate(f, { duration: m === 0 ? 300 : 420, delay: d, fill: 'backwards', easing: m === 0 ? 'steps(8)' : 'cubic-bezier(.2,.8,.2,1)' });
     if (e.matches('.r')) setTimeout(() => scramble($('span', e)), d);
   });
 }
 const kill = el => { if (!el) return; el.inert = true; reveal(el, true).then(() => el.remove()); };
-function closeWork() { if (c2) root.dataset.open = 1; setTimeout(hint); kill(c2); c2 = work = null; if (c1) $$('.r[data-w]', c1).forEach(b => b.setAttribute('aria-expanded', false)); }
+function closeWork() { if (c2) root.dataset.open = 1; setTimeout(nowPlaying); setTimeout(hint); kill(c2); c2 = work = null; if (c1) $$('.r[data-w]', c1).forEach(b => b.setAttribute('aria-expanded', false)); }
 function close() { closeWork(); setTimeout(hint); kill(c1); c1 = open = null; delete root.dataset.open; $$('nav button').forEach(b => b.setAttribute('aria-expanded', false)); }
 function mk(cls, html) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; document.body.insertBefore(d, $('#set')); reveal(d); emit(d); return d; }
 function openSec(k) {
   if (open === k) return close(); close(); open = k; $(`nav [data-k=${k}]`).setAttribute('aria-expanded', true);
   c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← mi·rài</button>` + SEC[k].html()); c1.setAttribute('aria-label', k); $('.back', c1).onclick = close; root.dataset.open = 1; SFX.play(st.mode, 'ui');
   $$('.r[data-w]', c1).forEach(b => b.onclick = () => openWork(+b.dataset.w)); hint();
-  if (k === 'about') { loadHead(); const hv = v => { st.solid = v; $$('[data-hv]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.hv === v)); }; hv(st.solid || 0); $$('[data-hv]', c1).forEach(b => b.onclick = () => { hv(+b.dataset.hv); SFX.play(st.mode, 'ui'); }); const h = $('.head', c1); let g = null; h.onpointerdown = e => { g = e.clientX; grab = true; h.setPointerCapture(e.pointerId); }; h.onpointermove = e => { if (g !== null) { yawOff = cl(yawOff + (e.clientX - g) * .006, ...YAW); g = e.clientX; } }; h.onpointerup = h.onpointercancel = () => { g = null; grab = false; }; }
+  if (k === 'about') { loadHead(); const hv = v => { st.solid = v; $$('[data-hv]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.hv === v)); }; hv(st.solid || 0); $$('[data-sc]', c1).forEach(b => b.onclick = () => { if (+b.dataset.sc === scan) return; scan = store.scan = +b.dataset.sc; save(); SFX.play(st.mode, 'ui'); loadHead(); }); $$('[data-hv]', c1).forEach(b => b.onclick = () => { hv(+b.dataset.hv); SFX.play(st.mode, 'ui'); }); const h = $('.head', c1); let g = null; h.onpointerdown = e => { g = e.clientX; grab = true; h.setPointerCapture(e.pointerId); }; h.onpointermove = e => { if (g !== null) { yawOff = cl(yawOff + (e.clientX - g) * .006, ...YAW); g = e.clientX; } }; h.onpointerup = h.onpointercancel = () => { g = null; grab = false; }; }
 }
 function openWork(i) {
-  if (work === i) return closeWork(); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'portfolio' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
-  c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${num}</i></h2>` + w.html() + (num ? `<div class="pn"><button data-go="${pv}">← ${P[pv].t}</button><button data-go="${nx}">${P[nx].t} →</button></div>` : ''));
+  if (work === i) return closeWork(); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'demos' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'about' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
+  c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${num}</i></h2>` + (w.html ? w.html() : DEMOS.html(i)) + (w.html && num ? `<div class="pn"><button data-go="${pv}">← ${P[pv].t}</button><button data-go="${nx}">${P[nx].t} →</button></div>` : ''));
   c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = closeWork; root.dataset.open = 2; SFX.play(st.mode, 'ui'); hint();
   c2.onclick = e => {
     const b = e.target.closest('button,a[href^="#"]'); if (!b) return;
@@ -154,8 +157,18 @@ function openWork(i) {
     else if (b.dataset.src) { const L = $$('.ph', c2); view(L.map(x => ({ lo: 'paper/' + x.dataset.src, alt: $('img', x).alt, cap: $('img', x).alt })), L.indexOf(b), 'jumping is not a crime', b); }
     else if (b.dataset.g) view(SHOTS[b.dataset.g].map(([f, hi, , , mb], j) => ({ lo: IMG + f, hi: hi && 'hi/' + hi, mb, alt: `${w.t}, photo ${j + 1}` })), +b.dataset.i, w.t, b);
   };
+  if (open === 'demos') { DEMOS.mount(c2, i); if (DEMOS.state === 'play' && DEMOS.cur !== i) DEMOS.play(i); } nowPlaying();
   if (w.t === 'paper') paper(store.lang === 'it' ? 'it' : 'en');
 }
+/* se un brano suona e non si sta guardando la sua pagina, resta scritto in basso a sinistra */
+const np = document.createElement('div'); np.className = 'np'; np.hidden = true; np.innerHTML = '<button data-np="go"></button><button data-np="pp">pause</button>'; $('#set').prepend(np);
+function nowPlaying() {
+  const D = DEMOS, on = D.cur >= 0 && D.state !== 'idle' && !(open === 'demos' && work === D.cur); np.hidden = !on; root.classList.toggle('playing', on); if (!on) return;
+  const [g, p] = np.children, t = D.L[D.cur].t; if (g.textContent !== t) g.textContent = t; g.setAttribute('aria-label', `now playing ${t}, open`); p.textContent = D.state === 'play' || D.state === 'load' ? 'pause' : 'play';
+}
+np.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.np === 'pp') return DEMOS.toggle(DEMOS.cur); if (open !== 'demos') openSec('demos'); if (work !== DEMOS.cur) openWork(DEMOS.cur); };
+/* finito un brano parte il successivo: se si sta guardando quello vecchio, la pagina lo segue */
+let heard = -1; DEMOS.subs.add(() => { if (heard !== DEMOS.cur) { const was = heard; heard = DEMOS.cur; if (open === 'demos' && work === was && was !== -1) return openWork(heard); } nowPlaying(); });
 const view = (l, i, title, from) => VIEW.open(l, i, { title, sfx: (n, ...x) => SFX.play(0, n, ...x) });
 /* il paper intero, testo identico all'originale: si carica solo quando lo si apre */
 function paper(l) {
@@ -163,8 +176,11 @@ function paper(l) {
   if (typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'paper.js'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The paper didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
 }
 /* la testa si carica una volta sola */
-let headState = 0;
-function loadHead() { st.headForm = 0; if (!GLX || headState) return; headState = 1; scanHead((p, a) => GLX.useHead(GLX.setHead(p, a, [2.2, 2.78, .50, 128])), () => { headState = 0; }); }
+let scan = store.scan === 2 ? 2 : 1; const HEADS = {};   /* due teste, stesso viso: 1 capelli dalle foto, 2 capelli a ciocche. la seconda si scarica solo se la si sceglie */
+function loadHead() {
+  st.headForm = 0; if (c1) $$('[data-sc]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.sc === scan)); if (!GLX) return; const k = scan, H = HEADS[k]; if (H && H !== 1) { $('.head.wait')?.classList.remove('wait'); return GLX.useHead(H); } GLX.useHead(null); if (c1) $('.head', c1).classList.add('wait'); if (H) return; HEADS[k] = 1;
+  scanHead(k, (p, a) => { HEADS[k] = GLX.setHead(p, a, [2.2, 2.78, .50, 128, k === 2 ? .007 : .022]); if (scan === k) { st.headForm = 0; $('.head.wait')?.classList.remove('wait'); GLX.useHead(HEADS[k]); } }, () => { delete HEADS[k]; $('.head.wait')?.classList.remove('wait'); });
+}
 nav.onclick = e => { const b = e.target.closest('button'); if (b) openSec(b.dataset.k); };
 const YAW = [-.46, .42]; let yawOff = .36, grab = false, mx = 0, my = 0;   /* posa di riposo e i due limiti */
 addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
@@ -173,7 +189,7 @@ for (const v of ['#hit', '#gl']) $(v).onclick = () => { if (intro || melting) re
 
 /* fascia */
 if (matchMedia('(hover:hover)').matches) addEventListener('pointerover', e => {
-  const r = e.target.closest('nav button,.r'); if (!r) { band.classList.remove('on'); return; }
+  const r = e.target.closest('nav button,.r:not(.soon)'); if (!r) { band.classList.remove('on'); return; }
   const b = r.getBoundingClientRect(); if (band._r !== r || !band.classList.contains('on')) { band._r = r; band.style.transition = 'none'; band.classList.remove('on'); band.style.left = b.left + 'px'; band.style.top = b.top + 'px'; band.style.height = b.height + 'px'; void band.offsetWidth; band.style.transition = ''; band.classList.add('on'); SFX.play(st.mode, 'tick'); }
 });
 
@@ -190,6 +206,7 @@ addEventListener('keydown', e => {
   if (st.hold || intro || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key, f = document.activeElement, box = c2 && c2.contains(f) ? c2 : c1 && c1.contains(f) ? c1 : nav.contains(f) ? nav : $('#set').contains(f) ? $('#set') : null;
   if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); lit('back'); if (c2) { const r = $(`.r[data-w="${work}"]`, c1); closeWork(); focus(r); } else if (c1) { const b = $(`nav [data-k=${open}]`); close(); focus(b); } return; }
+  if (k === ' ' && open === 'demos' && c2 && !$('#set').contains(f)) { e.preventDefault(); return DEMOS.toggle(work); }
   const dir = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[k]; if (!dir) { if (k === 'Enter') lit('↵'); return; }
   e.preventDefault(); const at = box || c2 || c1 || nav, L = stops(at), i = L.indexOf(f); lit(dir === '←' && !$('kbd[data-k="←"]', keys) ? 'back' : dir);
   if (k === 'ArrowDown' || k === 'ArrowUp') return focus(i < 0 ? (k === 'ArrowDown' ? L[0] : L[L.length - 1]) : L[(i + (k === 'ArrowDown' ? 1 : -1) + L.length) % L.length]);
@@ -210,7 +227,7 @@ const colour = c => { root.dataset.colour = c; $$('#set [data-colour]').forEach(
 $$('#set [data-colour]').forEach(b => b.onclick = () => { colour(b.dataset.colour); SFX.play(st.mode, 'ui'); });
 /* suono acceso di base: il browser lo lascia partire solo dopo il primo gesto */
 const snd = on => { SFX.set(on); $('#snd').setAttribute('aria-pressed', on); store.sound = on; save(); };
-$('#snd').onclick = () => { const on = !SFX.on; snd(on); if (on) play(st.mode); };
+$('#snd').onclick = () => { const on = !SFX.on; snd(on); if (!on && DEMOS.state === 'play') DEMOS.pause(); if (on) play(st.mode); };
 for (const ev of ['pointerup', 'click', 'keydown']) addEventListener(ev, () => SFX.unlock(), { capture: true });
 
 /* ---------- ciclo ---------- */
@@ -265,7 +282,7 @@ async function preload() {
   add(110, () => {});                                                                  /* il codice: se siamo qui c'è già */
   add(40, async () => { const l = $('#fnt'); if (l && l.media !== 'all') await new Promise(r => { l.addEventListener('load', r); l.addEventListener('error', r); }); await document.fonts.load('400 11px "JetBrains Mono"'); });
   if (!(navigator.connection && navigator.connection.saveData)) {
-    if (GLX) add(1970, async up => { const r = await fetch('scan-1.js?v=2'); if (!r.ok) return; const rd = r.body.getReader(), td = new TextDecoder(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(td.decode(value, { stream: true })); n += value.length; up(n / 2017369); } const s = parts.join(''), i = s.indexOf('"') + 1; SCANS[1] = s.slice(i, s.indexOf('"', i)); });
+    if (GLX) add(1571, async up => { const r = await fetch('scan-1.js?v=4'); if (!r.ok) return; const rd = r.body.getReader(), td = new TextDecoder(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(td.decode(value, { stream: true })); n += value.length; up(n / 1609681); } const s = parts.join(''), i = s.indexOf('"') + 1; SCANS[1] = s.slice(i, s.indexOf('"', i)); });
     for (const k in SHOTS) for (const s of SHOTS[k]) add(62, () => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = IMG + s[0]; }));
   }
   let over = false; const bar = () => { shown += (got / tot - shown) * .35; if (over) shown = 1; const p = Math.round(shown * 100); el.style.setProperty('--p', (Math.ceil(shown * 32) / 32).toFixed(3)); el.lastChild.textContent = String(p).padStart(2, '0') + '%'; el.setAttribute('aria-valuenow', p); }, iv = setInterval(bar, 50);

@@ -53,12 +53,13 @@ const SFX = (() => {
     }
   ];
   return {
+    duck: false,   /* mentre suona un brano l'interfaccia sta zitta */
     get on() { return on; },
     set(v) { on = v; if (on && live) init(); if (master) master.gain.setTargetAtTime(on ? LEVEL : 0, ac.currentTime, .02); },
     prepare() { if (on) init(); },
     /* pronto = l'audio scorre davvero: l'intro aspetta questo, così suono e immagine partono insieme */
     async ready() { this.unlock(); if (!on) return; const t = ac.currentTime, end = performance.now() + 1500; while (performance.now() < end && !(ac.state === 'running' && ac.currentTime > t)) await new Promise(r => setTimeout(r, 12)); },
     unlock() { live = true; if (!on) return; init(); if (ac.state !== 'running') ac.resume(); },
-    play(m, what, ...a) { if (!on || !live) return; if (what === 'tick') { const n = performance.now(); if (n - lastTick < 45) return; lastTick = n; } init(); const go = () => (V[m][what] ? V[m] : V[0])[what](...a); if (ac.state === 'running') go(); else ac.resume().then(go, () => {}); }
+    play(m, what, ...a) { if (!on || !live || this.duck && /^(tick|ui|jolt|burst|drip|spawn|fine|scan)$/.test(what)) return; if (what === 'tick') { const n = performance.now(); if (n - lastTick < 45) return; lastTick = n; } init(); const go = () => (V[m][what] ? V[m] : V[0])[what](...a); if (ac.state === 'running') go(); else ac.resume().then(go, () => {}); }
   };
 })();
