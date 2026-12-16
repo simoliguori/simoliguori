@@ -52,7 +52,7 @@ const NOTES = [
 const insta = (t, u) => ({ t, html: () => spec({ account: a(IG + u + '/', '@' + u) }) + `<div class="igw"><div class="ig"><iframe src="${IG}${u}/embed/" title="latest posts by ${u} on instagram" tabindex="-1" scrolling="no" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('in')"></iframe></div></div><p><a href="${IG}${u}/" target="_blank" rel="noopener">open on instagram ↗</a></p>` });
 const SOCIAL = [insta('instagram, av work', 'eccerobot'), insta('instagram, personal', 'mi.rai____')];
 const SEC = {
-  about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head, drag to turn" role="img"></div><div class="which hv"><span role="group" aria-label="Head view"><button data-hv="0">cloud</button><button data-hv="1">solid</button></span><span role="group" aria-label="Hair">hair ${Object.keys(HEADF).map(k => `<button data-hair="${k}">${k}</button>`).join('')}</span></div><div class="bio">
+  about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head, drag to turn" role="img"></div><div class="which hv"><span role="group" aria-label="Head view"><button data-hv="0">cloud</button><button data-hv="1">solid</button></span></div><div class="bio">
     <p>Simone Liguori, Napoli. he / they<br>Electronic music at Conservatorio San Pietro a Majella.</p><p>mi·rài is the sound, ecce robot is the image.</p></div><div class="list top">${NOTES.map((n, i) => row(n.t, i, '→')).join('')}</div>` },
   portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(`<em>${String(i + 1).padStart(2, '0')}</em>${w.t}`, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
   demos: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
@@ -146,7 +146,7 @@ function openSec(k) {
   if (open === k) return close(); close(); open = k; $(`nav [data-k=${k}]`).setAttribute('aria-expanded', true);
   c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← mi·rài</button>` + SEC[k].html()); c1.setAttribute('aria-label', k); $('.back', c1).onclick = close; root.dataset.open = 1; SFX.play(st.mode, 'ui');
   $$('.r[data-w]', c1).forEach(b => b.onclick = () => openWork(+b.dataset.w)); hint();
-  if (k === 'about') { loadHead(true); if (!(navigator.connection && navigator.connection.saveData)) setTimeout(restHeads, 1500); $$('[data-hair]', c1).forEach(b => b.onclick = () => { if (b.dataset.hair === hair) return; hair = store.hair = b.dataset.hair; save(); SFX.play(st.mode, 'ui'); loadHead(); }); const hv = v => { st.solid = v; c1.classList.toggle('sol', !!v); $$('[data-hv]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.hv === v)); }; hv(st.solid || 0); $$('[data-hv]', c1).forEach(b => b.onclick = () => { hv(+b.dataset.hv); SFX.play(st.mode, 'ui'); }); const h = $('.head', c1); let g = null; h.onpointerdown = e => { g = e.clientX; grab = true; h.setPointerCapture(e.pointerId); }; h.onpointermove = e => { if (g !== null) { yawOff = cl(yawOff + (e.clientX - g) * .006, ...YAW); g = e.clientX; } }; h.onpointerup = h.onpointercancel = () => { g = null; grab = false; }; }
+  if (k === 'about') { loadHead(); const hv = v => { st.solid = v; c1.classList.toggle('sol', !!v); $$('[data-hv]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.hv === v)); }; hv(st.solid || 0); $$('[data-hv]', c1).forEach(b => b.onclick = () => { hv(+b.dataset.hv); SFX.play(st.mode, 'ui'); }); const h = $('.head', c1); let g = null; h.onpointerdown = e => { g = e.clientX; grab = true; h.setPointerCapture(e.pointerId); }; h.onpointermove = e => { if (g !== null) { yawOff = cl(yawOff + (e.clientX - g) * .006, ...YAW); g = e.clientX; } }; h.onpointerup = h.onpointercancel = () => { g = null; grab = false; }; }
 }
 function openWork(i) {
   if (work === i) return closeWork(); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'demos' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'about' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
@@ -184,17 +184,11 @@ function paper(l) {
 }
 /* la testa si carica una volta sola */
 const HEAD = [2.2, 2.78, .50, 128, .007];   /* riquadro e grana */
-let hair = HEADF[store.hair] ? store.hair : 'clean', coming = null; const HEADS = {};
-/* la prima testa si forma, le altre si scambiano all'istante: così si confrontano. una richiesta per volta */
-async function loadHead(first) {
-  if (first) st.headForm = 0; if (c1) $$('[data-hair]', c1).forEach(b => b.setAttribute('aria-pressed', b.dataset.hair === hair)); if (!GLX) return;
-  if (HEADS[hair]) { GLX.useHead(HEADS[hair]); return $('.head.wait')?.classList.remove('wait'); }
-  if (!GLX.head) $('.head', c1)?.classList.add('wait'); if (coming) return; const k = coming = hair;
-  await new Promise(r => scanHead(k, (p, a) => { if (!GLX.head) st.headForm = 0; HEADS[k] = GLX.setHead(p, a, HEAD); r(); }, r)); self.TESTA = null; coming = null;
-  if (HEADS[k] || hair !== k) loadHead(); else $('.head.wait')?.classList.remove('wait');
+let asked = false;
+function loadHead() {
+  st.headForm = 0; if (!GLX || GLX.head) return; $('.head', c1).classList.add('wait'); if (asked) return; asked = true; const end = () => $('.head.wait')?.classList.remove('wait');
+  scanHead((p, a) => { GLX.setHead(p, a, HEAD); self.TESTA = null; st.headForm = 0; end(); }, () => { asked = false; end(); });
 }
-/* aperta about, le altre due arrivano in silenzio */
-async function restHeads() { for (const k in HEADF) { while (coming) await new Promise(r => setTimeout(r, 200)); if (HEADS[k] || !GLX || open !== 'about') continue; coming = k; await new Promise(r => scanHead(k, (p, a) => { const old = GLX.head; HEADS[k] = GLX.setHead(p, a, HEAD); GLX.useHead(old); r(); }, r)); self.TESTA = null; coming = null; loadHead(); } }
 nav.onclick = e => { const b = e.target.closest('button'); if (b) openSec(b.dataset.k); };
 const YAW = [-3.2, 3.2]; let yawOff = .36, grab = false, mx = 0, my = 0;   /* posa di riposo; gira del tutto */
 addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
@@ -296,7 +290,7 @@ async function preload() {
   add(110, () => {});                                                                  /* il codice: se siamo qui c'è già */
   add(40, async () => { await new Promise(setTimeout); await self.FONTS; });
   if (!(navigator.connection && navigator.connection.saveData)) {
-    if (GLX) { const z = 3688270, k = hair; add(z >> 10, async up => { const r = await fetch(HEADF[k]); if (!r.ok) return; const rd = r.body.getReader(), td = new TextDecoder(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(td.decode(value, { stream: true })); n += value.length; up(n / z); } const s = parts.join(''), i = s.indexOf('"') + 1; if (!HEADS[k]) PRE = { k, s: s.slice(i, s.indexOf('"', i)) }; }); }
+    if (GLX) { const z = 3564118; add(z >> 10, async up => { const r = await fetch(HEADF); if (!r.ok) return; const rd = r.body.getReader(), td = new TextDecoder(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(td.decode(value, { stream: true })); n += value.length; up(n / z); } const s = parts.join(''), i = s.indexOf('"') + 1; if (!asked) PRE = s.slice(i, s.indexOf('"', i)); }); }
     for (const k in SHOTS) for (const s of SHOTS[k]) add(62, () => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = IMG + s[0]; }));
   }
   let over = false; const bar = () => { shown += (got / tot - shown) * .35; if (over) shown = 1; const p = Math.round(shown * 100); el.style.setProperty('--p', (Math.ceil(shown * 32) / 32).toFixed(3)); el.lastChild.textContent = String(p).padStart(2, '0') + '%'; el.setAttribute('aria-valuenow', p); }, iv = setInterval(bar, 50);
