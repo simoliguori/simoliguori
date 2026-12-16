@@ -78,7 +78,7 @@ dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;margin-bo
 .head{height:min(58vh,560px);touch-action:pan-y}.head.wait{display:grid;place-items:center}.head.wait::after{content:"loading";letter-spacing:6px;animation:ldm 1.6s steps(1,end) infinite;--ra:#ff2038;--rb:#00e5ff}
 .which{display:flex;gap:12px;margin:0 0 10px}.which button{min-height:22px;color:var(--soft)}.which button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}.which button:hover{color:var(--ink)}
 /* paper */
-.hv{margin:0 14px 10px;column-gap:26px;flex-wrap:wrap}.hv span{display:flex;gap:12px}
+.hv{margin:0 14px 10px;column-gap:26px;flex-wrap:wrap}.hv span{display:flex;gap:12px;align-items:center}
 /* solid: la testa sta sul nero, col serpente pieno dietro; il resto della colonna resta com'è */
 .c1.sol{background:linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% calc(100% - var(--hb,0px)) local}.c1.sol .head.wait{color:var(--ink)}.c1.sol .back{color:var(--ink)}.c1 .which button{color:#000;opacity:var(--dim)}.c1 .which button[aria-pressed=true],.c1 .which button:hover{opacity:1}
 .abs{color:var(--soft)}.paper{border-top:1px solid;margin-top:16px;padding-top:14px;line-height:1.72}.paper h1{font-size:inherit;margin-bottom:8px}.paper h2{font-size:inherit;margin:26px 0 10px;max-width:60ch}
@@ -179,15 +179,15 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 <div id="load" class="ld" role="progressbar" aria-label="loading" aria-valuemin="0" aria-valuemax="100"><s></s><b>loading</b><i><u></u></i><small>00%</small></div>
 <script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&(e.message||(e.target||{}).tagName==='SCRIPT')){l.className='ld bad';l.querySelector('b').textContent='signal lost';l.querySelector('small').textContent='reload the page'}},true)</script>
 <button id="enter" aria-label="enter, with sound"><span>enter</span></button>
-<script src="assets.js?v=16"></script>
-<script src="gl.js?v=16"></script>
-<script src="head.js?v=16"></script>
-<script src="sfx.js?v=16"></script>
-<script src="shots.js?v=16"></script>
-<script src="viewer.js?v=16"></script>
-<script src="tracks.js?v=16"></script>
-<script src="demos.js?v=16"></script>
-<script src="ui.js?v=16"></script>
-<script src="fonts.js?v=16"></script>
+<script src="assets.js?v=17"></script>
+<script src="gl.js?v=17"></script>
+<script src="head.js?v=17"></script>
+<script src="sfx.js?v=17"></script>
+<script src="shots.js?v=17"></script>
+<script src="viewer.js?v=17"></script>
+<script src="tracks.js?v=17"></script>
+<script src="demos.js?v=17"></script>
+<script src="ui.js?v=17"></script>
+<script src="fonts.js?v=17"></script>
 </body>
 </html>

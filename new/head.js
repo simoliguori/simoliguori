@@ -1,8 +1,9 @@
 /* La testa: nuvola di punti scolpita dalla profondità delle foto, in testa.js, caricata quando si apre about. le altre versioni stanno nell'archivio delle grafiche, non nel sito.
    Per un modello 3D vero basta passare a GLX.setHead gli stessi due array:
    pos = [x, y, z, scuro 0..1 (negativo = capello che non copre)] e aux = [nx, ny, nz, casuale 0..1], occhi in (±0.3, 0, 0.7). */
-const HEADF = 'testa.js?v=1';
-function scanHead(done, fail) {
+const HEADF = { clean: 'testa.js?v=1', a: 'prova/testa-a.js?v=1', b: 'prova/testa-b.js?v=1' };   /* a e b sono in prova: un po' di zigrinato dietro. scelta una, resta solo testa.js */
+let PRE = null;   /* quella arrivata col caricamento */
+function scanHead(k, done, fail) {
   const go = () => {
     const b = Uint8Array.from(atob(self.TESTA), c => c.charCodeAt(0)), n = b.length / 9, q = new Uint16Array(b.buffer, 0, n * 3), pos = new Float32Array(n * 4), aux = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
@@ -14,6 +15,6 @@ function scanHead(done, fail) {
     }
     done(pos, aux);
   };
-  if (self.TESTA) return go();
-  const s = document.createElement('script'); s.src = HEADF; s.onload = go; s.onerror = fail; document.head.append(s);
+  if (PRE && PRE.k === k) { self.TESTA = PRE.s; PRE = null; return go(); }
+  const s = document.createElement('script'); s.src = HEADF[k]; s.onload = go; s.onerror = fail; document.head.append(s);
 }
