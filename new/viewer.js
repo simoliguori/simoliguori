@@ -74,7 +74,7 @@ const VIEW = (() => {
     const cw = 5, ch = 8, nx = Math.ceil(r.w / cw), ny = Math.ceil(r.h / ch), c = off(nx * cw * D, ny * ch * D); if (nx * ny > 60000) return null;
     try {
       const t = off(nx, ny), q = t.getContext('2d', { willReadFrequently: true }); q.drawImage(img, 0, 0, nx, ny); const d = q.getImageData(0, 0, nx, ny).data, at = off(RAMP.length * cw * D, ch * D), a = at.getContext('2d'), x = c.getContext('2d');
-      a.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#fff'; a.font = `700 ${ch * D * .84}px "${self.FACE || 'JetBrains Mono'}","JetBrains Mono",monospace`; a.textAlign = 'center'; a.textBaseline = 'middle'; [...RAMP].forEach((g, i) => a.fillText(g, (i + .5) * cw * D, ch * D / 2));
+      a.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#fff'; a.font = `700 ${ch * D * .84}px "${self.FACE || 'MS Gothic'}",ui-monospace,monospace`; a.textAlign = 'center'; a.textBaseline = 'middle'; [...RAMP].forEach((g, i) => a.fillText(g, (i + .5) * cw * D, ch * D / 2));
       for (let j = 0, o = 0; j < ny; j++) for (let i = 0; i < nx; i++, o += 4) { const l = (d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11) / 255, k = Math.min(RAMP.length - 1, Math.pow(l, .8) * (RAMP.length - 1) + (R() - .5) * 3 | 0); if (k > 0) x.drawImage(at, k * cw * D, 0, cw * D, ch * D, i * cw * D, j * ch * D, cw * D, ch * D); }
       return c;
     } catch (e) { return null; }

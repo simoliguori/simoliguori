@@ -94,7 +94,7 @@ const DEMOS = (() => {
     }
     let key = ''; function draw(T) {
       if (dead) return; if (!el.isConnected) return stop(); requestAnimationFrame(draw); if (T - last < 30 || document.hidden) return; const dt = Math.min(.1, (T - last) / 1000); last = T; if (!W) size(); if (!W) return;
-      gain += ((live() ? 1 : 0) - gain) * Math.min(1, dt * (live() ? 5 : 3.4)); if (!live() && gain < .004) gain = 0; flow = cl(flow + (live() ? dt / 1.1 : -dt / .7), 0, 1); const ms = mine() ? now() : 0; face = self.FACE || 'JetBrains Mono';
+      gain += ((live() ? 1 : 0) - gain) * Math.min(1, dt * (live() ? 5 : 3.4)); if (!live() && gain < .004) gain = 0; flow = cl(flow + (live() ? dt / 1.1 : -dt / .7), 0, 1); const ms = mine() ? now() : 0; face = self.FACE || 'MS Gothic';
       const idle = !gain && !flow && state !== 'load' && T - born > 1600, k = [ms | 0, hover, hx | 0, root.dataset.colour, W, face, !!col].join(); if (idle && k === key) return; key = idle ? k : ''; const cs = getComputedStyle(root); ink = cs.getPropertyValue('--ink').trim(); soft = cs.getPropertyValue('--soft').trim(); cover(T, ms); line(ms);
       const s = `${mm(hx >= 0 ? hx / W * t.ms : ms)} / ${mm(t.ms)}`, tm = $('.tm'); if (tm.textContent !== s) { tm.textContent = s; const b = $('.wv'); b.setAttribute('aria-valuenow', ms / 1000 | 0); b.setAttribute('aria-valuetext', mm(ms)); }
     }

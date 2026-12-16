@@ -1,7 +1,7 @@
 /* La testa: nuvola di punti scolpita dalla profondità delle foto (scan-1.js capelli presi dalle foto, scan-2.js viso della seconda iterazione con capelli a ciocche, scan-3.js la seconda iterazione com'era), caricata quando si apre about.
    Per un modello 3D vero basta passare a GLX.setHead gli stessi due array:
    pos = [x, y, z, scuro 0..1 (negativo = capello che non copre)] e aux = [nx, ny, nz, casuale 0..1], occhi in (±0.3, 0, 0.7). */
-const SCANS = {}, scanFile = k => k > 3 ? `prova/scan-${k}.js?v=1` : `scan-${k}.js?v=6`;   /* dalla 4 in su sono teste di prova, temporanee: stanno tutte in prova/ e nell'elenco HEAD di ui.js */
+const SCANS = {}, scanFile = k => k > 3 ? `prova/scan-${k}.js?v=2` : `scan-${k}.js?v=6`;   /* dalla 4 in su sono teste di prova, temporanee: stanno tutte in prova/ e nell'elenco HEAD di ui.js */
 function scanHead(which, done, fail) {
   const go = () => {
     const b = Uint8Array.from(atob(SCANS[which]), c => c.charCodeAt(0)), n = b.length / 9, q = new Uint16Array(b.buffer, 0, n * 3), pos = new Float32Array(n * 4), aux = new Float32Array(n * 4);

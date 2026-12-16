@@ -7,14 +7,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="darkreader-lock">
-<link id="fnt" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#fff;--soft:#b4b4b4;--dim:.62;--fs:11px;--x:18px;--nav:216px;--row:22px}
+:root{color-scheme:dark;--ink:#fff;--soft:#b4b4b4;--dim:.62;--fs:12px;--x:18px;--nav:216px;--row:22px}
 html[data-colour=red]{--ink:#ff3b36;--soft:#c4554f;--dim:.82}
 html{--top:52vh}html[data-logo="0"]{--top:40vh}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#000}
-body{font:400 var(--fs)/1.6 var(--face,"JetBrains Mono"),"JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;color:var(--ink);-webkit-text-size-adjust:100%}
+body{font:400 var(--fs)/1.6 "MS Gothic","BIZ UDGothic",ui-monospace,monospace;font-variant-ligatures:none;color:var(--ink);-webkit-text-size-adjust:100%}
 a,button{font:inherit;color:inherit;background:none;border:0;text-align:left;text-decoration:none;cursor:pointer}
 :focus-visible{outline:1px solid currentColor;outline-offset:2px}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -79,7 +78,7 @@ dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;margin-bo
 .head{height:min(58vh,560px);touch-action:pan-y}.head.wait{display:grid;place-items:center}.head.wait::after{content:"loading";letter-spacing:6px;animation:ldm 1.6s steps(1,end) infinite;--ra:#ff2038;--rb:#00e5ff}
 .which{display:flex;gap:12px;margin:0 0 10px}.which button{min-height:22px;color:var(--soft)}.which button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}.which button:hover{color:var(--ink)}
 /* paper */
-.hv{margin:0 14px 10px;column-gap:26px;flex-wrap:wrap}.hv span{display:flex;gap:12px}.hv .nn{gap:0;align-items:center}.hv .nn button{min-width:22px;text-align:center}.hv .nn button:first-of-type{margin-left:4px}
+.hv{margin:0 14px 10px;column-gap:26px;flex-wrap:wrap}.hv span{display:flex;gap:12px}.hv .nn{column-gap:14px;flex-wrap:wrap;align-items:center}.hv #scs{flex-basis:100%;gap:14px}.hv #scs[hidden]{display:none}.hv #scs button{min-width:14px}
 /* solid: la testa sta sul nero, col serpente pieno dietro; il resto della colonna resta com'è */
 .c1.sol{background:linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% calc(100% - var(--hb,0px)) local}.c1.sol .head.wait{color:var(--ink)}.c1.sol .back{color:var(--ink)}.c1 .which button{color:#000;opacity:var(--dim)}.c1 .which button[aria-pressed=true],.c1 .which button:hover{opacity:1}
 .abs{color:var(--soft)}.paper{border-top:1px solid;margin-top:16px;padding-top:14px;line-height:1.72}.paper h1{font-size:inherit;margin-bottom:8px}.paper h2{font-size:inherit;margin:26px 0 10px;max-width:60ch}
@@ -91,7 +90,6 @@ dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;margin-bo
 kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#000}
 #keys{position:fixed;left:var(--x);bottom:68px;z-index:3;display:grid;gap:4px;color:var(--soft);opacity:0;mix-blend-mode:difference;transition:opacity .6s steps(5);pointer-events:none}#keys.in{opacity:1}#keys span{display:flex;gap:4px}#keys i{font-style:normal;margin-left:4px}
 /* riga dei font */
-.faces #keys{bottom:124px}.faces #set .fc{margin-bottom:8px}
 /* bandcamp spento */
 .r.soon{cursor:default}.r.soon>span{opacity:.38}.r.soon>i{opacity:0}.r.soon:hover>i,.r.soon:focus-visible>i,.r.soon:active>i{opacity:1;animation:eng .4s steps(1,end)}
 .dm .r>span{display:flex}.dm .r em{flex:none}.dm .r{align-items:baseline}
@@ -149,7 +147,7 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 
 @media (max-width:760px){
   #np .nb>*{min-height:32px;display:flex;align-items:center}#np [data-np=x]{width:36px;height:32px;margin:-6px -8px -6px 0}
-  :root{--fs:12px;--nav:100vw;--row:44px;--x:16px}
+  :root{--fs:14px;--nav:100vw;--row:44px;--x:16px}
   html{--top:47vh}html[data-logo="0"]{--top:36vh}nav button[aria-expanded=true]::before{transform:scaleX(1)}
   .which button{min-height:40px}#keys{display:none}#set button{height:36px}#set{bottom:4px}
   .c1,.c1.wide,[data-open="2"] .c1.wide{left:0;width:100vw;z-index:4}
@@ -181,15 +179,15 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 <div id="load" class="ld" role="progressbar" aria-label="loading" aria-valuemin="0" aria-valuemax="100"><s></s><b>loading</b><i><u></u></i><small>00%</small></div>
 <script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&(e.message||(e.target||{}).tagName==='SCRIPT')){l.className='ld bad';l.querySelector('b').textContent='signal lost';l.querySelector('small').textContent='reload the page'}},true)</script>
 <button id="enter" aria-label="enter, with sound"><span>enter</span></button>
-<script src="assets.js?v=13"></script>
-<script src="gl.js?v=13"></script>
-<script src="head.js?v=13"></script>
-<script src="sfx.js?v=13"></script>
-<script src="shots.js?v=13"></script>
-<script src="viewer.js?v=13"></script>
-<script src="tracks.js?v=13"></script>
-<script src="demos.js?v=13"></script>
-<script src="ui.js?v=13"></script>
-<script src="fonts.js?v=13"></script>
+<script src="assets.js?v=15"></script>
+<script src="gl.js?v=15"></script>
+<script src="head.js?v=15"></script>
+<script src="sfx.js?v=15"></script>
+<script src="shots.js?v=15"></script>
+<script src="viewer.js?v=15"></script>
+<script src="tracks.js?v=15"></script>
+<script src="demos.js?v=15"></script>
+<script src="ui.js?v=15"></script>
+<script src="fonts.js?v=15"></script>
 </body>
 </html>
