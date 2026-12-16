@@ -42,7 +42,7 @@ const VOID = (() => {
   }
   async function pad(back, go) {
     if (!box || !done) return; done = false; step = 0; box.classList.add('gone'); const d = dev = document.createElement('div'); d.id = 'pad';
-    d.innerHTML = `<button class="up">← mi·rài</button><div class="pw"><p class="kh" aria-hidden="true">KONAMI CODE</p><div class="sn"><img src="${base}img/Snes-PNG-Photo.png" width="589" height="258" alt="controller" draggable="false">${Object.entries(AT).map(([k, [x, y, w, h]]) => `<button data-b="${k}" aria-label="${k}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button>`).join('')}</div></div><s></s>`;
+    d.innerHTML = `<button class="up" aria-label="up">↑</button><div class="pw"><p class="kh" aria-hidden="true">KONAMI CODE</p><div class="sn"><img src="${base}img/Snes-PNG-Photo.png" width="589" height="258" alt="controller" draggable="false">${Object.entries(AT).map(([k, [x, y, w, h]]) => `<button data-b="${k}" aria-label="${k}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button>`).join('')}</div></div><s></s>`;
     d.querySelector('.up').onclick = back; const sn = d.querySelector('.sn');
     let pd = -1e4; sn.onpointerdown = e => { pd = performance.now(); const r = d.querySelector('.pw').getBoundingClientRect(), s = sn.getBoundingClientRect(), w = r.width, x = e.clientX - s.left, y = e.clientY - s.top; let m = w * .075, k = null; for (const b in AT) { const [l, t, W, H] = AT[b], q = Math.hypot((l + W / 2) / 100 * s.width - x, (t + H / 2) / 100 * s.height - y); if (q < m) { m = q; k = b; } } if (k) { e.preventDefault(); press(k); } };   /* sul telefono i tasti sono piccoli: vale il più vicino al dito */
     sn.onclick = e => { if (!e.detail && performance.now() - pd > 800 && e.target.dataset.b) press(e.target.dataset.b); };
@@ -57,8 +57,9 @@ const VOID = (() => {
     get on() { return !!box; },
     open(back, all) {
       if (box) return; const id = ++run; done = false; heat = 0; box = document.createElement('section'); box.id = 'void'; box.tabIndex = -1; box.setAttribute('aria-label', 'secret message');
-      box.innerHTML = `<button class="up">← mi·rài</button><div class="msg">${TXT.map(([ph, t]) => `<p class="${ph}">${ph === 'love' ? '<a href="https://youtu.be/DKtalxnEDJQ" target="_blank" rel="noopener" aria-label="i love you"><span></span></a>' : t.split('|').map(() => '<span></span>').join('<br>')}</p>`).join('')}</div><i class="dn" aria-hidden="true">↓</i>`;
+      box.innerHTML = `<button class="up" aria-label="up">↑</button><div class="msg">${TXT.map(([ph, t]) => `<p class="${ph}">${ph === 'love' ? '<a href="https://youtu.be/DKtalxnEDJQ" target="_blank" rel="noopener" aria-label="i love you"><span></span></a>' : t.split('|').map(() => '<span></span>').join('<br>')}</p>`).join('')}</div><i class="dn" aria-hidden="true">↓</i>`;
       box.querySelector('.up').onclick = back; { let t = 0; box.onclick = e => { if (e.target.closest('a,button')) return; const n = performance.now(); if (n - t < 420) { t = 0; skip(); } else t = n; }; }
+      box.onscroll = () => box.classList.toggle('low', box.scrollTop > 40);   /* se il testo sborda, sotto la freccia in su sfuma nel nero */
       document.body.append(box); box.focus({ preventScroll: true }); if (all) skip(); else sleep(1500).then(() => id === run && type(id)); return box;
     },
     close() { run++; if (dev) { const d = dev; dev = fire = null; d.inert = true; d.classList.remove('in'); setTimeout(() => d.remove(), 1200); } const b = box; box = null; if (!b) return; b.inert = true; b.classList.add('out'); setTimeout(() => b.remove(), 400); },

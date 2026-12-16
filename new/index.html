@@ -132,12 +132,12 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 .fell #keys,.fell #np,.fell #band,.fell #hit{visibility:hidden}#gl,#hit,nav{touch-action:pinch-zoom}
 #void{position:fixed;inset:0;z-index:28;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:auto;outline:0;overscroll-behavior:contain;scrollbar-width:none;display:grid}#void.out{animation:ldo .34s steps(5) forwards}
 #void .msg{margin:auto;padding:76px 18px 60px;text-align:center;line-height:2;position:relative;pointer-events:none}#void .msg a{pointer-events:auto}#void p{margin:0 auto 20px;max-width:600px;opacity:0;transition:opacity .3s ease}
-#void .up,#pad .up{position:fixed;left:var(--x);top:14px;z-index:1;min-height:32px;color:var(--soft);animation:lup .8s steps(6) 1.2s backwards}#void .up:hover,#pad .up:hover{color:var(--ink)}@keyframes lup{from{opacity:0}}
+#void .up,#pad .up{position:fixed;left:0;right:0;top:1px;z-index:1;width:44px;height:44px;margin:0 auto;padding:0;line-height:44px;text-align:center;color:var(--soft);opacity:0;visibility:hidden}#void.done .up,#pad.in .up{opacity:1;visibility:visible;animation:npb 1s steps(2,jump-none) infinite}#pad.in .up{transition:opacity 0s 1.5s,visibility 0s 1.5s;animation-delay:1.5s}#void .up:hover,#pad .up:hover{color:var(--ink)}
 #void .cur{text-decoration:none;margin-left:1px;animation:hmb .7s step-end infinite}@keyframes hmb{0%,50%{opacity:1}51%,to{opacity:0}}
 #void .love a{display:inline-block;animation:lvg 4s infinite;transition:transform .25s ease}#void .love a:hover{transform:scale(1.1)}
 @keyframes lvg{0%,to{text-shadow:2px 0 #777,-2px 0 #555,0 0 18px rgba(255,255,255,.55),0 0 50px rgba(255,255,255,.3);color:#ddd}25%{text-shadow:-2px 0 #777,2px 0 #555,0 0 24px rgba(255,255,255,.8),0 0 60px rgba(255,255,255,.4);color:#fff}50%{text-shadow:1px 0 #777,-1px 0 #555,0 0 14px rgba(255,255,255,.4),0 0 40px rgba(255,255,255,.25);color:#ccc}75%{text-shadow:-3px 0 #777,3px 0 #555,0 0 30px rgba(255,255,255,.8),0 0 70px rgba(255,255,255,.4);color:#ddd}}
 #void .dn{position:fixed;left:0;right:0;bottom:14px;text-align:center;font-style:normal;color:var(--soft);opacity:0}#void.done .dn{opacity:1;animation:npb 1s steps(2,jump-none) infinite}
-#void.gone{pointer-events:none}#void.gone .up,#void.gone .dn{visibility:hidden}#void .msg{transition:transform 1.1s cubic-bezier(.4,0,.2,1)}#void.gone .msg{transform:translateY(-110vh)}
+#void.gone{pointer-events:none}#void::before{content:"";position:fixed;left:0;right:0;top:0;height:72px;z-index:1;pointer-events:none;background:linear-gradient(#000 50%,transparent);opacity:0;transition:opacity .3s}#void.done.low:not(.gone)::before{opacity:1}@media (max-width:700px){#void .msg{padding:54px 18px 46px}#void p{margin-bottom:15px}}#void.gone .up,#void.gone .dn{visibility:hidden!important}#void .msg{transition:transform 1.1s cubic-bezier(.4,0,.2,1)}#void.gone .msg{transform:translateY(-110vh)}
 #pad{position:fixed;inset:0;z-index:29;display:grid;place-items:center;overflow:hidden;transform:translateY(115vh);transition:transform 1.5s cubic-bezier(.2,.75,.2,1);touch-action:none}#pad.in{transform:none}.pw{position:relative;width:min(589px,92vw)}
 .kh{color:#000;text-align:center;margin:0 auto 20px;width:max-content}.kh::selection{background:#fff;color:#000}
 .sn{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .5s cubic-bezier(.34,1.56,.64,1);cursor:pointer}#pad img{background:none;filter:none;pointer-events:none}.sn button{position:absolute;border-radius:40%}.sn button.hit{background:rgba(255,255,255,.45);box-shadow:0 0 12px 3px rgba(255,255,255,.6)}
@@ -179,17 +179,17 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 <div id="load" class="ld" role="progressbar" aria-label="loading" aria-valuemin="0" aria-valuemax="100"><b>loading</b><i><u></u></i><small>00%</small></div>
 <script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&(e.message||(e.target||{}).tagName==='SCRIPT')){l.className='ld bad';l.querySelector('b').textContent='signal lost';l.querySelector('small').textContent='reload the page'}},true)</script>
 <button id="enter" aria-label="click to enter, with sound"><span><svg viewBox="0 0 28 9" width="56" height="18" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h3v1h-3zM0 4h2v1h-2zM3 4h2v1h-2zM0 5h2v1h-2zM0 6h2v1h-2zM0 7h2v1h-2zM3 7h2v1h-2zM1 8h3v1h-3zM7 0h2v1h-2zM7 1h2v1h-2zM7 2h2v1h-2zM7 3h2v1h-2zM7 4h2v1h-2zM7 5h2v1h-2zM7 6h2v1h-2zM7 7h2v1h-2zM7 8h2v1h-2zM11 0h2v1h-2zM11 1h2v1h-2zM11 3h2v1h-2zM11 4h2v1h-2zM11 5h2v1h-2zM11 6h2v1h-2zM11 7h2v1h-2zM11 8h2v1h-2zM16 3h3v1h-3zM15 4h2v1h-2zM18 4h2v1h-2zM15 5h2v1h-2zM15 6h2v1h-2zM15 7h2v1h-2zM18 7h2v1h-2zM16 8h3v1h-3zM22 0h2v1h-2zM22 1h2v1h-2zM22 2h2v1h-2zM22 3h2v1h-2zM26 3h2v1h-2zM22 4h2v1h-2zM25 4h2v1h-2zM22 5h4v1h-4zM22 6h4v1h-4zM22 7h2v1h-2zM25 7h2v1h-2zM22 8h2v1h-2zM26 8h2v1h-2z"/></svg></span></button>
-<script src="assets.js?v=49"></script>
-<script src="gl.js?v=49"></script>
-<script src="head.js?v=49"></script>
-<script src="sfx.js?v=49"></script>
-<script src="shots.js?v=49"></script>
-<script src="viewer.js?v=49"></script>
-<script src="tracks.js?v=49"></script>
-<script src="demos.js?v=49"></script>
-<script src="bio.js?v=49"></script>
-<script src="void.js?v=49"></script>
-<script src="ui.js?v=49"></script>
-<script src="fonts.js?v=49"></script>
+<script src="assets.js?v=51"></script>
+<script src="gl.js?v=51"></script>
+<script src="head.js?v=51"></script>
+<script src="sfx.js?v=51"></script>
+<script src="shots.js?v=51"></script>
+<script src="viewer.js?v=51"></script>
+<script src="tracks.js?v=51"></script>
+<script src="demos.js?v=51"></script>
+<script src="bio.js?v=51"></script>
+<script src="void.js?v=51"></script>
+<script src="ui.js?v=51"></script>
+<script src="fonts.js?v=51"></script>
 </body>
 </html>

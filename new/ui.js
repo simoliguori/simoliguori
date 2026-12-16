@@ -265,14 +265,14 @@ function shatter() {
 function rise() { if (CRK.ph !== 'pad') return climb(); if (VOID.busy) return; CRK.ph = 'void'; CRK.wait = 1; SFX.play(0, 'scan', .5, -1); VOID.unpad(); }
 function climb() { if (CRK.ph !== 'void' && CRK.ph !== 'pad' || VOID.busy) return; CRK.low = CRK.ph === 'pad' ? 0 : 1; if (VOID.done || CRK.ph === 'pad') CRK.seen = 1; CRK.ph = 'up'; CRK.t = clk(); VOID.close(); SFX.droneOff(1.6); SFX.play(0, 'rebuild', 2.1); drops.forEach(a => { a.playbackRate = -1; a.play(); a.pause(); }); }
 /* finito il messaggio, ancora giù: il controller, e da lì /egg */
-function pad() { if (CRK.ph !== 'void' || !VOID.done || !VOID.end) return; CRK.ph = 'pad'; CRK.t = clk(); SFX.play(0, 'scan', .5, 1); VOID.pad(climb, () => { location.href = local ? '../egg/' : 'https://eccerobot.xyz/egg/'; }); }
+function pad() { if (CRK.ph !== 'void' || !VOID.done || !VOID.end) return; CRK.ph = 'pad'; CRK.t = clk(); SFX.play(0, 'scan', .5, 1); VOID.pad(rise, () => { location.href = local ? '../egg/' : 'https://eccerobot.xyz/egg/'; }); }
 addEventListener('pageshow', e => { if (e.persisted && (CRK.ph || melting)) location.reload(); });
 const T_OUT = calm ? .01 : 1.75, T_LAND = () => calm ? .3 : CRK.seen ? 3.3 : 4.9;
 function glassTick(now, dt) { /* rende vero se lo schermo è già tutto vuoto */
   if (CRK.n && !CRK.ph && !CRK.mend && now - CRK.last > 5000) { CRK.mend = 1; SFX.play(0, 'mend', CRK.v / 4.5); }   /* cinque secondi senza scorrere e il vetro si richiude, dall'ultima crepa alla prima */
   if (CRK.mend) { CRK.v = Math.max(0, CRK.v - dt * 4.5); CRK.n = Math.ceil(CRK.v); if (!CRK.n) { CRK.mend = 0; CRK.seed = R() * 250 | 0; } } else
   CRK.v += (CRK.n - CRK.v) * Math.min(1, dt * 9); if (Math.abs(CRK.n - CRK.v) < .01) CRK.v = CRK.n; CRK.j *= Math.pow(calm ? 0 : .22, dt); if (CRK.j < .01) CRK.j = 0; let f = 0; const t = (now - CRK.t) / 1000;
-  if (CRK.ph === 'fall') { f = Math.min(1, t / T_OUT); CRK.sp = sm(t / 1.3) * (1 - .95 * sm((t - T_LAND() + 2.2) / 2.2)); CRK.heat = 0; CRK.lum = sm(t / .5) * (.50 + .50 * CRK.sp); if (t > T_LAND()) { CRK.ph = 'void'; VOID.open(climb, CRK.seen); } }
+  if (CRK.ph === 'fall') { f = Math.min(1, t / T_OUT); CRK.sp = sm(t / 1.3) * (1 - .95 * sm((t - T_LAND() + 2.2) / 2.2)); CRK.heat = 0; CRK.lum = sm(t / .5) * (.50 + .50 * CRK.sp); if (t > T_LAND()) { CRK.ph = 'void'; VOID.open(rise, CRK.seen); } }
   if (CRK.ph === 'void') { f = 1; CRK.heat += (VOID.heat - CRK.heat) * Math.min(1, dt * 1.1); CRK.sp = .05 + .16 * CRK.heat; CRK.lum += (.52 + .48 * CRK.heat - CRK.lum) * Math.min(1, dt * 2.2); }
   if (CRK.ph === 'pad') { f = 1; CRK.sp = .12 + .5 * sm(t / .3) * (1 - sm((t - .5) / .6)); CRK.lum = (.52 + .48 * CRK.sp) * (1 - sm(t / 1.15)); }   /* prima la pioggia si spegne del tutto, poi sul nero arriva il controller */
   if (CRK.ph === 'up') { const a = calm ? .01 : .75, b = calm ? .02 : 2.1; f = t < a ? 1 : 1 - sm((t - a) / (b - a)); CRK.sp = sm(t / .4) * (1 - sm((t - a) / .6)); CRK.lum = (.52 + .48 * CRK.sp) * (1 - sm((t - b + .5) / .5)) * (CRK.low ? 1 : sm(t / .5)); if (t > a && drops.length && drops[0].playState === 'paused') drops.forEach(d => d.play()); if (t >= b) { CRK.ph = ''; CRK.n = 0; CRK.j = .8; CRK.last = now + 700; CRK.seed = R() * 250 | 0; CRK.heal = 1; drops.forEach(d => d.cancel()); drops = []; root.classList.remove('fell'); nav.inert = false; } }
