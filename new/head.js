@@ -15,5 +15,5 @@ function scanHead(done, fail) {
     done(pos, aux);
   };
   if (SCANS[1]) return go();
-  const s = document.createElement('script'); s.src = 'scan-1.js'; s.onload = go; s.onerror = fail; document.head.append(s);
+  const s = document.createElement('script'); s.src = 'scan-1.js?v=2'; s.onload = go; s.onerror = fail; document.head.append(s);
 }
