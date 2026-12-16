@@ -49,7 +49,7 @@ const NOTES = [
     <article class="paper" aria-live="polite"></article>` }
 ];
 const SEC = {
-  about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head, drag to turn" role="img"></div><div class="which hv"><span role="group" aria-label="Scan"><button data-sc="1">scan 1</button><button data-sc="2">scan 2</button><button data-sc="3">scan 3</button></span><span role="group" aria-label="Head view"><button data-hv="0">cloud</button><button data-hv="1">solid</button></span></div><div class="bio">
+  about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head, drag to turn" role="img"></div><div class="which hv"><span class="nn" role="group" aria-label="Scan">scan ${Object.keys(HEAD).map(k => `<button data-sc="${k}" aria-label="scan ${k}">${k}</button>`).join('')}</span><span role="group" aria-label="Head view"><button data-hv="0">cloud</button><button data-hv="1">solid</button></span><button data-now aria-label="instant, no forming animation">instant</button></div><div class="bio">
     <p>Simone Liguori, Napoli. he / they<br>Electronic music at Conservatorio San Pietro a Majella.</p><p>mi·rài is the sound, ecce robot is the image.</p></div><div class="list top">${NOTES.map((n, i) => row(n.t, i, '→')).join('')}</div>` },
   portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(`<em>${String(i + 1).padStart(2, '0')}</em>${w.t}`, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
   demos: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
@@ -143,7 +143,7 @@ function openSec(k) {
   if (open === k) return close(); close(); open = k; $(`nav [data-k=${k}]`).setAttribute('aria-expanded', true);
   c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← mi·rài</button>` + SEC[k].html()); c1.setAttribute('aria-label', k); $('.back', c1).onclick = close; root.dataset.open = 1; SFX.play(st.mode, 'ui');
   $$('.r[data-w]', c1).forEach(b => b.onclick = () => openWork(+b.dataset.w)); hint();
-  if (k === 'about') { loadHead(); const hv = v => { st.solid = v; $$('[data-hv]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.hv === v)); }; hv(st.solid || 0); $$('[data-sc]', c1).forEach(b => b.onclick = () => { if (+b.dataset.sc === scan) return; scan = store.scan = +b.dataset.sc; save(); SFX.play(st.mode, 'ui'); loadHead(); }); $$('[data-hv]', c1).forEach(b => b.onclick = () => { hv(+b.dataset.hv); SFX.play(st.mode, 'ui'); }); const h = $('.head', c1); let g = null; h.onpointerdown = e => { g = e.clientX; grab = true; h.setPointerCapture(e.pointerId); }; h.onpointermove = e => { if (g !== null) { yawOff = cl(yawOff + (e.clientX - g) * .006, ...YAW); g = e.clientX; } }; h.onpointerup = h.onpointercancel = () => { g = null; grab = false; }; }
+  if (k === 'about') { loadHead(); const hv = v => { st.solid = v; c1.classList.toggle('sol', !!v); $$('[data-hv]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.hv === v)); }; hv(st.solid || 0); $$('[data-sc]', c1).forEach(b => b.onclick = () => { if (+b.dataset.sc === scan) return; scan = store.scan = +b.dataset.sc; save(); SFX.play(st.mode, 'ui'); loadHead(); }); const nb = $('[data-now]', c1), ni = () => { nb.setAttribute('aria-pressed', now1); if (now1) { st.headForm = 1; allHeads(); } }; ni(); nb.onclick = () => { now1 = store.instant = !now1; save(); SFX.play(st.mode, 'ui'); ni(); if (!now1) st.headForm = 0; }; $$('[data-hv]', c1).forEach(b => b.onclick = () => { hv(+b.dataset.hv); SFX.play(st.mode, 'ui'); }); const h = $('.head', c1); let g = null; h.onpointerdown = e => { g = e.clientX; grab = true; h.setPointerCapture(e.pointerId); }; h.onpointermove = e => { if (g !== null) { yawOff = cl(yawOff + (e.clientX - g) * .006, ...YAW); g = e.clientX; } }; h.onpointerup = h.onpointercancel = () => { g = null; grab = false; }; }
 }
 function openWork(i) {
   if (work === i) return closeWork(); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'demos' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'about' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
@@ -176,13 +176,19 @@ function paper(l) {
   if (typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'paper.js'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The paper didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
 }
 /* la testa si carica una volta sola */
-let scan = [1, 2, 3].includes(store.scan) ? store.scan : 2; const HEADS = {};   /* tre teste: 1 capelli dalle foto, 2 viso preferito con capelli a ciocche (parte questa), 3 la seconda iterazione com'era. si scarica solo quella scelta */
+/* riquadro e grana di ogni testa. 1 capelli dalle foto, 2 viso preferito con capelli a ciocche (parte questa), 3 la seconda iterazione com'era. dalla 4 sono iterazioni di prova: 4 il foglio a dieci viste, 5 il mento enorme, 6 primi ciuffi, 7 scan 1 prima versione, 8 collo rifatto, 9 calotta misurata, 10 prime ciocche */
+const BX = [2.2, 2.78, .50, 128], HEAD = { 1: [...BX, .022], 2: [...BX, .007], 3: [...BX, .007], 4: [...BX, .006, .06], 5: [2.55, 2.95, .48, 128, .006, .06], 6: [...BX, .007], 7: [...BX, .022], 8: [...BX, .022], 9: [...BX, .022], 10: [...BX, .007] };
+let scan = HEAD[store.scan] ? store.scan : 2, now1 = !!store.instant; const HEADS = {};   /* si scarica solo la testa scelta; con instant arrivano tutte, per confrontarle senza attese */
 function loadHead() {
-  st.headForm = 0; if (c1) $$('[data-sc]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.sc === scan)); if (!GLX) return; const k = scan, H = HEADS[k]; if (H && H !== 1) { $('.head.wait')?.classList.remove('wait'); return GLX.useHead(H); } GLX.useHead(null); if (c1) $('.head', c1).classList.add('wait'); if (H) return; HEADS[k] = 1;
-  scanHead(k, (p, a) => { HEADS[k] = GLX.setHead(p, a, [2.2, 2.78, .50, 128, [0, .022, .007, .009][k]]); if (scan === k) { st.headForm = 0; $('.head.wait')?.classList.remove('wait'); GLX.useHead(HEADS[k]); } }, () => { delete HEADS[k]; $('.head.wait')?.classList.remove('wait'); });
+  if (!now1) st.headForm = 0; if (c1) $$('[data-sc]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.sc === scan)); if (!GLX) return; const k = scan, H = HEADS[k]; if (H && H !== 1) { $('.head.wait')?.classList.remove('wait'); return GLX.useHead(H); } if (!now1 || !GLX.head) { GLX.useHead(null); if (c1) $('.head', c1).classList.add('wait'); } if (!H) getHead(k);
 }
+function getHead(k) {
+  HEADS[k] = 1;
+  return new Promise(r => scanHead(k, (p, a) => { const old = GLX.head; HEADS[k] = GLX.setHead(p, a, HEAD[k]); SCANS[k] = null; if (scan === k) { st.headForm = now1 ? 1 : 0; $('.head.wait')?.classList.remove('wait'); } else GLX.useHead(old); r(); }, () => { r(); delete HEADS[k]; $('.head.wait')?.classList.remove('wait'); }));
+}
+let queue = null; const allHeads = () => queue ||= (async () => { for (const k in HEAD) if (!HEADS[k] && now1 && GLX) await getHead(+k); queue = null; })();
 nav.onclick = e => { const b = e.target.closest('button'); if (b) openSec(b.dataset.k); };
-const YAW = [-.46, .42]; let yawOff = .36, grab = false, mx = 0, my = 0;   /* posa di riposo e i due limiti */
+const YAW = { *[Symbol.iterator]() { yield* scan === 4 || scan === 5 ? [-3.2, 3.2] : [-.46, .42]; } };   /* 4 e 5 hanno anche profili e nuca: girano del tutto */ let yawOff = .36, grab = false, mx = 0, my = 0;   /* posa di riposo e i due limiti */
 addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
 /* click nel vuoto, ovunque sullo sfondo: l'unico modo di farlo glitchare */
 for (const v of ['#hit', '#gl']) $(v).onclick = () => { if (intro || melting) return; burst(1); melt = clk() + 1900; st.surge = 1; setTimeout(() => SFX.play(st.mode, 'drip'), 620); };
@@ -267,10 +273,10 @@ function tick(now) {
   if (intro && !calm) introStep(t); else st.box = final();
   const p = c1 && c1.getBoundingClientRect(); st.dim = p ? [p.left, c2 ? Math.max(p.right, c2.getBoundingClientRect().right) : p.right, 1, 0] : [0, 0, 0, 0];
   if (open === 'about' && c1 && !(small() && c2)) {
-    const h = $('.head', c1).getBoundingClientRect(); st.headRect = [h.left, h.top, h.width, h.height];
-    if (GLX && GLX.head) st.headForm = calm ? 1 : Math.min(1, st.headForm + dt * .62);
+    const h = $('.head', c1).getBoundingClientRect(); st.headRect = [h.left, h.top, h.width, h.height]; st.bare = st.solid ? st.headRect : null; if (st.solid) { const hb = Math.round(h.bottom - p.top + c1.scrollTop) + 'px'; if (c1._hb !== hb) c1.style.setProperty('--hb', c1._hb = hb); }
+    if (GLX && GLX.head) st.headForm = calm || now1 ? 1 : Math.min(1, st.headForm + dt * .62);
     if (!grab) yawOff += (.36 - yawOff) * Math.min(1, dt * 1.6); const ty = cl(yawOff + (grab ? 0 : mx * .07 + (calm ? 0 : Math.sin(now / 2900) * .035)), ...YAW); st.yaw += (ty - st.yaw) * Math.min(1, dt * 5); st.pitch += (cl(my * .07, -.1, .1) - st.pitch) * Math.min(1, dt * 5);
-  } else st.headForm = 0;
+  } else { st.headForm = 0; st.bare = null; }
   if (GLX) GLX.draw(st, now);
 }
 colour(store.colour === 'red' ? 'red' : 'mono'); snd(store.sound !== false);
@@ -282,7 +288,7 @@ async function preload() {
   add(110, () => {});                                                                  /* il codice: se siamo qui c'è già */
   add(40, async () => { const l = $('#fnt'); if (l && l.media !== 'all') await new Promise(r => { l.addEventListener('load', r); l.addEventListener('error', r); }); await document.fonts.load('400 11px "JetBrains Mono"'); });
   if (!(navigator.connection && navigator.connection.saveData)) {
-    if (GLX) { const k = scan, z = [0, 1609681, 2992476, 1874128][k]; add(z >> 10, async up => { const r = await fetch(`scan-${k}.js?v=5`); if (!r.ok) return; const rd = r.body.getReader(), td = new TextDecoder(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(td.decode(value, { stream: true })); n += value.length; up(n / z); } const s = parts.join(''), i = s.indexOf('"') + 1; SCANS[k] = s.slice(i, s.indexOf('"', i)); }); }
+    if (GLX) { const k = scan, z = [0, 1609681, 2992476, 2885716, 2131276, 1560070, 2861500, 1736992, 1803484, 2017264, 3002428][k]; add(z >> 10, async up => { const r = await fetch(scanFile(k)); if (!r.ok) return; const rd = r.body.getReader(), td = new TextDecoder(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(td.decode(value, { stream: true })); n += value.length; up(n / z); } const s = parts.join(''), i = s.indexOf('"') + 1; SCANS[k] = s.slice(i, s.indexOf('"', i)); }); }
     for (const k in SHOTS) for (const s of SHOTS[k]) add(62, () => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = IMG + s[0]; }));
   }
   let over = false; const bar = () => { shown += (got / tot - shown) * .35; if (over) shown = 1; const p = Math.round(shown * 100); el.style.setProperty('--p', (Math.ceil(shown * 32) / 32).toFixed(3)); el.lastChild.textContent = String(p).padStart(2, '0') + '%'; el.setAttribute('aria-valuenow', p); }, iv = setInterval(bar, 50);

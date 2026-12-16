@@ -76,7 +76,9 @@ dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;margin-bo
 .head{height:min(58vh,560px);touch-action:pan-y}.head.wait{display:grid;place-items:center}.head.wait::after{content:"loading";letter-spacing:6px;animation:ldm 1.6s steps(1,end) infinite;--ra:#ff2038;--rb:#00e5ff}
 .which{display:flex;gap:12px;margin:0 0 10px}.which button{min-height:22px;color:var(--soft)}.which button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}.which button:hover{color:var(--ink)}
 /* paper */
-.hv{margin:0 14px 10px;column-gap:26px;flex-wrap:wrap}.hv span{display:flex;gap:12px}.c1 .which button{color:#000;opacity:var(--dim)}.c1 .which button[aria-pressed=true],.c1 .which button:hover{opacity:1}
+.hv{margin:0 14px 10px;column-gap:26px;flex-wrap:wrap}.hv span{display:flex;gap:12px}.hv .nn{gap:0;align-items:center}.hv .nn button{min-width:22px;text-align:center}.hv .nn button:first-of-type{margin-left:4px}
+/* solid: la testa sta sul nero, col serpente pieno dietro; il resto della colonna resta com'è */
+.c1.sol{background:linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% calc(100% - var(--hb,0px)) local}.c1.sol .head.wait{color:var(--ink)}.c1.sol .back{color:var(--ink)}.c1 .which button{color:#000;opacity:var(--dim)}.c1 .which button[aria-pressed=true],.c1 .which button:hover{opacity:1}
 .abs{color:var(--soft)}.paper{border-top:1px solid;margin-top:16px;padding-top:14px;line-height:1.72}.paper h1{font-size:inherit;margin-bottom:8px}.paper h2{font-size:inherit;margin:26px 0 10px;max-width:60ch}
 .paper em{font-style:italic}.paper strong{font-weight:700}.paper blockquote{color:var(--soft)}.paper aside{border-left:1px solid;padding-left:12px}.paper aside h3{margin-top:0}.paper aside p:last-child{margin:0}.paper sup a{text-decoration:none}.paper li{overflow-wrap:anywhere}
 .c2 .paper p,.c2 .paper blockquote,.c2 .paper aside,.c2 .paper h2,.c2 .paper ol{max-width:none}.paper h2{text-wrap:balance}.paper{display:flow-root}.paper figure{width:min(calc(var(--w)*.86),48%);clear:both}.paper figure.fr{float:right;margin:4px 0 10px 18px}.paper figure.fl{float:left;margin:4px 18px 10px 0}.paper blockquote,.paper aside{display:flow-root}.paper figcaption{color:var(--soft);margin-top:4px;line-height:1.45}.paper ol{clear:both;border-top:1px solid;padding-top:10px;margin-top:24px;counter-reset:n}.paper ol li{counter-increment:n}.paper ol li p::before{content:counter(n) "  "}
@@ -168,15 +170,15 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 <div id="load" class="ld" role="progressbar" aria-label="loading" aria-valuemin="0" aria-valuemax="100"><s></s><b>loading</b><i><u></u></i><small>00%</small></div>
 <script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&(e.message||(e.target||{}).tagName==='SCRIPT')){l.className='ld bad';l.querySelector('b').textContent='signal lost';l.querySelector('small').textContent='reload the page'}},true)</script>
 <button id="enter" aria-label="enter, with sound"><span>enter</span></button>
-<script src="assets.js?v=11"></script>
-<script src="gl.js?v=11"></script>
-<script src="head.js?v=11"></script>
-<script src="sfx.js?v=11"></script>
-<script src="shots.js?v=11"></script>
-<script src="viewer.js?v=11"></script>
-<script src="tracks.js?v=11"></script>
-<script src="demos.js?v=11"></script>
-<script src="ui.js?v=11"></script>
-<script src="fonts.js?v=11"></script>
+<script src="assets.js?v=12"></script>
+<script src="gl.js?v=12"></script>
+<script src="head.js?v=12"></script>
+<script src="sfx.js?v=12"></script>
+<script src="shots.js?v=12"></script>
+<script src="viewer.js?v=12"></script>
+<script src="tracks.js?v=12"></script>
+<script src="demos.js?v=12"></script>
+<script src="ui.js?v=12"></script>
+<script src="fonts.js?v=12"></script>
 </body>
 </html>

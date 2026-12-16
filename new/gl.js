@@ -180,7 +180,7 @@ const GLX = (() => {
   }`;
 
   const COMP = LIB + `
-  uniform sampler2D p,b,ser,at,atT;uniform vec2 R,Rt,cell,ac,acT;uniform float T,dpr,wear,kick,t,red,sIn;uniform int M,NA,NT;uniform vec4 dim,gx,lb;uniform float hue;
+  uniform sampler2D p,b,ser,at,atT;uniform vec2 R,Rt,cell,ac,acT;uniform float T,dpr,wear,kick,t,red,sIn;uniform int M,NA,NT;uniform vec4 dim,gx,lb,bare;uniform float hue;
   out vec4 o;
   float G(sampler2D a,vec2 sz,float i,vec2 px){return texelFetch(a,ivec2(floor(i)*sz.x+px.x,px.y),0).r;}
   vec2 PP(vec2 q){return texelFetch(p,clamp(ivec2(q),ivec2(0),ivec2(Rt)-1),0).xy;}
@@ -221,8 +221,8 @@ const GLX = (() => {
     if(u.y<0.||u.y>1.||u.x<0.||u.x>1.)l=0.;
     float se=G(at,ac,min(l*float(NA),float(NA)-1.),px)*(.35+.65*lf);
     float reveal=smoothstep(0.,1.,sIn*1.6-h2(c)*.6);se*=reveal;
-    float inP=step(dim.x*dpr,d.x)*step(d.x,dim.y*dpr);
-    se*=mix(.56,.15,inP*dim.z)*mix(.38,1.,smoothstep(110.,420.,d.x/dpr));
+    float inP=step(dim.x*dpr,d.x)*step(d.x,dim.y*dpr);vec4 br=bare*dpr;float inS=inP*(1.-step(br.x,d.x)*step(d.x,br.x+br.z)*step(br.y,d.y)*step(d.y,br.y+br.w));   /* in solid, dietro la testa il serpente resta pieno; il logo no */
+    se*=mix(.56,.15,inS*dim.z)*mix(.38,1.,smoothstep(110.,420.,d.x/dpr));
     /* logo con aberrazione: in mono sono grigi, in rosso magenta e ciano */
     float ab=floor((2.+wear*2.5+kick*12.)*dpr);
     float a=logo(d),lm=logo(d+vec2(ab,0)),lc=logo(d-vec2(ab,0));
@@ -245,7 +245,7 @@ const GLX = (() => {
   const HVS = `#version 300 es
   precision highp float;
   layout(location=0) in vec4 a;layout(location=1) in vec4 b;
-  uniform vec4 view;uniform float yaw,pit,form,size,t,kick,bias,solid,grain;uniform int M,pre;
+  uniform vec4 view;uniform float yaw,pit,form,size,t,kick,bias,solid,grain,dens;uniform int M,pre;
   out float d;
   float h(float n){return fract(sin(n*127.1)*43758.5453);}
   float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -277,7 +277,7 @@ const GLX = (() => {
     d=min(1.,abs(a.w)*(.80+.50*h(r*191.)));if((n.z<.04&&a.w>=0.)||h(r*83.)<hole)d=-1.;
     if(solid>.5&&n.z>.02){float l=max(0.,dot(normalize(n),normalize(vec3(-.35,.5,.8))));d=1.-(.10+.82*l)*(1.-.38*abs(a.w));}
     gl_Position=vec4(view.xy+p.xy*view.zw,-p.z*.3+(pre==1?bias:0.),1);
-    gl_PointSize=pre==1?size*(bias>.03?4.4:3.6):size*.72;if(solid>.5)gl_PointSize=size*3.2;if(pre==1&&(f<.98||a.w<0.||loose||stray>.5))gl_Position.z=2.;
+    gl_PointSize=pre==1?size*(bias>.03?4.4:3.6):size*.72;if(solid>.5)gl_PointSize=size*dens;if(pre==1&&(f<.98||a.w<0.||loose||stray>.5))gl_Position.z=2.;
   }`;
   const HFS = `#version 300 es
   precision highp float;precision highp int;in float d;uniform vec3 ink;uniform int pre;out vec4 o;
@@ -401,14 +401,14 @@ const GLX = (() => {
     if (!calm) { bind(0, PO.t); bind(1, B0.t); bind(2, SC.t); set(P.flow, { p: 0, b: 1, sc: 2, R: [rw, rh], cell, M, drip: s.mosh, kick: s.kick, t, frame }); blit(B1.f);[B0, B1] = [B1, B0]; }
     gl.viewport(0, 0, cv.width, cv.height);
     bind(0, PO.t); bind(1, B0.t); bind(2, serT); bind(3, A.t); bind(4, AT.t);
-    set(P.comp, { p: 0, b: 1, ser: 2, at: 3, atT: 4, R: [cv.width, cv.height], Rt: [rw, rh], cell, ac, acT, T: TX, dpr, wear: s.wear + s.over * 4, kick: s.kick, t, red: s.red, sIn: !serOn ? 0 : s.sIn >= 0 ? s.sIn : Math.min(1, (now - serOn) / 2600), M, NA: A.n, NT: AT.n, dim: s.dim, gx: s.gx, hue: s.hue, lb: f.b.map(v => v * TX / dpr) });
+    set(P.comp, { p: 0, b: 1, ser: 2, at: 3, atT: 4, R: [cv.width, cv.height], Rt: [rw, rh], cell, ac, acT, T: TX, dpr, wear: s.wear + s.over * 4, kick: s.kick, t, red: s.red, sIn: !serOn ? 0 : s.sIn >= 0 ? s.sIn : Math.min(1, (now - serOn) / 2600), M, NA: A.n, NT: AT.n, dim: s.dim, bare: s.bare || [0, 0, 0, 0], gx: s.gx, hue: s.hue, lb: f.b.map(v => v * TX / dpr) });
     blit(null);
     if (head && s.headForm > .01 && s.headRect) {
       const [x, y, w, h] = s.headRect; if (w < 2 || h < 2) return;
       const u = Math.min(w / head.box[0], h / head.box[1]), X = cv.width, Y = cv.height;
       gl.enable(gl.SCISSOR_TEST); gl.scissor(x * dpr, Y - (y + h) * dpr, w * dpr, h * dpr);
       gl.enable(gl.DEPTH_TEST); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindVertexArray(head.v);
-      const o = { view: [(x + w / 2) / vw * 2 - 1, 1 - (y + h * head.box[2]) / vh * 2, u / vw * 2, u / vh * 2], yaw: s.yaw, pit: s.pitch, form: s.headForm, size: Math.max(head.box[3] ? 1.15 : 1.5, u / (head.box[3] || 100)) * dpr, bias: head.box[3] ? .032 : .02, t, kick: s.kick, solid: s.solid ? 1 : 0, grain: head.box[4] || .022, M, ink: s.red > .5 ? [1, .23, .21] : [1, 1, 1] };
+      const o = { view: [(x + w / 2) / vw * 2 - 1, 1 - (y + h * head.box[2]) / vh * 2, u / vw * 2, u / vh * 2], yaw: s.yaw, pit: s.pitch, form: s.headForm, size: Math.max(head.box[3] ? 1.15 : 1.5, u / (head.box[3] || 100)) * dpr, bias: s.solid ? .06 : head.box[5] || (head.box[3] ? .032 : .02), dens: 1.34 * Math.sqrt(240467 / Math.min(320000, Math.max(120000, head.n))), t, kick: s.kick, solid: s.solid ? 1 : 0, grain: head.box[4] || .022, M, ink: s.red > .5 ? [1, .23, .21] : [1, 1, 1] };
       gl.colorMask(false, false, false, false); set(P.head, { ...o, pre: 1 }); gl.drawArrays(gl.POINTS, 0, head.n);
       gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); set(P.head, { ...o, pre: 0 }); gl.drawArraysInstanced(gl.POINTS, 0, head.n, s.solid ? 1 : 2);
       gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.SCISSOR_TEST);
