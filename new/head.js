@@ -1,7 +1,7 @@
 /* La testa: nuvola di punti scolpita dalla profondità delle foto, in testa.js, caricata quando si apre about. le altre versioni stanno nell'archivio delle grafiche, non nel sito.
    Per un modello 3D vero basta passare a GLX.setHead gli stessi due array:
    pos = [x, y, z, scuro 0..1 (negativo = capello che non copre)] e aux = [nx, ny, nz, casuale 0..1], occhi in (±0.3, 0, 0.7). */
-const HEADF = 'testa.js?v=2';
+const HEADF = 'testa.js?v=3';
 let PRE = null;   /* quella arrivata col caricamento */
 function scanHead(done, fail) {
   const go = () => {

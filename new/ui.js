@@ -48,9 +48,11 @@ const NOTES = [
     <p>In 1995 Eric Persing puts out a sample CD-ROM, Distorted Reality. The same sounds end up in Silent Hill 2, then in a plugin, then in Atlanta trap, and almost nobody knows where they come from. The paper follows them through Mark Fisher's hauntology, up to Drain Gang, Yabujin and PC Music.</p></div>
     <article class="paper" aria-live="polite"></article>` }
 ];
-/* i due profili: anteprima ufficiale di instagram, chiesta solo quando la si apre. si vede la griglia degli ultimi sei post, l'intestazione loro resta fuori dal riquadro */
-const insta = (t, u) => ({ t, html: () => spec({ account: a(IG + u + '/', '@' + u) }) + `<div class="igw"><div class="ig"><iframe src="${IG}${u}/embed/" title="latest posts by ${u} on instagram" tabindex="-1" scrolling="no" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('in')"></iframe></div></div><p><a href="${IG}${u}/" target="_blank" rel="noopener">open on instagram ↗</a></p>` });
-const SOCIAL = [insta('instagram, av work', 'eccerobot'), insta('instagram, personal', 'mi.rai____')];
+/* i due profili: la griglia salvata si vede subito e sempre. sopra si accende quella dal vivo solo se instagram dice davvero di essersi caricato:
+   spesso rifiuta di farsi incorporare, e il browser non lo segnala */
+const insta = (t, u, f) => ({ t, html: () => spec({ account: a(IG + u + '/', '@' + u) }) + `<div class="igw"><div class="ig"><a href="${IG}${u}/" target="_blank" rel="noopener" aria-label="latest posts by ${u}, open on instagram"><img src="ig/${f}.webp" width="1120" height="740" alt="the latest six posts by ${u}"></a><iframe src="${IG}${u}/embed/" title="latest posts by ${u} on instagram" tabindex="-1" scrolling="no" referrerpolicy="no-referrer"></iframe></div></div><p><a href="${IG}${u}/" target="_blank" rel="noopener">open on instagram ↗</a></p>` });
+addEventListener('message', e => { if (e.origin !== 'https://www.instagram.com') return; let m = e.data; try { if (typeof m === 'string') m = JSON.parse(m); } catch (x) { return; } if (m?.type !== 'MEASURE' || !(m.details?.height > 300)) return; const f = $$('.ig iframe').find(f => f.contentWindow === e.source); if (f) setTimeout(() => f.parentNode.classList.add('in'), 900); });
+const SOCIAL = [insta('instagram, av work', 'eccerobot', 'eccerobot'), insta('instagram, personal', 'mi.rai____', 'mi.rai')];
 const SEC = {
   about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head, drag to turn" role="img"></div><div class="which hv"><span role="group" aria-label="Head view"><button data-hv="0">cloud</button><button data-hv="1">solid</button></span></div><div class="bio">
     <p>Simone Liguori, Napoli. he / they<br>Electronic music at Conservatorio San Pietro a Majella.</p><p>mi·rài is the sound, ecce robot is the image.</p></div><div class="list top">${NOTES.map((n, i) => row(n.t, i, '→')).join('')}</div>` },
@@ -62,10 +64,10 @@ const SEC = {
 
 /* ---------- stato del logo ---------- */
 const CAM = [[.64, .72], [.56, .70], [0, 1.571]], BUILD = [2.8, 1.9, 2.0];
-const st = { mode: 2, base: [0, 1.5], cam: [0, 1.5], build: calm ? 1 : 0, wear: 0, kick: 0, drip: 0, surge: 0, over: 0, mosh: 0, gx: [0, 0, 0, 0], hue: 0, fault: [0, 0, 0, -.6], box: [18, 18, 600, 300], red: 0, dim: [0, 0, 0, 0], mid: 0, mv: 0, from: null, to: null, sIn: -1, headRect: null, headForm: 0, yaw: 0, pitch: 0 };
+const st = { mode: 2, base: [0, 1.5], cam: [0, 1.5], build: calm ? 1 : 0, wear: 0, kick: 0, drip: 0, surge: 0, over: 0, mosh: 0, gx: [0, 0, 0, 0], hue: 0, fault: [0, 0, 0, -.6], box: [18, 18, 600, 300], red: 0, dim: [0, 0, 0, 0], mid: 0, mv: 0, from: null, to: null, sIn: -1, headRect: null, headForm: 0, yaw: 0, pitch: 0, seed: R() * 997 | 0, gk: [0, 0, 0, 0], gw: 0, gate: 0, ptr: [0, 0] };
 let t0 = 0, dripped = false, slammed = false, melt = 0, slip = 0, slipT = 0, melting = 0, jolt = -1e9, joltK = 0;
-/* lo scatto dell'header dell'artifact: spostamento, inclinazione, taglio sopra, taglio sotto, tinta */
-const JOLT = [[-9, .017, 0, 0, 1], [12, 0, .18, .34, 0], [-5, 0, 0, 0, -1], [3, 0, 0, .12, 0]];
+/* lo scatto: spostamento, inclinazione, quanto si buca, fase dei buchi, tinta. otto pose tirate a sorte a ogni colpo */
+const jolts = () => Array.from({ length: 8 }, (_, i) => [(R() - .5) * 26, (R() - .5) * .036, R() < .5 ? .24 + R() * .30 : 0, R(), R() < .34 ? (R() < .5 ? 1 : -1) : 0]); let JOLT = jolts(), lastG = [];
 
 const nav = $('nav'), band = $('#band'), keys = $('#keys');
 nav.innerHTML = Object.keys(SEC).map(k => `<button data-k="${k}" aria-expanded="false" aria-label="${k}">${[...k].map(c => `<span aria-hidden="true">${c}</span>`).join('')}</button>`).join('');
@@ -101,11 +103,14 @@ function introStep(t) {
 const final = () => { const s = small(), m = st.mode, bw = s ? innerWidth - 32 : Math.min(innerWidth * .58, 900); return [s ? 18 : 30, s ? 20 : 22, bw + (180 - bw) * shrink, innerHeight * (m === 0 ? (s ? .22 : .29) : s ? .34 : m === 2 ? .42 : .62)]; };
 
 function play(m) {
-  if (intro) endIntro(); soft = false; ws = BUILD[m] + .5; st.mode = m; st.base = CAM[m]; st.build = calm ? 1 : 0; st.wear = calm ? .25 : 0; st.kick = 0; st.drip = calm ? .7 : 0; st.surge = 0; st.over = 0; jolt = -1e9; t0 = clk(); dripped = slammed = false; GLX && GLX.wipe();
+  if (intro) endIntro(); st.seed = R() * 997 | 0; soft = false; ws = BUILD[m] + .5; st.mode = m; st.base = CAM[m]; st.build = calm ? 1 : 0; st.wear = calm ? .25 : 0; st.kick = 0; st.drip = calm ? .7 : 0; st.surge = 0; st.over = 0; jolt = -1e9; t0 = clk(); dripped = slammed = false; GLX && GLX.wipe();
   mark(m);
   if (!calm) SFX.play(m, 'build', BUILD[m]); else dropMenu();
 }
-function burst(k = 1, snd = 'burst') { if (calm) return; st.kick = Math.max(st.kick, k); jolt = clk(); joltK = k; if (st.mode === 1) { slip = (R() - .5) * 44 * k; slipT = clk() + 420 + R() * 900; } if (st.mode === 0) st.over = Math.max(st.over, k * .6); SFX.play(st.mode, snd, k); SFX.play(st.mode, 'jolt', k > .7 ? 8 : 4); }
+function burst(k = 1, snd = 'burst', at) { if (calm) return;
+  /* seme nuovo e modo nuovo: mai uno degli ultimi tre */
+  let g; do g = R() * 7 | 0; while (lastG.includes(g)); lastG = [g, ...lastG].slice(0, 3); st.seed = R() * 997 | 0; st.gk = [g, at ? at[0] : innerWidth * (.2 + R() * .6), at ? at[1] : innerHeight * (.2 + R() * .6), 0]; st.gw = k; JOLT = jolts();
+  st.kick = Math.max(st.kick, k); jolt = clk(); joltK = k; if (st.mode === 1) { slip = (R() - .5) * 44 * k; slipT = clk() + 420 + R() * 900; } if (st.mode === 0) st.over = Math.max(st.over, k * .6); if (at) SFX.play(st.mode, 'glitch', g); else { SFX.play(st.mode, snd, k); SFX.play(st.mode, 'jolt', k > .7 ? 8 : 4); } }
 
 /* ---------- uovo: solo per chi conosce il codice ---------- */
 function toEgg() { close(); melting = clk(); burst(1); nav.classList.add('wait'); setTimeout(() => { location.href = local ? '../egg/' : 'https://eccerobot.xyz/egg/'; }, calm ? 0 : 1500); }
@@ -142,20 +147,22 @@ const kill = el => { if (!el) return; el.inert = true; reveal(el, true).then(() 
 function closeWork() { if (c2) root.dataset.open = 1; setTimeout(nowPlaying); setTimeout(hint); kill(c2); c2 = work = null; if (c1) $$('.r[data-w]', c1).forEach(b => b.setAttribute('aria-expanded', false)); }
 function close() { closeWork(); setTimeout(hint); kill(c1); c1 = open = null; delete root.dataset.open; $$('nav button').forEach(b => b.setAttribute('aria-expanded', false)); }
 function mk(cls, html) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; document.body.insertBefore(d, $('#set')); reveal(d); emit(d); return d; }
+/* uscire si sente: solo quando è chi guarda a tornare indietro, non quando si passa da una voce all'altra */
+const leave = n => { const was = c2 ? 2 : 1; n === 2 ? closeWork() : close(); SFX.play(st.mode, 'back', n === 2 ? 1 : was); };
 function openSec(k) {
-  if (open === k) return close(); close(); open = k; $(`nav [data-k=${k}]`).setAttribute('aria-expanded', true);
-  c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← mi·rài</button>` + SEC[k].html()); c1.setAttribute('aria-label', k); $('.back', c1).onclick = close; root.dataset.open = 1; SFX.play(st.mode, 'ui');
+  if (open === k) return leave(1); close(); open = k; $(`nav [data-k=${k}]`).setAttribute('aria-expanded', true);
+  c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← mi·rài</button>` + SEC[k].html()); c1.setAttribute('aria-label', k); $('.back', c1).onclick = () => leave(1); root.dataset.open = 1; SFX.play(st.mode, 'slide');
   $$('.r[data-w]', c1).forEach(b => b.onclick = () => openWork(+b.dataset.w)); hint();
-  if (k === 'about') { loadHead(); const hv = v => { st.solid = v; c1.classList.toggle('sol', !!v); $$('[data-hv]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.hv === v)); }; hv(st.solid || 0); $$('[data-hv]', c1).forEach(b => b.onclick = () => { hv(+b.dataset.hv); SFX.play(st.mode, 'ui'); }); const h = $('.head', c1); let g = null; h.onpointerdown = e => { g = e.clientX; grab = true; h.setPointerCapture(e.pointerId); }; h.onpointermove = e => { if (g !== null) { yawOff = cl(yawOff + (e.clientX - g) * .006, ...YAW); g = e.clientX; } }; h.onpointerup = h.onpointercancel = () => { g = null; grab = false; }; }
+  if (k === 'about') { loadHead(); const hv = v => { st.solid = v; c1.classList.toggle('sol', !!v); $$('[data-hv]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.hv === v)); }; hv(st.solid || 0); $$('[data-hv]', c1).forEach(b => b.onclick = () => { hv(+b.dataset.hv); SFX.play(st.mode, 'sw', +b.dataset.hv); }); const h = $('.head', c1); let g = null, sp = 0, end = 0; h.onpointerdown = e => { if (!e.isPrimary) return; g = e.clientX; grab = true; end = 0; h.setPointerCapture(e.pointerId); SFX.play(st.mode, 'grab'); }; h.onpointermove = e => { if (g === null || !e.isPrimary) return; yawOff = cl(yawOff + (e.clientX - g) * .004, ...YAW); g = e.clientX; const u = (yawOff - YAW[0]) / (YAW[1] - YAW[0]), s = u * 14 | 0, z = u <= 0 ? -1 : u >= 1 ? 1 : 0; if (z && z !== end) SFX.play(st.mode, 'stop'); else if (!z && s !== sp) SFX.play(st.mode, 'turn', u); sp = s; end = z; }; h.onpointerup = h.onpointercancel = () => { g = null; grab = false; }; }
 }
 function openWork(i) {
-  if (work === i) return closeWork(); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'demos' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'about' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
+  if (work === i) return leave(2); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'demos' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'about' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
   c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${num}</i></h2>` + (w.html ? w.html() : DEMOS.html(i)) + (w.html && num ? `<div class="pn">${n > 2 ? `<button data-go="${pv}">← ${P[pv].t}</button>` : '<i></i>'}<button data-go="${nx}">${P[nx].t} →</button></div>` : ''));
-  c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = closeWork; root.dataset.open = 2; SFX.play(st.mode, 'ui'); hint();
+  c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = () => leave(2); root.dataset.open = 2; SFX.play(st.mode, 'slide'); hint();
   c2.onclick = e => {
     const b = e.target.closest('button,a[href^="#"]'); if (!b) return;
     if (b.dataset.go) { openWork(+b.dataset.go); $(`.r[data-w="${work}"]`, c1)?.focus({ preventScroll: true }); }
-    else if (b.dataset.lang) paper(b.dataset.lang);
+    else if (b.dataset.lang) { paper(b.dataset.lang); SFX.play(st.mode, 'sw', b.dataset.lang === 'it'); }
     else if (b.matches('a')) { e.preventDefault(); const q = c2.querySelector('#' + CSS.escape(b.getAttribute('href').slice(1))); q && q.scrollIntoView({ block: 'center' }); }
     else if (b.dataset.src) { const L = $$('.ph', c2); view(L.map(x => ({ lo: 'paper/' + x.dataset.src, alt: $('img', x).alt, cap: $('img', x).alt })), L.indexOf(b), 'jumping is not a crime', b); }
     else if (b.dataset.g) view(SHOTS[b.dataset.g].map(([f, hi, , , mb], j) => ({ lo: IMG + f, hi: hi && 'hi/' + hi, mb, alt: `${w.t}, photo ${j + 1}` })), +b.dataset.i, w.t, b);
@@ -173,7 +180,7 @@ function nowPlaying() {
   const t = D.L[D.cur], put = (q, v) => { const e = $(q, np); if (e.textContent !== v) e.textContent = v; }; put('b', t.t); put('i', { play: 'currently playing', load: 'loading', pause: 'paused', tap: 'press play below', lost: 'no answer' }[D.state] || ''); put('[data-np=pp]', run ? 'pause' : D.state === 'lost' ? 'retry' : 'play'); np.classList.toggle('run', D.state === 'play');
   const im = $('img', np), u = `covers/${t.f}-s.webp`; if (im.getAttribute('src') !== u) im.src = u; $('a', np).href = t.u; npTime(); if (was && !calm) np.animate([{ transform: 'translateX(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'steps(7)' });
 }
-np.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.np; if (k === 'pp') return DEMOS.toggle(DEMOS.cur); if (k === 'x') { if (DEMOS.state !== 'pause') DEMOS.pause(); npOff = true; return nowPlaying(); } if (open !== 'demos') openSec('demos'); if (work !== DEMOS.cur) openWork(DEMOS.cur); $(`.r[data-w="${work}"]`, c1)?.scrollIntoView({ block: 'nearest' }); };
+np.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.np; if (k !== 'go') setTimeout(() => SFX.play(st.mode, k === 'x' ? 'back' : 'sw', k === 'x' ? 1 : 0), 20); if (k === 'pp') return DEMOS.toggle(DEMOS.cur); if (k === 'x') { if (DEMOS.state !== 'pause') DEMOS.pause(); npOff = true; return nowPlaying(); } if (open !== 'demos') openSec('demos'); if (work !== DEMOS.cur) openWork(DEMOS.cur); $(`.r[data-w="${work}"]`, c1)?.scrollIntoView({ block: 'nearest' }); };
 /* finito un brano parte il successivo: se si sta guardando quello vecchio, la pagina lo segue */
 let heard = -1; DEMOS.subs.add(() => { if (heard !== DEMOS.cur) { const was = heard; heard = DEMOS.cur; if (open === 'demos' && work === was && was !== -1) return openWork(heard); } nowPlaying(); });
 const view = (l, i, title, from) => VIEW.open(l, i, { title, sfx: (n, ...x) => SFX.play(0, n, ...x) });
@@ -190,30 +197,34 @@ function loadHead() {
   scanHead((p, a) => { GLX.setHead(p, a, HEAD); self.TESTA = null; st.headForm = 0; end(); }, () => { asked = false; end(); });
 }
 nav.onclick = e => { const b = e.target.closest('button'); if (b) openSec(b.dataset.k); };
-const YAW = [-3.2, 3.2]; let yawOff = .36, grab = false, mx = 0, my = 0;   /* posa di riposo; gira del tutto */
+const YAW = [-.46, .42]; let yawOff = .36, grab = false, mx = 0, my = 0;   /* posa di riposo e fine corsa: oltre non va, né col mouse né col dito */
 addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
 /* click nel vuoto, ovunque sullo sfondo: l'unico modo di farlo glitchare */
-for (const v of ['#hit', '#gl']) $(v).onclick = () => { if (intro || melting) return; burst(1); melt = clk() + 1900; st.surge = 1; setTimeout(() => SFX.play(st.mode, 'drip'), 620); };
+for (const v of ['#hit', '#gl']) $(v).onclick = e => { if (intro || melting) return; burst(.75 + R() * .35, 'burst', e.clientX || e.clientY ? [e.clientX, e.clientY] : [innerWidth * R(), innerHeight * R()]); melt = clk() + 1900; st.surge = 1; setTimeout(() => SFX.play(st.mode, 'drip'), 620); };
 
-/* fascia */
-if (matchMedia('(hover:hover)').matches) addEventListener('pointerover', e => {
-  const r = e.target.closest('nav button,.r:not(.soon)'); if (!r) { band.classList.remove('on'); return; }
-  const b = r.getBoundingClientRect(); if (band._r !== r || !band.classList.contains('on')) { band._r = r; band.style.transition = 'none'; band.classList.remove('on'); band.style.left = b.left + 'px'; band.style.top = b.top + 'px'; band.style.height = b.height + 'px'; void band.offsetWidth; band.style.transition = ''; band.classList.add('on'); SFX.play(st.mode, 'tick'); }
-});
+/* fascia: la stessa sotto il mouse e sotto le freccette, da bordo a bordo */
+const lay = r => { const b = r.getBoundingClientRect(); band.style.left = b.left + 'px'; band.style.top = b.top + 'px'; band.style.height = b.height + 'px'; };
+function mark2(r, mute) { if (!r) { band.classList.remove('on'); band._r = null; return; } if (band._r === r && band.classList.contains('on')) return lay(r); band._r = r; band.style.transition = 'none'; band.classList.remove('on'); lay(r); void band.offsetWidth; band.style.transition = ''; band.classList.add('on'); if (!mute) SFX.play(st.mode, 'tick'); }
+const BAR = 'nav button,.r:not(.soon)'; let over = null;
+if (matchMedia('(hover:hover)').matches) addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const r = e.target.closest(BAR); mark2(r); const o = r ? null : e.target.closest('button:not(#enter),a,.wv'); if (o && o !== over) SFX.play(st.mode, 'tick'); over = o; });
+addEventListener('focusin', e => { const f = e.target; if (f.matches(BAR) && f.matches(':focus-visible')) mark2(f, 1); else if (!f.matches(BAR)) mark2(null); });
+addEventListener('pointerdown', e => { if (band._r && !band._r.contains(e.target)) mark2(null); }, true);
+addEventListener('scroll', () => { if (band._r) band._r.isConnected ? lay(band._r) : mark2(null); }, { capture: true, passive: true });
+addEventListener('click', e => { const l = e.target.closest?.('a[target=_blank]'), p = e.target.closest?.('.pp,.vz'); if (l) SFX.play(st.mode, 'out'); if (p) setTimeout(() => SFX.play(st.mode, 'sw', 1), 20); }, true);
 
 /* tastiera: su e giù dentro la colonna, destra apre, sinistra torna. le stesse istruzioni stanno scritte a sinistra */
 const HINT = { 0: [['↑↓', 'move'], ['→', 'open']], 1: [['↑↓', 'move'], ['→', 'open'], ['back', '']], 2: [['↑↓', 'move'], ['↵', 'open'], ['back', '']], 3: [['←→', 'photo'], ['↵', 'view'], ['back', '']] };
 const level = () => c2 ? (document.activeElement?.matches?.('.sheet .ph') ? 3 : 2) : c1 ? 1 : 0;
-let lv = -1; function hint() { const l = level(); if (l === lv) return; lv = l; keys.innerHTML = HINT[l].map(([k, t]) => `<span>${[...(k === 'back' ? ['back'] : k)].map(c => `<kbd data-k="${c}">${c}</kbd>`).join('')}<i>${t}</i></span>`).join(''); }
+let lv = -1; function hint() { const l = level(); if (l === lv) return; lv = l; keys.innerHTML = HINT[l].map(([k, t]) => `<span><b>${[...(k === 'back' ? ['back'] : k)].map(c => `<kbd data-k="${c}">${c}</kbd>`).join('')}</b><i>${t}</i></span>`).join(''); }
 hint(); addEventListener('focusin', hint);
 const lit = k => { const b = $(`kbd[data-k="${k}"]`, keys); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); } };
 const stops = el => el === nav ? $$('button', nav) : $$('button:not(.back),a', el).filter(x => x.offsetParent);
-const focus = (x, p) => { if (!x) return; x.focus({ preventScroll: !!p }); if (!p) x.scrollIntoView({ block: 'nearest' }); SFX.play(st.mode, 'tick'); };
+const focus = (x, p, mute) => { if (!x) return; x.focus({ preventScroll: !!p }); if (!p) x.scrollIntoView({ block: 'nearest' }); if (x.matches(BAR)) mark2(x, 1); if (!mute) SFX.play(st.mode, 'tick'); };
 addEventListener('keydown', e => {
   kon = e.key === KON[kon] ? kon + 1 : e.key === KON[0] ? (kon === 2 ? 2 : 1) : 0; if (kon === KON.length) return toEgg();
   if (st.hold || intro || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key, f = document.activeElement, box = c2 && c2.contains(f) ? c2 : c1 && c1.contains(f) ? c1 : nav.contains(f) ? nav : $('#set').contains(f) ? $('#set') : null;
-  if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); lit('back'); if (c2) { const r = $(`.r[data-w="${work}"]`, c1); closeWork(); focus(r); } else if (c1) { const b = $(`nav [data-k=${open}]`); close(); focus(b); } return; }
+  if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); lit('back'); if (c2) { const r = $(`.r[data-w="${work}"]`, c1); leave(2); focus(r, 0, 1); } else if (c1) { const b = $(`nav [data-k=${open}]`); leave(1); focus(b, 0, 1); } return; }
   if (k === ' ' && open === 'demos' && c2 && !$('#set').contains(f)) { e.preventDefault(); return DEMOS.toggle(work); }
   const dir = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[k]; if (!dir) { if (k === 'Enter') lit('↵'); return; }
   e.preventDefault(); const at = box || c2 || c1 || nav, L = stops(at), i = L.indexOf(f); lit(dir === '←' && !$('kbd[data-k="←"]', keys) ? 'back' : dir);
@@ -225,17 +236,17 @@ addEventListener('keydown', e => {
     if (at === c1) { if (i < 0) return focus(L.find(x => x.matches('.r'))); if (f.dataset.w === undefined) return; if (+f.dataset.w !== work) f.click(); return focus(stops(c2)[0], 1); }
   } else {
     if (ph && L[i - 1]?.matches('.ph')) return focus(L[i - 1]);
-    if (at === c2) { const r = $(`.r[data-w="${work}"]`, c1); closeWork(); return focus(r); }
-    if (at === c1) { const b = $(`nav [data-k=${open}]`); close(); return focus(b); }
+    if (at === c2) { const r = $(`.r[data-w="${work}"]`, c1); leave(2); return focus(r, 0, 1); }
+    if (at === c1) { const b = $(`nav [data-k=${open}]`); leave(1); return focus(b, 0, 1); }
   }
 });
 
 /* interruttori */
 const colour = c => { root.dataset.colour = c; $$('#set [data-colour]').forEach(b => b.setAttribute('aria-pressed', b.dataset.colour === c)); store.colour = c; save(); };
-$$('#set [data-colour]').forEach(b => b.onclick = () => { colour(b.dataset.colour); SFX.play(st.mode, 'ui'); });
+$$('#set [data-colour]').forEach(b => b.onclick = () => { colour(b.dataset.colour); SFX.play(st.mode, 'sw', b.dataset.colour === 'red'); });
 /* suono acceso di base: il browser lo lascia partire solo dopo il primo gesto */
-const snd = on => { SFX.set(on); $('#snd').setAttribute('aria-pressed', on); store.sound = on; save(); };
-$('#snd').onclick = () => { const on = !SFX.on; snd(on); if (!on && DEMOS.state === 'play') DEMOS.pause(); if (on) play(st.mode); };
+const snd = on => { if (on || !SFX.on) SFX.set(on); else { SFX.play(st.mode, 'off'); setTimeout(() => store.sound === false && SFX.set(false), 130); } $('#snd').setAttribute('aria-pressed', on); store.sound = on; save(); };
+$('#snd').onclick = () => { const on = store.sound === false; snd(on); if (!on && DEMOS.state === 'play') DEMOS.pause(); if (on) play(st.mode); };
 for (const ev of ['pointerup', 'click', 'keydown']) addEventListener(ev, () => SFX.unlock(), { capture: true });
 
 /* ---------- ciclo ---------- */
@@ -244,7 +255,8 @@ function tick(now) {
   if (vt === null) requestAnimationFrame(tick); if (now - last < 15) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
   const t = (now - t0) / 1000, B = BUILD[st.mode], m = st.mode;
   if (!gate.isConnected || intro || st.hold) ; else gate.remove();
-  if (st.hold) { st.build = 0; st.mid = 1; st.sIn = 0; st.box = centre(); st.red = root.dataset.colour === 'red' ? 1 : 0; st.cam = st.base; if (GLX) GLX.draw(st, now); return; }
+  st.ptr = st.ptr.map((v, i) => v + ((i ? my : mx) - v) * Math.min(1, dt * 2.5)); if (!st.hold && st.gate) st.gate = Math.max(0, st.gate - dt / .95);   /* gli strati si sgranano mentre nasce il logo */
+  if (st.hold) { st.gate = Math.min(1, st.gate + dt / 1.3); st.build = 0; st.mid = 1; st.sIn = 0; st.box = centre(); st.red = root.dataset.colour === 'red' ? 1 : 0; st.cam = st.base; if (GLX) GLX.draw(st, now); return; }
   if (!calm) {
     st.build = cl(t / B, 0, 1);
     /* consequenza: compare, regge un attimo, si rompe, cola */
@@ -259,9 +271,9 @@ function tick(now) {
     if (m === 0 && t < B) st.over = sm((t - B + .45) / .45) * 1.1;
     if (!slammed && t > B + (m ? .5 : 0)) { slammed = true; burst(1, m ? 'burst' : 'sat'); if (!m) st.over = 1.25; }
     if (!dripped && !intro && t > (introCue ? landAt() : B + 1.5)) { introCue = 0; dripped = true; if (!soft) { st.surge = 1; SFX.play(m, 'drip'); } dropMenu(); }
-    st.kick *= Math.pow(.02, dt); if (st.kick < .01) st.kick = 0; st.surge *= Math.pow(.3, dt);
+    st.kick *= Math.pow(.02, dt); if (st.kick < .01) st.kick = 0; st.surge *= Math.pow(.3, dt); st.gw *= Math.pow(.16, dt); if (st.gw < .02) st.gw = 0;
     st.mosh = st.kick > .12 ? Math.min(1, st.kick * 1.4) : 0;
-    { const i = Math.floor((now - jolt) / 70), J = i >= 0 && i < (joltK > .7 ? 8 : 4) ? JOLT[i % 4] : null, z = .6 + joltK; st.gx = J ? [J[0] * z, J[1] * z, J[2], J[3]] : [0, 0, 0, 0]; st.hue = J ? J[4] : 0; }
+    { const i = Math.floor((now - jolt) / 70), J = i >= 0 && i < (joltK > .7 ? 8 : 4) ? JOLT[i % 8] : null, z = .6 + joltK; st.gx = J ? [J[0] * z, J[1] * z, J[2] * Math.min(1, joltK), J[3]] : [0, 0, 0, 0]; st.hue = J ? J[4] : 0; }
     /* faglia: le metà arrivano dai lati, si urtano, poi vivono a scatti */
     let f = 0, fz = 0; if (m === 1) { if (t < B) { const p = t / B, q = p < .86 ? 1 - Math.pow(p / .86, 3) : -.035 * Math.sin((p - .86) / .14 * 3.14); f = -q * 420; } else { if (now > slipT) slip *= .82; f = 0; fz = 7 * (soft ? sm((t - ws) / 3) : cr) + slip * .35; } }
     st.fault = m === 1 ? [f * .99 + (t < B ? 0 : -slip * .12), (t < B ? 0 : 11 * (soft ? sm((t - ws) / 3) : cr) + slip * .5), fz, -.6 + (soft ? sm((t - ws) / 3) : cr) * 2.2] : [0, 0, 0, 0];
@@ -290,7 +302,7 @@ async function preload() {
   add(110, () => {});                                                                  /* il codice: se siamo qui c'è già */
   add(40, async () => { await new Promise(setTimeout); await self.FONTS; });
   if (!(navigator.connection && navigator.connection.saveData)) {
-    if (GLX) { const z = 3564118; add(z >> 10, async up => { const r = await fetch(HEADF); if (!r.ok) return; const rd = r.body.getReader(), td = new TextDecoder(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(td.decode(value, { stream: true })); n += value.length; up(n / z); } const s = parts.join(''), i = s.indexOf('"') + 1; if (!asked) PRE = s.slice(i, s.indexOf('"', i)); }); }
+    if (GLX) { const z = 3688270; add(z >> 10, async up => { const r = await fetch(HEADF); if (!r.ok) return; const rd = r.body.getReader(), td = new TextDecoder(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(td.decode(value, { stream: true })); n += value.length; up(n / z); } const s = parts.join(''), i = s.indexOf('"') + 1; if (!asked) PRE = s.slice(i, s.indexOf('"', i)); }); }
     for (const k in SHOTS) for (const s of SHOTS[k]) add(62, () => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = IMG + s[0]; }));
   }
   let over = false; const bar = () => { shown += (got / tot - shown) * .35; if (over) shown = 1; const p = Math.round(shown * 100); el.style.setProperty('--p', (Math.ceil(shown * 32) / 32).toFixed(3)); el.lastChild.textContent = String(p).padStart(2, '0') + '%'; el.setAttribute('aria-valuenow', p); }, iv = setInterval(bar, 50);
@@ -302,7 +314,7 @@ async function start() {
   const m = 0;   /* monumento. 1 faglia e 2 colatura sono scartati: restano solo nel motore */
   if (calm) { await preload(); gate.remove(); play(m); return requestAnimationFrame(tick); }
   let held = true; st.hold = 1; st.mode = 0; st.base = CAM[0]; mark(m); requestAnimationFrame(tick);
-  const go = async () => { if (!held) return; held = false; gate.classList.add('go'); await SFX.ready(); st.hold = 0; GLX.wipe(); beginIntro(m); };
+  const go = async () => { if (!held) return; held = false; gate.classList.add('go'); await SFX.ready(); SFX.play(0, 'gate'); st.hold = 0; GLX.wipe(); beginIntro(m); };
   SFX.prepare(); await preload();
   gate.onclick = () => { if (held) return go(); if (intro) gate.remove(); if (intro) { t0 = Math.min(t0, clk() - cutAt() * 1000); slammed = true; } };   /* secondo tocco: salta */
   addEventListener('keydown', e => { if (held && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(); } });

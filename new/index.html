@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>mi·rài</title>
-<meta name="claude:search" content="Minimal black and white site for mi·rài, audiovisual artist. After an enter button, a 3D ASCII logo assembles out of small dim glyphs, cuts to the corner and drips a tiny menu down the left edge; sections open as horizontal columns that invert an oscillating ASCII engraving of a cosmic serpent. Two colour schemes, optional noise sound.">
+<meta name="claude:search" content="Minimal black and white site for mi·rài, audiovisual artist. After a glowing click prompt over layered ASCII, a 3D ASCII logo assembles out of small dim glyphs, cuts to the corner and drips a tiny menu down the left edge; sections open as horizontal columns that invert an oscillating ASCII engraving of a cosmic serpent. Two colour schemes, optional noise sound.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="darkreader-lock">
@@ -24,6 +24,7 @@ nav{position:fixed;left:0;top:var(--top);width:var(--nav);z-index:3;mix-blend-mo
 nav button{position:relative;display:flex;align-items:center;width:100%;height:var(--row);padding:0 8px 0 var(--x)}
 nav button::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .28s steps(9)}
 nav button[aria-expanded=true]::before{transform:scaleX(1)}
+nav button:focus-visible,.r:focus-visible{outline:0}
 nav button span{position:relative;display:inline-block;white-space:pre}
 nav button[aria-expanded=true] span{color:#000}
 nav.wait span{opacity:0}
@@ -70,7 +71,7 @@ dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;margin-bo
 /* provino a contatto: ogni riga è piena, nessuna foto è ritagliata */
 /* l'intestazione di instagram è alta 147 px, 158 da 482 in su: resta fuori */
 .igw{container-type:inline-size;max-width:560px}@container (min-width:482px){.ig iframe{top:-160px!important}}
-.ig{position:relative;aspect-ratio:3/2;overflow:hidden;clip-path:inset(0 0 4px);margin:0 0 12px;background:#0a0a0a;display:grid;place-items:center}.ig::before{content:"loading";letter-spacing:6px;color:var(--soft)}.ig.in::before{content:none}.ig iframe{position:absolute;left:0;top:-149px;width:100%;height:calc(100% + 400px);border:0;opacity:0;color-scheme:light;filter:grayscale(1) contrast(1.1);transition:filter .3s steps(5),opacity .3s steps(5)}.ig.in iframe{opacity:1}.ig:hover iframe{filter:none}@media (hover:none){.ig iframe{filter:none}}
+.ig{position:relative;aspect-ratio:3/2;overflow:hidden;clip-path:inset(0 0 4px);margin:0 0 12px;background:#0a0a0a;display:grid;place-items:center}.ig a{position:absolute;inset:0}.ig img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}.ig:hover img{filter:none!important}.ig iframe{position:absolute;left:0;top:-149px;width:100%;height:calc(100% + 400px);border:0;opacity:0;pointer-events:none;color-scheme:light;filter:grayscale(1) contrast(1.1);transition:filter .3s steps(5),opacity .3s steps(5)}.ig.in iframe{opacity:1;pointer-events:auto}.ig:hover iframe{filter:none}@media (hover:none){.ig iframe{filter:none}}
 .sheet{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 14px}.sheet .ph{flex:var(--r) 1 calc(var(--r)*136px)}.sheet u{flex:10 1 0;height:0}
 .ph{position:relative;display:block;overflow:hidden;cursor:zoom-in}.ph b{position:absolute;left:0;top:0;padding:0 5px;background:#000;color:var(--ink);font-weight:400}
 .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,0,120,0) 20%,rgba(255,0,120,.35) 34%,rgba(255,210,0,.35) 42%,rgba(0,255,120,.35) 50%,rgba(0,120,255,.35) 58%,rgba(180,0,255,.35) 66%,rgba(180,0,255,0) 80%) 100% 0/260% 100%;mix-blend-mode:color-dodge;opacity:0}
@@ -88,7 +89,7 @@ dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;margin-bo
 
 /* tasti */
 kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#000}
-#keys{position:fixed;left:var(--x);bottom:68px;z-index:3;display:grid;gap:4px;color:var(--soft);opacity:0;mix-blend-mode:difference;transition:opacity .6s steps(5);pointer-events:none}#keys.in{opacity:1}#keys span{display:flex;gap:4px}#keys i{font-style:normal;margin-left:4px}
+#keys{position:fixed;left:var(--x);bottom:68px;z-index:3;display:grid;gap:4px;color:var(--soft);opacity:0;mix-blend-mode:difference;transition:opacity .6s steps(5);pointer-events:none}#keys.in{opacity:1}#keys span{display:grid;grid-template-columns:30px auto;column-gap:10px;align-items:center}#keys b{display:flex;justify-content:center;gap:4px;font-weight:inherit}#keys i{font-style:normal}
 /* riga dei font */
 /* bandcamp spento */
 .r.soon{cursor:default}.r.soon>span{opacity:.38}.r.soon>i{opacity:0}.r.soon:hover>i,.r.soon:focus-visible>i,.r.soon:active>i{opacity:1;animation:eng .4s steps(1,end)}
@@ -141,8 +142,7 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 
 /* soglia */
 #enter{position:fixed;inset:0;z-index:20;display:grid;place-items:center;outline:0}
-#enter span::after{content:"_";animation:cur 1s steps(1) infinite}@keyframes cur{50%{opacity:0}}
-#enter span{padding:6px 10px;background:#000;opacity:0;transition:opacity .2s}#enter.ready span{opacity:1;animation:eng .4s steps(1,end)}@keyframes eng{0%{opacity:0}15%{opacity:1;transform:translateX(-7px) skewX(14deg)}30%{opacity:.2}45%{opacity:1;transform:translateX(5px)}65%{opacity:.4;transform:translateX(-2px)}80%{opacity:1;transform:none}}#enter.ready:hover span{opacity:1;text-decoration:underline;text-underline-offset:4px}#enter:focus-visible{outline:0}#enter:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+#enter span{padding:14px 18px 14px 24px;font-size:clamp(18px,1.6vw,26px);letter-spacing:6px;color:#fff;opacity:0;--g:#fff;text-shadow:0 0 1px #fff,0 0 7px var(--g),0 0 20px var(--g),0 0 46px var(--g)}html[data-colour=red] #enter span{--g:#ff3b36}#enter.ready span{opacity:1;animation:eng .4s steps(1,end),glo 3.3s .4s ease-in-out infinite}@keyframes glo{0%,100%{text-shadow:0 0 1px #fff,0 0 5px var(--g),0 0 14px var(--g),0 0 30px transparent}50%{text-shadow:0 0 2px #fff,0 0 10px var(--g),0 0 28px var(--g),0 0 70px var(--g)}}@keyframes eng{0%{opacity:0}15%{opacity:1;transform:translateX(-7px) skewX(14deg)}30%{opacity:.2}45%{opacity:1;transform:translateX(5px)}65%{opacity:.4;transform:translateX(-2px)}80%{opacity:1;transform:none}}#enter.ready:hover span{opacity:1;animation-duration:.4s,1s}#enter:focus-visible{outline:0}
 #enter.go span{visibility:hidden}
 
 @media (max-width:760px){
@@ -178,16 +178,16 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 <div id="band"></div>
 <div id="load" class="ld" role="progressbar" aria-label="loading" aria-valuemin="0" aria-valuemax="100"><s></s><b>loading</b><i><u></u></i><small>00%</small></div>
 <script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&(e.message||(e.target||{}).tagName==='SCRIPT')){l.className='ld bad';l.querySelector('b').textContent='signal lost';l.querySelector('small').textContent='reload the page'}},true)</script>
-<button id="enter" aria-label="enter, with sound"><span>enter</span></button>
-<script src="assets.js?v=18"></script>
-<script src="gl.js?v=18"></script>
-<script src="head.js?v=18"></script>
-<script src="sfx.js?v=18"></script>
-<script src="shots.js?v=18"></script>
-<script src="viewer.js?v=18"></script>
-<script src="tracks.js?v=18"></script>
-<script src="demos.js?v=18"></script>
-<script src="ui.js?v=18"></script>
-<script src="fonts.js?v=18"></script>
+<button id="enter" aria-label="click to enter, with sound"><span>click</span></button>
+<script src="assets.js?v=19"></script>
+<script src="gl.js?v=19"></script>
+<script src="head.js?v=19"></script>
+<script src="sfx.js?v=19"></script>
+<script src="shots.js?v=19"></script>
+<script src="viewer.js?v=19"></script>
+<script src="tracks.js?v=19"></script>
+<script src="demos.js?v=19"></script>
+<script src="ui.js?v=19"></script>
+<script src="fonts.js?v=19"></script>
 </body>
 </html>

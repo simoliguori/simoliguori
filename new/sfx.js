@@ -26,6 +26,25 @@ const SFX = (() => {
       drip() { for (let i = 0; i < 5; i++) blip(.05 * i + .012 * i * i, 587.3, .006, .05, i * .2 - .4); },
       ui() { blip(0, 587.3, .012, .055); blip(.026, 880, .012, .055); },
       tick() { blip(0, 1174.7, .007, .06); },
+      /* uscire è l'entrata al contrario: due note che scendono e la colonna che si richiude. n = quante colonne */
+      back(n = 1) { blip(0, 880, .012, .055); blip(.026, 440, .012, .055); blip(.052, 293.7, .016, .06); for (let i = 0; i < 4 + n * 2; i++) bits(.03 + i * .019, 1.3 - i * .11, .005, .055 - i * .004, .5 - i * .14); },
+      slide() { blip(0, 587.3, .012, .055); blip(.026, 880, .012, .055); for (let i = 0; i < 9; i++) bits(.02 + i * .032, .45 + i * .10, .004, .03 + i * .002, i * .13 - .6); },
+      sw(up = 1) { blip(0, up ? 440 : 880, .010, .06); blip(.034, up ? 880 : 440, .016, .06); bits(.060, .9, .004, .05); },
+      out() { [587.3, 880, 1174.7, 1760].forEach((f, i) => blip(i * .022, f, .008, .045, i * .25 - .3)); },
+      grab() { bits(0, 1.4, .004, .06); blip(.008, 293.7, .010, .05); },
+      turn(u) { blip(0, 440 + 440 * u, .004, .035, u * 1.4 - .7); },                     /* la testa gira a scatti, la nota segue l'angolo */
+      stop() { bits(0, .35, .012, .10); blip(.010, 146.8, .022, .09); },                  /* fine corsa */
+      off() { blip(0, 587.3, .014, .06); blip(.030, 293.7, .014, .06); blip(.060, 146.8, .022, .07); },
+      gate() { bits(0, .3, .020, .16); blip(.012, 146.8, .050, .13, 0, 'square', .12); for (let i = 0; i < 10; i++) bits(.05 + i * .034, .5 + R() * 1.1, .005, .07 - i * .005, R() * 1.4 - .7); },
+      /* un suono per ogni modo in cui si rompe lo sfondo */
+      glitch(g) { const p = () => R() * 1.6 - .8, r = R() * .3;
+        if (g === 0) for (let i = 0; i < 8; i++) blip(i * (.030 + r * .05), 1174.7 * Math.pow(.80, i), .010, .07 - i * .006, i % 2 ? .5 : -.5);
+        if (g === 1) for (let i = 0; i < 9; i++) bits(R() * .5, .3 + R(), .010 + R() * .030, .09, p());
+        if (g === 2) for (let i = 0; i < 12; i++) blip(i * .028, D[5 - (i % 6)] * (1 - i * .03), .006, .05, i / 6 - 1);
+        if (g === 3) for (let i = 0; i < 6; i++) { const a = i * .075; bits(a, .25 + R() * .3, .034, .10, p()); blip(a + .036, D[R() * 6 | 0], .010, .05, p()); }
+        if (g === 4) { const o = ac.createOscillator(); o.type = 'square'; o.frequency.value = 220; const t = ac.currentTime; for (let i = 0; i < 16; i++) o.frequency.setValueAtTime(146.8 * Math.pow(2, (Math.sin(i * (.7 + r)) + 1) * 1.1), t + i * .034); stage(o, 0, .54, .055, p(), 0); }
+        if (g === 5) { const f = D[R() * 6 | 0], q = .5 + R(); for (let i = 0; i < 14; i++) { blip(i * .036, f, .007, .055, .6); bits(i * .036 + .012, q, .005, .06, -.6); } }
+        if (g === 6) for (let i = 0; i < 7; i++) { blip(i * .030, D[i % 6], .009, .05, -.7); blip(.42 - i * .030, D[i % 6], .009, .05, .7); } },
       /* trasloco: 18 ondate come nello shader. un bit quando partono, una nota quando si posano */
       move(T) { for (let w = 0; w < 18; w++) { const a = T * w / 17 * .5; bits(a, 1.1, .004, .05, .2); bits(a + T * .46, .55, .006, .07, -.5); if (w % 3 === 0) blip(a + T * .46, D[w / 3 | 0], .014, .04, -.5); } blip(T, 293.7, .040, .09, -.4); blip(T, 587.3, .040, .05, -.4); },
       /* visore: la testina salta traccia */
@@ -60,6 +79,6 @@ const SFX = (() => {
     /* pronto = l'audio scorre davvero: l'intro aspetta questo, così suono e immagine partono insieme */
     async ready() { this.unlock(); if (!on) return; const t = ac.currentTime, end = performance.now() + 1500; while (performance.now() < end && !(ac.state === 'running' && ac.currentTime > t)) await new Promise(r => setTimeout(r, 12)); },
     unlock() { live = true; if (!on) return; init(); if (ac.state !== 'running') ac.resume(); },
-    play(m, what, ...a) { if (!on || !live || this.duck && /^(tick|ui|jolt|burst|drip|spawn|fine|scan)$/.test(what)) return; if (what === 'tick') { const n = performance.now(); if (n - lastTick < 45) return; lastTick = n; } init(); const go = () => (V[m][what] ? V[m] : V[0])[what](...a); if (ac.state === 'running') go(); else ac.resume().then(go, () => {}); }
+    play(m, what, ...a) { if (!on || !live || this.duck && !/^(build|move|sat)$/.test(what)) return; if (what === 'tick') { const n = performance.now(); if (n - lastTick < 45) return; lastTick = n; } init(); const go = () => (V[m][what] ? V[m] : V[0])[what](...a); if (ac.state === 'running') go(); else ac.resume().then(go, () => {}); }
   };
 })();
