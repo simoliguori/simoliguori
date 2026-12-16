@@ -23,7 +23,7 @@ const WORKS = [
 ];
 const row = (t, i, m = '') => `<button class="r" data-w="${i}" aria-expanded="false"><span>${t}</span>${m && `<i>${m}</i>`}</button>`, out = (h, t) => `<a class="r" href="${h}" target="_blank" rel="noopener"><span>${t}</span><i>↗</i></a>`;
 /* bandcamp non c'è ancora: spento, e al passaggio lo dice */
-const SOON = `<button class="r soon" aria-disabled="true" aria-label="bandcamp, soon"><span>bandcamp</span><i>soon(tm)</i></button>`;
+const SOON = `<button class="r soon" aria-disabled="true" aria-label="bandcamp, soon"><span>bandcamp</span><i>soon™</i></button>`;
 const demoList = () => { let y = ''; return DEMOS.L.map((t, i) => (t.y === y ? '' : `<p class="k">${(y = t.y) === '22-24' ? '2022-24, unmixed and unmastered' : y}</p>`) + row(`<em>${String(t.n).padStart(2, '0')}</em>${t.t}`, i, DEMOS.mm(t.ms))).join(''); };
 /* sottomenu di about */
 const NOTES = [
@@ -48,12 +48,15 @@ const NOTES = [
     <p>In 1995 Eric Persing puts out a sample CD-ROM, Distorted Reality. The same sounds end up in Silent Hill 2, then in a plugin, then in Atlanta trap, and almost nobody knows where they come from. The paper follows them through Mark Fisher's hauntology, up to Drain Gang, Yabujin and PC Music.</p></div>
     <article class="paper" aria-live="polite"></article>` }
 ];
+/* i due profili: anteprima ufficiale di instagram, chiesta solo quando la si apre. si vede la griglia degli ultimi sei post, l'intestazione loro resta fuori dal riquadro */
+const insta = (t, u) => ({ t, html: () => spec({ account: a(IG + u + '/', '@' + u) }) + `<div class="igw"><div class="ig"><iframe src="${IG}${u}/embed/" title="latest posts by ${u} on instagram" tabindex="-1" scrolling="no" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('in')"></iframe></div></div><p><a href="${IG}${u}/" target="_blank" rel="noopener">open on instagram ↗</a></p>` });
+const SOCIAL = [insta('instagram, av work', 'eccerobot'), insta('instagram, personal', 'mi.rai____')];
 const SEC = {
   about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head, drag to turn" role="img"></div><div class="which hv"><span class="nn" role="group" aria-label="Scan">scan ${Object.keys(HEAD).map(k => `<button data-sc="${k}" aria-label="scan ${k}">${k}</button>`).join('')}</span><span role="group" aria-label="Head view"><button data-hv="0">cloud</button><button data-hv="1">solid</button></span><button data-now aria-label="instant, no forming animation">instant</button></div><div class="bio">
     <p>Simone Liguori, Napoli. he / they<br>Electronic music at Conservatorio San Pietro a Majella.</p><p>mi·rài is the sound, ecce robot is the image.</p></div><div class="list top">${NOTES.map((n, i) => row(n.t, i, '→')).join('')}</div>` },
   portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(`<em>${String(i + 1).padStart(2, '0')}</em>${w.t}`, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
   demos: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
-  links: { html: () => `<div class="list">${out(IG + 'eccerobot', 'instagram, av work')}${out(IG + 'mi.rai____', 'instagram, personal')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
+  links: { pages: SOCIAL, html: () => `<div class="list">${SOCIAL.map((s, i) => row(s.t, i, '→')).join('')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
   guestbook: { html: () => `<div class="list"><p class="k">This version doesn't take messages yet. The guestbook is open on the current site.</p>${out('https://eccerobot.xyz/', 'eccerobot.xyz')}</div>` }
 };
 
@@ -147,7 +150,7 @@ function openSec(k) {
 }
 function openWork(i) {
   if (work === i) return closeWork(); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'demos' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'about' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
-  c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${num}</i></h2>` + (w.html ? w.html() : DEMOS.html(i)) + (w.html && num ? `<div class="pn"><button data-go="${pv}">← ${P[pv].t}</button><button data-go="${nx}">${P[nx].t} →</button></div>` : ''));
+  c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${num}</i></h2>` + (w.html ? w.html() : DEMOS.html(i)) + (w.html && num ? `<div class="pn">${n > 2 ? `<button data-go="${pv}">← ${P[pv].t}</button>` : '<i></i>'}<button data-go="${nx}">${P[nx].t} →</button></div>` : ''));
   c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = closeWork; root.dataset.open = 2; SFX.play(st.mode, 'ui'); hint();
   c2.onclick = e => {
     const b = e.target.closest('button,a[href^="#"]'); if (!b) return;
@@ -160,13 +163,17 @@ function openWork(i) {
   if (open === 'demos') { DEMOS.mount(c2, i); if (DEMOS.state === 'play' && DEMOS.cur !== i) DEMOS.play(i); } nowPlaying();
   if (w.t === 'paper') paper(store.lang === 'it' ? 'it' : 'en');
 }
-/* se un brano suona e non si sta guardando la sua pagina, resta scritto in basso a sinistra */
-const np = document.createElement('div'); np.className = 'np'; np.hidden = true; np.innerHTML = '<button data-np="go"></button><button data-np="pp">pause</button>'; $('#set').prepend(np);
+/* se un brano suona e si va altrove, in basso a destra resta la spunta: riporta alla pagina della demo, apre soundcloud, mette in pausa, si chiude */
+const np = document.createElement('aside'); np.id = 'np'; np.hidden = true; np.setAttribute('aria-label', 'currently playing'); let npOff = false;
+np.innerHTML = '<s></s><button data-np="go" class="cvn" tabindex="-1" aria-hidden="true"><img alt="" width="52" height="52"></button><div><p><i></i><small></small><button data-np="x" aria-label="stop and close">×</button></p><b></b><p class="nb"><button data-np="go">back to demo</button><a target="_blank" rel="noopener">soundcloud ↗</a><button data-np="pp">pause</button></p></div>'; document.body.append(np);
+function npTime() { if (np.hidden) return; const D = DEMOS, t = D.L[D.cur], m = D.now(); $('small', np).textContent = `${D.mm(m)} / ${D.mm(t.ms)}`; np.style.setProperty('--p', (m / t.ms).toFixed(4)); }
+setInterval(npTime, 500);
 function nowPlaying() {
-  const D = DEMOS, on = D.cur >= 0 && D.state !== 'idle' && !(open === 'demos' && work === D.cur); np.hidden = !on; root.classList.toggle('playing', on); if (!on) return;
-  const [g, p] = np.children, t = D.L[D.cur].t; if (g.textContent !== t) g.textContent = t; g.setAttribute('aria-label', `now playing ${t}, open`); p.textContent = D.state === 'play' || D.state === 'load' ? 'pause' : 'play';
+  const D = DEMOS, run = D.state === 'play' || D.state === 'load'; if (run) npOff = false; const on = D.cur >= 0 && D.state !== 'idle' && !npOff && !(open === 'demos' && work === D.cur), was = np.hidden; np.hidden = !on; np.classList.toggle('tap', D.state === 'tap'); root.classList.toggle('playing', on); if (!on) return;
+  const t = D.L[D.cur], put = (q, v) => { const e = $(q, np); if (e.textContent !== v) e.textContent = v; }; put('b', t.t); put('i', { play: 'currently playing', load: 'loading', pause: 'paused', tap: 'press play below', lost: 'no answer' }[D.state] || ''); put('[data-np=pp]', run ? 'pause' : D.state === 'lost' ? 'retry' : 'play'); np.classList.toggle('run', D.state === 'play');
+  const im = $('img', np), u = `covers/${t.f}-s.webp`; if (im.getAttribute('src') !== u) im.src = u; $('a', np).href = t.u; npTime(); if (was && !calm) np.animate([{ transform: 'translateX(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'steps(7)' });
 }
-np.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.np === 'pp') return DEMOS.toggle(DEMOS.cur); if (open !== 'demos') openSec('demos'); if (work !== DEMOS.cur) openWork(DEMOS.cur); };
+np.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.np; if (k === 'pp') return DEMOS.toggle(DEMOS.cur); if (k === 'x') { if (DEMOS.state !== 'pause') DEMOS.pause(); npOff = true; return nowPlaying(); } if (open !== 'demos') openSec('demos'); if (work !== DEMOS.cur) openWork(DEMOS.cur); $(`.r[data-w="${work}"]`, c1)?.scrollIntoView({ block: 'nearest' }); };
 /* finito un brano parte il successivo: se si sta guardando quello vecchio, la pagina lo segue */
 let heard = -1; DEMOS.subs.add(() => { if (heard !== DEMOS.cur) { const was = heard; heard = DEMOS.cur; if (open === 'demos' && work === was && was !== -1) return openWork(heard); } nowPlaying(); });
 const view = (l, i, title, from) => VIEW.open(l, i, { title, sfx: (n, ...x) => SFX.play(0, n, ...x) });

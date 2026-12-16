@@ -69,6 +69,9 @@ h3{font:inherit;color:var(--soft);margin:20px 0 6px}h3::before{content:"// "}
 dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;margin-bottom:14px;max-width:70ch}dt{color:var(--soft)}
 .pn{display:flex;justify-content:space-between;gap:12px;margin-top:26px;border-top:1px solid;padding-top:5px}.pn button{min-height:24px;color:var(--soft)}.pn button:hover,.pn button:focus-visible{color:var(--ink)}
 /* provino a contatto: ogni riga è piena, nessuna foto è ritagliata */
+/* l'intestazione di instagram è alta 147 px, 158 da 482 in su: resta fuori */
+.igw{container-type:inline-size;max-width:560px}@container (min-width:482px){.ig iframe{top:-160px!important}}
+.ig{position:relative;aspect-ratio:3/2;overflow:hidden;clip-path:inset(0 0 4px);margin:0 0 12px;background:#0a0a0a;display:grid;place-items:center}.ig::before{content:"loading";letter-spacing:6px;color:var(--soft)}.ig.in::before{content:none}.ig iframe{position:absolute;left:0;top:-149px;width:100%;height:calc(100% + 400px);border:0;opacity:0;color-scheme:light;filter:grayscale(1) contrast(1.1);transition:filter .3s steps(5),opacity .3s steps(5)}.ig.in iframe{opacity:1}.ig:hover iframe{filter:none}@media (hover:none){.ig iframe{filter:none}}
 .sheet{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 14px}.sheet .ph{flex:var(--r) 1 calc(var(--r)*136px)}.sheet u{flex:10 1 0;height:0}
 .ph{position:relative;display:block;overflow:hidden;cursor:zoom-in}.ph b{position:absolute;left:0;top:0;padding:0 5px;background:#000;color:var(--ink);font-weight:400}
 .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,0,120,0) 20%,rgba(255,0,120,.35) 34%,rgba(255,210,0,.35) 42%,rgba(0,255,120,.35) 50%,rgba(0,120,255,.35) 58%,rgba(180,0,255,.35) 66%,rgba(180,0,255,0) 80%) 100% 0/260% 100%;mix-blend-mode:color-dodge;opacity:0}
@@ -97,7 +100,14 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 .wv{height:49px;touch-action:none;cursor:ew-resize}.ct{display:flex;gap:18px;padding:8px 0 22px;color:var(--soft)}.ct .pp{color:var(--ink)}.ct a{margin-left:auto}.ct .pp:hover,.ct a:hover{background:var(--ink);color:#000}
 .cvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:4px;max-width:640px}.cv{display:block;position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.16)}html[data-colour=mono] .cv:hover img,html .cv:focus-visible img,html .cv[aria-current] img{filter:none}.cv[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ink)}
 #sc{position:fixed;right:12px;bottom:12px;width:320px;height:120px;border:0;z-index:12;opacity:0;pointer-events:none}#sc.show{opacity:1;pointer-events:auto}
-#set{flex-direction:column}#set.in{display:flex}#set .np{order:-1;flex-wrap:nowrap;margin-bottom:8px}#set .np[hidden]{display:none}.np button:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.np button:last-child{text-decoration:underline;text-underline-offset:3px}.playing.faces #keys{bottom:152px}
+#set{flex-direction:column}#set.in{display:flex}
+/* spunta del brano in riproduzione */
+#np{position:fixed;right:12px;bottom:12px;z-index:8;display:flex;gap:10px;align-items:center;width:min(340px,calc(100vw - 24px));padding:8px 10px 8px 8px;background:#000;border:1px solid var(--ink)}#np[hidden]{display:none}#np.tap{bottom:142px}
+#np>s{position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--ink);transform:scaleX(var(--p,0));transform-origin:left}#np>div{flex:1}#np p{display:flex;gap:10px;align-items:center;color:var(--soft)}#np i,#np small{font:inherit;white-space:nowrap}#np small{margin-left:auto;font-variant-numeric:tabular-nums}
+#np i::before{content:"";display:inline-block;width:6px;height:6px;margin:0 6px 1px 0;background:var(--ink);opacity:.35}#np.run i::before{opacity:1;animation:npb 1s steps(2,jump-none) infinite}@keyframes npb{to{opacity:.15}}
+#np b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#np img{display:block;width:52px;height:52px;object-fit:cover}html[data-colour=mono] #np:not(:hover) img{filter:grayscale(1)}
+#np .nb{gap:14px}#np .nb>*{display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px;min-height:20px;white-space:nowrap}#np .nb>:last-child{margin-left:auto}#np button:hover,#np a:hover{background:var(--ink);color:#000}#np .cvn:hover{background:none}#np [data-np=x]{width:20px;margin:0 -4px 0 0;text-align:center}
+.playing .c1,.playing .c2{padding-bottom:110px}
 /* visore */
 #view{position:fixed;inset:0;z-index:30;background:#000;perspective:1100px;overflow:hidden}#view .stage{position:absolute;inset:0;will-change:transform}#view[hidden]{display:none}#view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #view .vt{position:absolute;left:var(--x);top:14px;max-width:calc(100vw - 2*var(--x));pointer-events:none;mix-blend-mode:difference;color:var(--soft)}
@@ -138,6 +148,7 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 #enter.go span{visibility:hidden}
 
 @media (max-width:760px){
+  #np .nb>*{min-height:32px;display:flex;align-items:center}#np [data-np=x]{width:36px;height:32px;margin:-6px -8px -6px 0}
   :root{--fs:12px;--nav:100vw;--row:44px;--x:16px}
   html{--top:47vh}html[data-logo="0"]{--top:36vh}nav button[aria-expanded=true]::before{transform:scaleX(1)}
   .which button{min-height:40px}#keys{display:none}#set button{height:36px}#set{bottom:4px}
@@ -170,15 +181,15 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 <div id="load" class="ld" role="progressbar" aria-label="loading" aria-valuemin="0" aria-valuemax="100"><s></s><b>loading</b><i><u></u></i><small>00%</small></div>
 <script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&(e.message||(e.target||{}).tagName==='SCRIPT')){l.className='ld bad';l.querySelector('b').textContent='signal lost';l.querySelector('small').textContent='reload the page'}},true)</script>
 <button id="enter" aria-label="enter, with sound"><span>enter</span></button>
-<script src="assets.js?v=12"></script>
-<script src="gl.js?v=12"></script>
-<script src="head.js?v=12"></script>
-<script src="sfx.js?v=12"></script>
-<script src="shots.js?v=12"></script>
-<script src="viewer.js?v=12"></script>
-<script src="tracks.js?v=12"></script>
-<script src="demos.js?v=12"></script>
-<script src="ui.js?v=12"></script>
-<script src="fonts.js?v=12"></script>
+<script src="assets.js?v=13"></script>
+<script src="gl.js?v=13"></script>
+<script src="head.js?v=13"></script>
+<script src="sfx.js?v=13"></script>
+<script src="shots.js?v=13"></script>
+<script src="viewer.js?v=13"></script>
+<script src="tracks.js?v=13"></script>
+<script src="demos.js?v=13"></script>
+<script src="ui.js?v=13"></script>
+<script src="fonts.js?v=13"></script>
 </body>
 </html>
