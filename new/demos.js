@@ -69,22 +69,16 @@ const DEMOS = (() => {
     function cover(T, ms) {
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, S); if (!col || !px) return; const beat = T / 90 | 0, b = calm ? 9 : (T - born - 160) / 620, red = root.dataset.colour === 'red', room = W - S - 4;
       x.font = `8px "${face}",monospace`; x.textBaseline = 'middle'; x.imageSmoothingEnabled = false;
+      /* la copertina è intera e ferma: si scopre una volta dall'alto, e col brano prende colore. niente tagli */
+      const Z = col.width, q = cl(b, 0, 1), full = red || hover, put = (src, h) => { const k = Math.round(h * Z); if (k) x.drawImage(src, 0, 0, Z, k, 0, 0, S, k / Z * S); };
+      x.imageSmoothingEnabled = true; put(full ? col : mono, q); if (!full && flow > 0) put(col, Math.min(q, flow));
+      /* il suono esce a destra, solo in caratteri: entra in alto e scende, ogni riga mostra un istante un po' più vecchio */
       for (let r = 0; r < rows; r++) {
-        /* nascita: le righe arrivano sparse e si agganciano */
-        const h = hash(r >> 1, 3, i), q = cl((b - h * .62) / .3, 0, 1); if (!q) continue; let dx = (1 - q) * (1 - q) * 130;
-        /* il suono entra in alto e scende: ogni riga mostra un istante un po' più vecchio */
-        const tl = ms - r / rows * 1500, on = gain > .004 && tl > 0, a = on ? level(t, tl) : 0, slow = on ? (level(t, tl - 900) + level(t, tl - 450) + level(t, tl + 450)) / 3 : 0, hit = cl(a - slow, 0, 1);
-        const wait = state === 'load' && mine() ? (hash(r >> 2, beat, 5) > .86 ? (hash(r >> 2, beat, 6) - .5) * 22 : 0) : 0;
-        if (hit > .12) dx += (hash(r >> 1, beat, 7) - .5) * hit * 46 * gain; dx += wait;
-        const colour = red || hover || flow * 1.12 > r / rows + .04, src = colour ? col : mono, sh = col.width / rows, sy = r * sh;
-        if (hit > .3 && gain > .3) { x.fillStyle = '#ff2038'; x.fillRect(dx - 3, r * ROW + 1, 3, ROW - 2); x.fillStyle = '#00e5ff'; x.fillRect(dx + S, r * ROW + 1, 4, ROW - 2); }
-        x.drawImage(src, 0, sy, col.width, sh, dx, r * ROW, S, ROW);
-        if (!on || calm) continue;
-        /* la coda: prima pixel tirati, poi caratteri che si diradano */
-        const n = room * (.04 + .96 * Math.pow(a, 1.5)) * gain * (.82 + .18 * hash(r, beat, 1)) / CW | 0, solid = n * .5, pr = Math.min(63, r * 64 / rows | 0);
+        const tl = ms - r / rows * 1500, on = gain > .004 && tl > 0, a = on ? level(t, tl) : 0, wait = state === 'load' && mine();
+        const n = wait ? hash(r, beat >> 1, 5) * 6 | 0 : on && !calm ? room * (.04 + .96 * Math.pow(a, 1.5)) * gain * (.82 + .18 * hash(r, beat, 1)) / CW | 0 : 0, colour = full || flow * 1.12 > r / rows + .04, pr = Math.min(63, r * 64 / rows | 0);
         for (let j = 0; j < n; j++) {
-          const X = S + dx + j * CW, u = j / n, v = hash(r, j, 11); if (X > W) break; x.fillStyle = tone(pr, 63 - (j >> 1) % 64, colour);
-          if (j < solid && v > u * .9) x.fillRect(X, r * ROW, CW + .5, ROW); else if (v > u * .72) x.fillText(CH[hash(r, j, beat >> 1) * CH.length | 0], X, r * ROW + ROW / 2 + .5);
+          const X = S + 6 + j * CW, u = j / n, v = hash(r, j, 11); if (X + CW > W) break; if (v < u * .72) continue; x.fillStyle = tone(pr, 63 - (j >> 1) % 64, colour);
+          x.fillText(CH[(u < .5 ? hash(r, j, beat >> 1) * 5 : hash(r, j, beat >> 1) * CH.length) | 0], X, r * ROW + ROW / 2 + .5);
         }
       }
     }

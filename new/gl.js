@@ -192,23 +192,14 @@ const GLX = (() => {
   float mj(vec2 c){float r=h2(vec2(floor((c.x+3.*c.y)/5.),c.y)),k=h2(c+floor(t*.5+h2(c)*9.)*13.);
     if(r<.46)return floor(r*13.)+mod(c.x,2.)*6.-(mod(c.x,2.)>.5&&floor(r*13.)>3.?2.:0.);
     return k<.12?6.:14.+floor(h2(c*3.+floor(t*.5+h2(c)*9.))*float(NT-14));}
-  /* uno strato della soglia: celle grandi m volte quelle del serpente, zoom e spostamento propri. l = quanto copre quello che sta dietro */
+  /* uno strato della soglia: stesse celle del serpente, zoom e spostamento propri. l = quanto copre quello che sta dietro */
   vec2 suv(vec2 p,float zo,vec2 off){float ra=R.x/R.y,asp=1246./972.;vec2 u=(p-R*.5)/R.y*(ra>asp?asp/ra:1.)*zo;u.x/=asp;u+=off;u+=vec2(sin(u.y*7.+t*.3)*.010,cos(u.x*6.+t*.25)*.012);return u+.5;}
   float sv(vec2 u,float lo){return u.x<0.||u.y<0.||u.x>1.||u.y>1.?0.:clamp(pow(textureLod(ser,u,lo).r,.8)*1.25,0.,1.);}
-  float lay(vec2 d,float m,float zo,vec2 off,float k,out float l){vec2 a=ac*m,c=floor(d/a),p=floor((d-c*a)/m);vec2 u=suv((c+.5)*a,zo,off);l=sv(u,1.+m*.4);
-    float i=l*float(NA);if(h2(c+k*31.)<.10)i+=(h2(c+floor(t*(1.+2.*h2(c+5.)))*7.)-.5)*7.;return l<.03?0.:G(at,ac,clamp(i,0.,float(NA)-1.),p)*(.35+.65*sv(suv(d,zo,off),.3));}
-  float fog(vec2 d,float k){return .18+.95*smoothstep(.30,.74,vn(d/R.y*(2.2+k*.7)+vec2(t*.05*(mod(k,2.)*2.-1.),k*17.+t*.03)));}
-  float bordo(vec2 d,float zo,vec2 off){vec2 c=floor(d/ac),m=(c+.5)*ac,px=d-c*ac;float e=1.6*ac.y;
-    vec2 g=vec2(sv(suv(m+vec2(e,0),zo,off),3.4)-sv(suv(m-vec2(e,0),zo,off),3.4),sv(suv(m+vec2(0,e),zo,off),3.4)-sv(suv(m-vec2(0,e),zo,off),3.4));float k=length(g);if(k<.17)return 0.;
-    float an=abs(g.x)<k*.38?5.:abs(g.y)<k*.38?11.:0.;if(an<.5&&g.x*g.y<0.)px.x=ac.x-1.-px.x;return G(atT,acT,an,px)*smoothstep(.17,.42,k);}
+  float lay(vec2 d,float zo,vec2 off,float k,out float l){vec2 c=floor(d/ac),p=d-c*ac;l=sv(suv((c+.5)*ac,zo,off),1.4);
+    return l<.03?0.:G(at,ac,min(l*float(NA),float(NA)-1.),p)*(.35+.65*sv(suv(d,zo,off),.3));}
   float logo(vec2 d){ /* d in pixel del dispositivo */
-    vec2 e=(d/dpr-lb.xy)/(lb.z/320.);float z=lb.z/320.*dpr;
+    vec2 e=(floor(d/(cell*T))*cell*T/dpr-lb.xy)/(lb.z/320.);
     if(gx.z>0.&&vn(e*vec2(.035,.075)+sd+gx.w*40.)+.25*vn(e*.25+gx.w*90.)<gx.z)return 0.;   /* si buca a chiazze */
-    if(kick>.01){ /* tre deformazioni morbide, ogni scatto le dosa in modo diverso */
-      float j=floor(t*13.)*.71,k=kick*z;
-      d.x+=(vn(vec2(e.y*.06+sd,j))-.5)*k*190.*h1(sd+1.);
-      d.y+=(vn(vec2(e.x*.05+sd*1.7,j*.6))-.5)*k*110.*h1(sd+2.);
-      d+=(vec2(vn(e*.022+sd+j*.2),vn(e*.022+sd+50.-j*.2))-.5)*k*170.*h1(sd+3.);}
     d.x-=(gx.x-(d.y/dpr-lb.y-lb.w*.5)*gx.y)*dpr;
     vec2 q=d/T;if(q.x<0.||q.x>=Rt.x)return 0.;
     if(M==0){
@@ -225,23 +216,15 @@ const GLX = (() => {
   void main(){
     vec2 d=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);
     /* serpente: ascii fitta che respira e ondeggia */
-    vec2 dd=d;float tk=floor(t*11.);int gm=int(gk.x);
-    if(gw>.01){ /* sette modi di rompere lo sfondo: a ogni clic uno diverso, con misure e punto di partenza propri */
-      vec2 p=d/dpr,v=d-gk.yz*dpr;float k=gw,r1=h1(sd+11.),r2=h1(sd+12.),H=R.y;
-      if(gm==0){float r=length(v)/H,w=r*(14.+22.*r1)-(1.-k)*22.+vn(vec2(atan(v.y,v.x)*2.5+9.,sd))*5.;dd+=normalize(v+.01)*sin(w)*exp(-pow((r-(1.-k)*1.2)*(2.5+3.*r2),2.))*90.*dpr;}   /* onda dal dito */
-      if(gm==1){float b=floor(p.y/(5.+r1*46.)+vn(vec2(p.x*.01,sd))*2.);if(h2(vec2(b,tk))<k*.6)dd.x+=(h2(vec2(b,tk+2.))-.5)*340.*dpr*k;}   /* fasce ondulate che scivolano */
-      if(gm==2){float b=floor(p.x/(5.+r1*38.)),q=h2(vec2(b,sd));if(q>.35)dd.y-=(q-.35)*k*k*H*.7*(r2<.5?1.:-1.);}   /* colonne che cadono o salgono */
-      if(gm==3){vec2 s=vec2(16.+r1*90.,8.+r2*50.),b=floor(p/s);if(vn(b*.35+sd)>.62-k*.25&&h2(b+tk*7.)<k)dd+=floor((vec2(h2(b+tk),h2(b+tk+5.))-.5)*H*.5/ac)*ac;}   /* blocchi persi */
-      if(gm==4){vec2 q=p*(.004+.009*r1)+sd;dd+=(vec2(vn(q+t*.6),vn(q+40.-t*.5))+.4*vec2(vn(q*3.1),vn(q*3.1+9.))-.7)*420.*dpr*k*k;}   /* liquido */
-      if(gm==5){float b=floor(p.y/(3.+r1*9.)),w=(40.+260.*h2(vec2(b,sd)))*dpr;if(vn(vec2(b*.16+sd,tk*.1))<k*.9)dd.x=floor(d.x/w+r2)*w+mod(d.x,ac.x*3.);}   /* riga incantata su tre caratteri */
-      if(gm==6){float an=r1*6.283;vec2 n=vec2(cos(an),sin(an));float s=dot(v,n),l=k*H*(.15+.7*vn(vec2(dot(v,vec2(-n.y,n.x))/H*5.,sd)));if(s>0.&&s<l)dd-=2.*s*n;}   /* piega a specchio */
-    }
+    vec2 dd=d;float tk=floor(t*11.),bandY=floor(d.y/(7.*dpr));
+    if(h2(vec2(bandY,tk+sd))<kick*.12)dd.x+=(h2(vec2(bandY,tk+2.))-.5)*90.*dpr*kick;
     vec2 c=floor(dd/ac),m=(c+.5)*ac,px=dd-c*ac;
     float asp=1246./972.,ra=R.x/R.y;
     vec2 u=(m-R*.5)/R.y;float an=sin(t*.11)*.035;u=mat2(cos(an),-sin(an),sin(an),cos(an))*u;
     u*=(ra>asp?asp/ra:1.)*(.90+.03*sin(t*.17));u.x/=asp;
     if(ra<1.)u.x+=.18*sin(t*.07);
-    u+=vec2(sin(u.y*7.+t*.42)*.016+sin(u.y*17.-t*.6)*.004,cos(u.x*6.+t*.33)*.020+sin(u.x*13.+t*.5)*.005);
+    u+=vec2(sin(u.y*7.+t*.42)*.016+sin(u.y*17.-t*.6)*.004,cos(u.x*6.+t*.33)*.020+sin(u.x*13.+t*.5)*.005)
+      +gw*2.*vec2(sin(u.y*7.*gk.x+t*.42+gk.z)*.016+sin(u.y*17.*gk.y-t*.6+gk.w)*.004,cos(u.x*6.*gk.y+t*.33+gk.w)*.020+sin(u.x*13.*gk.x+t*.5+gk.z)*.005);   /* a ogni clic lo stesso ondeggiare riparte con passo, verso e fase diversi */
     u+=.5;u.y+=(ra>asp?1.:0.)*sin(t*.06)*.5*max(0.,1.-asp/ra*.9);
     float l=textureLod(ser,u,1.6).r;vec2 sub=(dd-m)/R.y;sub.x/=asp;float lf=textureLod(ser,u+sub,.3).r;
     l=clamp(pow(l,.8)*1.25,0.,1.);
@@ -263,20 +246,14 @@ const GLX = (() => {
     float sl=mod(floor(d.y/dpr),3.)<1.?mix(.9,.72,red):1.;lg*=sl;
     vec3 sc=mix(vec3(se),se*vec3(1.05,.20,.18),red),ink=mix(vec3(1),vec3(1,.23,.21),red);
     vec3 f=abs(sc-lg);
-    /* schegge in negativo durante il glitch: righe, colonne o chiazze di caratteri secondo il modo */
-    if(gw>.05){vec2 p=d/dpr;bool n=false;
-      if(gm==1||gm==5){float by=floor(p.y/3.);n=vn(vec2(p.y*.02+sd,tk*.4))>.66&&h2(vec2(by,tk+5.))<.3&&vn(vec2(p.x*.008+by*3.7,tk))>.5;}
-      else if(gm==2){float by=floor(p.x/3.);n=vn(vec2(p.x*.03+sd,tk*.4))>.68&&h2(vec2(by,tk+5.))<.3&&vn(vec2(p.y*.008+by*3.7,tk))>.5;}
-      else n=vn(c*vec2(.05,.09)+sd+tk*.5)*.8+vn(c*.3+tk)*.2>.80;
-      if(n&&h2(vec2(tk,sd))<gw*1.3)f=abs(ink-f);}
-    if(hold>.001){ /* soglia: il serpente in quattro strati trasparenti, dal più lontano e grosso al contorno fine disegnato con le barre */
-      vec2 cd=(d-R*.5)/R.y;float ds=length(cd*vec2(1.,1.3)),pu=.5+.5*sin(t*1.9),s=0.,l;
-      float g0=lay(d,3.,.46,vec2(.10+.02*sin(t*.09),.02)+ptr*.010,1.,l);s=g0*.15*fog(d,1.);
-      float g1=lay(d,2.,.70,vec2(-.07,.05*cos(t*.08))+ptr*.022,2.,l);s=s*(1.-.55*l)+g1*.20*fog(d,2.);
-      float g2=lay(d,1.,1.06,vec2(.03*sin(t*.07),0)+ptr*.038,3.,l);s=s*(1.-.70*l)+g2*(.07+.40*l*l)*fog(d,3.);
-      s=max(s,bordo(d,.86,vec2(0,.02*sin(t*.11))+ptr*.055)*mix(.50,.80,smoothstep(.7,1.4,R.x/R.y))*fog(d,4.));
-      s*=mix(.12,1.,smoothstep(.03,.21,ds));s*=1.+.8*exp(-pow((ds-fract(t*.14)*1.2)*9.,2.))+.5*pu*exp(-ds*ds*60.);   /* un respiro di luce parte dalla scritta */
-      s*=step(h2(floor(d/ac)+3.),hold*1.02);f=max(f,clamp(s,0.,1.)*ink);}
+    /* strisce sottili in negativo durante il glitch */
+    float by=floor(d.y/(3.*dpr)),bg=floor(d.y/(41.*dpr));
+    if(h2(vec2(bg,tk+sd))<kick*.16&&h2(vec2(by,tk+5.))<.24)f=abs(ink-f);
+    if(hold>.001){ /* soglia: il serpente del sito, spento, con un secondo serpente più lontano che traspare dietro */
+      float ds=length((d-R*.5)/R.y*vec2(1.,1.3)),l,m2;
+      float g1=lay(d,.98,vec2(.012*sin(t*.07),0)+ptr*.006,3.,l),g0=lay(d,.62,vec2(.06+.015*sin(t*.06),.02)+ptr*.002,1.,m2);
+      float s=(g1*.34+g0*.15*(1.-.85*l))*mix(.15,1.,smoothstep(.03,.30,ds))*step(h2(floor(d/ac)+3.),hold*1.02);
+      f=max(f*(1.-hold),s*ink);}
     o=vec4(f,1);
   }`;
 
@@ -440,12 +417,12 @@ const GLX = (() => {
     if (!calm) { bind(0, PO.t); bind(1, B0.t); bind(2, SC.t); set(P.flow, { p: 0, b: 1, sc: 2, R: [rw, rh], cell, M, drip: s.mosh, kick: s.kick, t, frame }); blit(B1.f);[B0, B1] = [B1, B0]; }
     gl.viewport(0, 0, cv.width, cv.height);
     bind(0, PO.t); bind(1, B0.t); bind(2, serT); bind(3, A.t); bind(4, AT.t);
-    set(P.comp, { p: 0, b: 1, ser: 2, at: 3, atT: 4, R: [cv.width, cv.height], Rt: [rw, rh], cell, ac, acT, T: TX, dpr, wear: s.wear + s.over * 4, kick: s.kick, t, red: s.red, sIn: !serOn ? 0 : s.sIn >= 0 ? s.sIn : Math.min(1, (now - serOn) / 2600), M, NA: A.n, NT: AT.n, dim: s.dim, bare: s.bare || [0, 0, 0, 0], gx: s.gx, hue: s.hue, sd: s.seed || 0, gk: s.gk || [0, 0, 0, 0], gw: s.gw || 0, hold: serOn ? s.gate || 0 : 0, ptr: s.ptr || [0, 0], lb: f.b.map(v => v * TX / dpr) });
+    set(P.comp, { p: 0, b: 1, ser: 2, at: 3, atT: 4, R: [cv.width, cv.height], Rt: [rw, rh], cell, ac, acT, T: TX, dpr, wear: s.wear + s.over * 4, kick: s.kick, t, red: s.red, sIn: !serOn ? 0 : s.sIn >= 0 ? s.sIn : Math.min(1, (now - serOn) / 2600), M, NA: A.n, NT: AT.n, dim: s.dim, bare: s.bare || [0, 0, 0, 0], gx: s.gx, hue: s.hue, sd: s.seed || 0, gk: s.gk || [1, 1, 0, 0], gw: s.gw || 0, hold: serOn ? s.gate || 0 : 0, ptr: s.ptr || [0, 0], lb: f.b.map(v => v * TX / dpr) });
     blit(null);
     if (head && s.headForm > .01 && s.headRect) {
-      const [x, y, w, h] = s.headRect; if (w < 2 || h < 2) return;
+      const [x, y, w, h] = s.headRect, vis = Math.min(w, s.headClip - x); if (vis < 2 || h < 2) return;   /* mentre la colonna si apre, la testa si scopre con lei */
       const u = Math.min(w / head.box[0], h / head.box[1]), X = cv.width, Y = cv.height;
-      gl.enable(gl.SCISSOR_TEST); gl.scissor(x * dpr, Y - (y + h) * dpr, w * dpr, h * dpr);
+      gl.enable(gl.SCISSOR_TEST); gl.scissor(x * dpr, Y - (y + h) * dpr, vis * dpr, h * dpr);
       gl.enable(gl.DEPTH_TEST); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindVertexArray(head.v);
       const o = { view: [(x + w / 2) / vw * 2 - 1, 1 - (y + h * head.box[2]) / vh * 2, u / vw * 2, u / vh * 2], yaw: s.yaw, pit: s.pitch, form: s.headForm, size: Math.max(head.box[3] ? 1.15 : 1.5, u / (head.box[3] || 100)) * dpr, bias: s.solid ? .06 : head.box[5] || (head.box[3] ? .032 : .02), dens: 1.34 * Math.sqrt(240467 / Math.min(320000, Math.max(120000, head.n))), t, kick: s.kick, solid: s.solid ? 1 : 0, grain: head.box[4] || .022, M, ink: s.red > .5 ? [1, .23, .21] : [1, 1, 1] };
       gl.colorMask(false, false, false, false); set(P.head, { ...o, pre: 1 }); gl.drawArrays(gl.POINTS, 0, head.n);

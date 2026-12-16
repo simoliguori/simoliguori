@@ -64,10 +64,10 @@ const SEC = {
 
 /* ---------- stato del logo ---------- */
 const CAM = [[.64, .72], [.56, .70], [0, 1.571]], BUILD = [2.8, 1.9, 2.0];
-const st = { mode: 2, base: [0, 1.5], cam: [0, 1.5], build: calm ? 1 : 0, wear: 0, kick: 0, drip: 0, surge: 0, over: 0, mosh: 0, gx: [0, 0, 0, 0], hue: 0, fault: [0, 0, 0, -.6], box: [18, 18, 600, 300], red: 0, dim: [0, 0, 0, 0], mid: 0, mv: 0, from: null, to: null, sIn: -1, headRect: null, headForm: 0, yaw: 0, pitch: 0, seed: R() * 997 | 0, gk: [0, 0, 0, 0], gw: 0, gate: 0, ptr: [0, 0] };
+const st = { mode: 2, base: [0, 1.5], cam: [0, 1.5], build: calm ? 1 : 0, wear: 0, kick: 0, drip: 0, surge: 0, over: 0, mosh: 0, gx: [0, 0, 0, 0], hue: 0, fault: [0, 0, 0, -.6], box: [18, 18, 600, 300], red: 0, dim: [0, 0, 0, 0], mid: 0, mv: 0, from: null, to: null, sIn: -1, headRect: null, headClip: 1e5, headForm: 0, yaw: 0, pitch: 0, seed: R() * 997 | 0, gk: [1, 1, 0, 0], gw: 0, gate: 0, ptr: [0, 0] };
 let t0 = 0, dripped = false, slammed = false, melt = 0, slip = 0, slipT = 0, melting = 0, jolt = -1e9, joltK = 0;
 /* lo scatto: spostamento, inclinazione, quanto si buca, fase dei buchi, tinta. otto pose tirate a sorte a ogni colpo */
-const jolts = () => Array.from({ length: 8 }, (_, i) => [(R() - .5) * 26, (R() - .5) * .036, R() < .5 ? .24 + R() * .30 : 0, R(), R() < .34 ? (R() < .5 ? 1 : -1) : 0]); let JOLT = jolts(), lastG = [];
+const jolts = () => Array.from({ length: 8 }, (_, i) => [(R() - .5) * 26, (R() - .5) * .036, R() < .5 ? .24 + R() * .30 : 0, R(), R() < .34 ? (R() < .5 ? 1 : -1) : 0]); let JOLT = jolts();
 
 const nav = $('nav'), band = $('#band'), keys = $('#keys');
 nav.innerHTML = Object.keys(SEC).map(k => `<button data-k="${k}" aria-expanded="false" aria-label="${k}">${[...k].map(c => `<span aria-hidden="true">${c}</span>`).join('')}</button>`).join('');
@@ -107,10 +107,10 @@ function play(m) {
   mark(m);
   if (!calm) SFX.play(m, 'build', BUILD[m]); else dropMenu();
 }
-function burst(k = 1, snd = 'burst', at) { if (calm) return;
-  /* seme nuovo e modo nuovo: mai uno degli ultimi tre */
-  let g; do g = R() * 7 | 0; while (lastG.includes(g)); lastG = [g, ...lastG].slice(0, 3); st.seed = R() * 997 | 0; st.gk = [g, at ? at[0] : innerWidth * (.2 + R() * .6), at ? at[1] : innerHeight * (.2 + R() * .6), 0]; st.gw = k; JOLT = jolts();
-  st.kick = Math.max(st.kick, k); jolt = clk(); joltK = k; if (st.mode === 1) { slip = (R() - .5) * 44 * k; slipT = clk() + 420 + R() * 900; } if (st.mode === 0) st.over = Math.max(st.over, k * .6); if (at) SFX.play(st.mode, 'glitch', g); else { SFX.play(st.mode, snd, k); SFX.play(st.mode, 'jolt', k > .7 ? 8 : 4); } }
+function burst(k = 1, snd = 'burst') { if (calm) return;
+  /* lo sfondo riparte a ondeggiare da un punto diverso: passo e verso sui due assi, due fasi */
+  const w = () => (.55 + R() * 1.0) * (R() < .5 ? -1 : 1); st.seed = R() * 997 | 0; st.gk = [w(), w(), R() * 6.28, R() * 6.28]; st.gw = k; JOLT = jolts();
+  st.kick = Math.max(st.kick, k); jolt = clk(); joltK = k; if (st.mode === 1) { slip = (R() - .5) * 44 * k; slipT = clk() + 420 + R() * 900; } if (st.mode === 0) st.over = Math.max(st.over, k * .6); SFX.play(st.mode, snd, k); SFX.play(st.mode, 'jolt', k > .7 ? 8 : 4); }
 
 /* ---------- uovo: solo per chi conosce il codice ---------- */
 function toEgg() { close(); melting = clk(); burst(1); nav.classList.add('wait'); setTimeout(() => { location.href = local ? '../egg/' : 'https://eccerobot.xyz/egg/'; }, calm ? 0 : 1500); }
@@ -137,8 +137,11 @@ function scramble(el) { // solo testi brevi, restano leggibili a fine corsa
 }
 function emit(el) {
   if (calm) return;
-  $$('.r,p,figure,.ph,.cv,.ct,dt,dd,h3,h1,h2,li', el).forEach((e, i) => {
-    if (i > 60) return; const d = 160 + Math.min(i, 26) * 30, m = st.mode, f = m === 0 ? [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }] : m === 1 ? [{ transform: `translateX(${i % 2 ? 70 : -70}px)`, clipPath: i % 2 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { transform: 'none', clipPath: 'inset(0 0 0 0)' }] : [{ transform: 'translateY(-34px) scaleY(3.4)', clipPath: 'inset(0 0 100% 0)', transformOrigin: 'top' }, { transform: 'none', clipPath: 'inset(0 0 0 0)', transformOrigin: 'top' }];
+  /* dall'alto in basso, sempre con lo stesso passo riconoscibile: le liste corte vanno più piano di quelle lunghe. ogni riga che nasce ha il suo granello di suono */
+  const L = $$('.r,p,figure,.ph,.cv,.ct,dt,dd,h3,h1,h2,li', el).filter(e => e.offsetParent && e.getBoundingClientRect().top < innerHeight).slice(0, 60), n = Math.min(L.length, 27), step = Math.min(95, 800 / n);
+  L.forEach((e, i) => {
+    const d = 160 + Math.min(i, 26) * step, m = st.mode, f = m === 0 ? [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }] : m === 1 ? [{ transform: `translateX(${i % 2 ? 70 : -70}px)`, clipPath: i % 2 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { transform: 'none', clipPath: 'inset(0 0 0 0)' }] : [{ transform: 'translateY(-34px) scaleY(3.4)', clipPath: 'inset(0 0 100% 0)', transformOrigin: 'top' }, { transform: 'none', clipPath: 'inset(0 0 0 0)', transformOrigin: 'top' }];
+    if (i < n) setTimeout(() => { if (el.isConnected && !el.inert) SFX.play(0, 'row', i / Math.max(1, n - 1), i, i === n - 1); }, d);
     e.animate(f, { duration: m === 0 ? 300 : 420, delay: d, fill: 'backwards', easing: m === 0 ? 'steps(8)' : 'cubic-bezier(.2,.8,.2,1)' });
     if (e.matches('.r')) setTimeout(() => scramble($('span', e)), d);
   });
@@ -148,21 +151,21 @@ function closeWork() { if (c2) root.dataset.open = 1; setTimeout(nowPlaying); se
 function close() { closeWork(); setTimeout(hint); kill(c1); c1 = open = null; delete root.dataset.open; $$('nav button').forEach(b => b.setAttribute('aria-expanded', false)); }
 function mk(cls, html) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; document.body.insertBefore(d, $('#set')); reveal(d); emit(d); return d; }
 /* uscire si sente: solo quando è chi guarda a tornare indietro, non quando si passa da una voce all'altra */
-const leave = n => { const was = c2 ? 2 : 1; n === 2 ? closeWork() : close(); SFX.play(st.mode, 'back', n === 2 ? 1 : was); };
+const leave = n => { n === 2 ? closeWork() : close(); SFX.play(st.mode, 'back'); };
 function openSec(k) {
   if (open === k) return leave(1); close(); open = k; $(`nav [data-k=${k}]`).setAttribute('aria-expanded', true);
-  c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← mi·rài</button>` + SEC[k].html()); c1.setAttribute('aria-label', k); $('.back', c1).onclick = () => leave(1); root.dataset.open = 1; SFX.play(st.mode, 'slide');
+  c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← mi·rài</button>` + SEC[k].html()); c1.setAttribute('aria-label', k); $('.back', c1).onclick = () => leave(1); root.dataset.open = 1; SFX.play(st.mode, 'ui');
   $$('.r[data-w]', c1).forEach(b => b.onclick = () => openWork(+b.dataset.w)); hint();
-  if (k === 'about') { loadHead(); const hv = v => { st.solid = v; c1.classList.toggle('sol', !!v); $$('[data-hv]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.hv === v)); }; hv(st.solid || 0); $$('[data-hv]', c1).forEach(b => b.onclick = () => { hv(+b.dataset.hv); SFX.play(st.mode, 'sw', +b.dataset.hv); }); const h = $('.head', c1); let g = null, sp = 0, end = 0; h.onpointerdown = e => { if (!e.isPrimary) return; g = e.clientX; grab = true; end = 0; h.setPointerCapture(e.pointerId); SFX.play(st.mode, 'grab'); }; h.onpointermove = e => { if (g === null || !e.isPrimary) return; yawOff = cl(yawOff + (e.clientX - g) * .004, ...YAW); g = e.clientX; const u = (yawOff - YAW[0]) / (YAW[1] - YAW[0]), s = u * 14 | 0, z = u <= 0 ? -1 : u >= 1 ? 1 : 0; if (z && z !== end) SFX.play(st.mode, 'stop'); else if (!z && s !== sp) SFX.play(st.mode, 'turn', u); sp = s; end = z; }; h.onpointerup = h.onpointercancel = () => { g = null; grab = false; }; }
+  if (k === 'about') { loadHead(); const hv = v => { st.solid = v; c1.classList.toggle('sol', !!v); $$('[data-hv]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.hv === v)); }; hv(st.solid || 0); $$('[data-hv]', c1).forEach(b => b.onclick = () => { hv(+b.dataset.hv); SFX.play(st.mode, 'ui'); }); const h = $('.head', c1); let g = null, end = 0; h.onpointerdown = e => { if (!e.isPrimary) return; g = e.clientX; grab = true; end = 0; h.setPointerCapture(e.pointerId); SFX.play(st.mode, 'tick'); }; h.onpointermove = e => { if (g === null || !e.isPrimary) return; yawOff = cl(yawOff + (e.clientX - g) * .004, ...YAW); g = e.clientX; const z = yawOff <= YAW[0] ? -1 : yawOff >= YAW[1] ? 1 : 0; if (z && z !== end) SFX.play(st.mode, 'tick'); end = z; }; h.onpointerup = h.onpointercancel = () => { g = null; grab = false; }; }
 }
 function openWork(i) {
   if (work === i) return leave(2); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'demos' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'about' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
   c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${num}</i></h2>` + (w.html ? w.html() : DEMOS.html(i)) + (w.html && num ? `<div class="pn">${n > 2 ? `<button data-go="${pv}">← ${P[pv].t}</button>` : '<i></i>'}<button data-go="${nx}">${P[nx].t} →</button></div>` : ''));
-  c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = () => leave(2); root.dataset.open = 2; SFX.play(st.mode, 'slide'); hint();
+  c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = () => leave(2); root.dataset.open = 2; SFX.play(st.mode, 'ui'); hint();
   c2.onclick = e => {
     const b = e.target.closest('button,a[href^="#"]'); if (!b) return;
     if (b.dataset.go) { openWork(+b.dataset.go); $(`.r[data-w="${work}"]`, c1)?.focus({ preventScroll: true }); }
-    else if (b.dataset.lang) { paper(b.dataset.lang); SFX.play(st.mode, 'sw', b.dataset.lang === 'it'); }
+    else if (b.dataset.lang) { paper(b.dataset.lang); SFX.play(st.mode, 'ui'); }
     else if (b.matches('a')) { e.preventDefault(); const q = c2.querySelector('#' + CSS.escape(b.getAttribute('href').slice(1))); q && q.scrollIntoView({ block: 'center' }); }
     else if (b.dataset.src) { const L = $$('.ph', c2); view(L.map(x => ({ lo: 'paper/' + x.dataset.src, alt: $('img', x).alt, cap: $('img', x).alt })), L.indexOf(b), 'jumping is not a crime', b); }
     else if (b.dataset.g) view(SHOTS[b.dataset.g].map(([f, hi, , , mb], j) => ({ lo: IMG + f, hi: hi && 'hi/' + hi, mb, alt: `${w.t}, photo ${j + 1}` })), +b.dataset.i, w.t, b);
@@ -180,7 +183,7 @@ function nowPlaying() {
   const t = D.L[D.cur], put = (q, v) => { const e = $(q, np); if (e.textContent !== v) e.textContent = v; }; put('b', t.t); put('i', { play: 'currently playing', load: 'loading', pause: 'paused', tap: 'press play below', lost: 'no answer' }[D.state] || ''); put('[data-np=pp]', run ? 'pause' : D.state === 'lost' ? 'retry' : 'play'); np.classList.toggle('run', D.state === 'play');
   const im = $('img', np), u = `covers/${t.f}-s.webp`; if (im.getAttribute('src') !== u) im.src = u; $('a', np).href = t.u; npTime(); if (was && !calm) np.animate([{ transform: 'translateX(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'steps(7)' });
 }
-np.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.np; if (k !== 'go') setTimeout(() => SFX.play(st.mode, k === 'x' ? 'back' : 'sw', k === 'x' ? 1 : 0), 20); if (k === 'pp') return DEMOS.toggle(DEMOS.cur); if (k === 'x') { if (DEMOS.state !== 'pause') DEMOS.pause(); npOff = true; return nowPlaying(); } if (open !== 'demos') openSec('demos'); if (work !== DEMOS.cur) openWork(DEMOS.cur); $(`.r[data-w="${work}"]`, c1)?.scrollIntoView({ block: 'nearest' }); };
+np.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.np; if (k !== 'go') setTimeout(() => SFX.play(st.mode, k === 'x' ? 'back' : 'ui'), 20); if (k === 'pp') return DEMOS.toggle(DEMOS.cur); if (k === 'x') { if (DEMOS.state !== 'pause') DEMOS.pause(); npOff = true; return nowPlaying(); } if (open !== 'demos') openSec('demos'); if (work !== DEMOS.cur) openWork(DEMOS.cur); $(`.r[data-w="${work}"]`, c1)?.scrollIntoView({ block: 'nearest' }); };
 /* finito un brano parte il successivo: se si sta guardando quello vecchio, la pagina lo segue */
 let heard = -1; DEMOS.subs.add(() => { if (heard !== DEMOS.cur) { const was = heard; heard = DEMOS.cur; if (open === 'demos' && work === was && was !== -1) return openWork(heard); } nowPlaying(); });
 const view = (l, i, title, from) => VIEW.open(l, i, { title, sfx: (n, ...x) => SFX.play(0, n, ...x) });
@@ -193,14 +196,14 @@ function paper(l) {
 const HEAD = [2.2, 2.78, .50, 128, .007];   /* riquadro e grana */
 let asked = false;
 function loadHead() {
-  st.headForm = 0; if (!GLX || GLX.head) return; $('.head', c1).classList.add('wait'); if (asked) return; asked = true; const end = () => $('.head.wait')?.classList.remove('wait');
+  if (!GLX || GLX.head) return; $('.head', c1).classList.add('wait'); if (asked) return; asked = true; const end = () => $('.head.wait')?.classList.remove('wait');
   scanHead((p, a) => { GLX.setHead(p, a, HEAD); self.TESTA = null; st.headForm = 0; end(); }, () => { asked = false; end(); });
 }
 nav.onclick = e => { const b = e.target.closest('button'); if (b) openSec(b.dataset.k); };
 const YAW = [-.46, .42]; let yawOff = .36, grab = false, mx = 0, my = 0;   /* posa di riposo e fine corsa: oltre non va, né col mouse né col dito */
 addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
 /* click nel vuoto, ovunque sullo sfondo: l'unico modo di farlo glitchare */
-for (const v of ['#hit', '#gl']) $(v).onclick = e => { if (intro || melting) return; burst(.75 + R() * .35, 'burst', e.clientX || e.clientY ? [e.clientX, e.clientY] : [innerWidth * R(), innerHeight * R()]); melt = clk() + 1900; st.surge = 1; setTimeout(() => SFX.play(st.mode, 'drip'), 620); };
+for (const v of ['#hit', '#gl']) $(v).onclick = () => { if (intro || melting) return; burst(1); melt = clk() + 1900; st.surge = 1; setTimeout(() => SFX.play(st.mode, 'drip'), 620); };
 
 /* fascia: la stessa sotto il mouse e sotto le freccette, da bordo a bordo */
 const lay = r => { const b = r.getBoundingClientRect(); band.style.left = b.left + 'px'; band.style.top = b.top + 'px'; band.style.height = b.height + 'px'; };
@@ -210,7 +213,7 @@ if (matchMedia('(hover:hover)').matches) addEventListener('pointerover', e => { 
 addEventListener('focusin', e => { const f = e.target; if (f.matches(BAR) && f.matches(':focus-visible')) mark2(f, 1); else if (!f.matches(BAR)) mark2(null); });
 addEventListener('pointerdown', e => { if (band._r && !band._r.contains(e.target)) mark2(null); }, true);
 addEventListener('scroll', () => { if (band._r) band._r.isConnected ? lay(band._r) : mark2(null); }, { capture: true, passive: true });
-addEventListener('click', e => { const l = e.target.closest?.('a[target=_blank]'), p = e.target.closest?.('.pp,.vz'); if (l) SFX.play(st.mode, 'out'); if (p) setTimeout(() => SFX.play(st.mode, 'sw', 1), 20); }, true);
+addEventListener('click', e => { const l = e.target.closest?.('a[target=_blank]'), p = e.target.closest?.('.pp,.vz'); if (l) SFX.play(st.mode, 'ui'); if (p) setTimeout(() => SFX.play(st.mode, 'ui'), 20); }, true);
 
 /* tastiera: su e giù dentro la colonna, destra apre, sinistra torna. le stesse istruzioni stanno scritte a sinistra */
 const HINT = { 0: [['↑↓', 'move'], ['→', 'open']], 1: [['↑↓', 'move'], ['→', 'open'], ['back', '']], 2: [['↑↓', 'move'], ['↵', 'open'], ['back', '']], 3: [['←→', 'photo'], ['↵', 'view'], ['back', '']] };
@@ -243,9 +246,9 @@ addEventListener('keydown', e => {
 
 /* interruttori */
 const colour = c => { root.dataset.colour = c; $$('#set [data-colour]').forEach(b => b.setAttribute('aria-pressed', b.dataset.colour === c)); store.colour = c; save(); };
-$$('#set [data-colour]').forEach(b => b.onclick = () => { colour(b.dataset.colour); SFX.play(st.mode, 'sw', b.dataset.colour === 'red'); });
+$$('#set [data-colour]').forEach(b => b.onclick = () => { colour(b.dataset.colour); SFX.play(st.mode, 'ui'); });
 /* suono acceso di base: il browser lo lascia partire solo dopo il primo gesto */
-const snd = on => { if (on || !SFX.on) SFX.set(on); else { SFX.play(st.mode, 'off'); setTimeout(() => store.sound === false && SFX.set(false), 130); } $('#snd').setAttribute('aria-pressed', on); store.sound = on; save(); };
+const snd = on => { if (on || !SFX.on) SFX.set(on); else { SFX.play(st.mode, 'back'); setTimeout(() => store.sound === false && SFX.set(false), 130); } $('#snd').setAttribute('aria-pressed', on); store.sound = on; save(); };
 $('#snd').onclick = () => { const on = store.sound === false; snd(on); if (!on && DEMOS.state === 'play') DEMOS.pause(); if (on) play(st.mode); };
 for (const ev of ['pointerup', 'click', 'keydown']) addEventListener(ev, () => SFX.unlock(), { capture: true });
 
@@ -271,7 +274,7 @@ function tick(now) {
     if (m === 0 && t < B) st.over = sm((t - B + .45) / .45) * 1.1;
     if (!slammed && t > B + (m ? .5 : 0)) { slammed = true; burst(1, m ? 'burst' : 'sat'); if (!m) st.over = 1.25; }
     if (!dripped && !intro && t > (introCue ? landAt() : B + 1.5)) { introCue = 0; dripped = true; if (!soft) { st.surge = 1; SFX.play(m, 'drip'); } dropMenu(); }
-    st.kick *= Math.pow(.02, dt); if (st.kick < .01) st.kick = 0; st.surge *= Math.pow(.3, dt); st.gw *= Math.pow(.16, dt); if (st.gw < .02) st.gw = 0;
+    st.kick *= Math.pow(.02, dt); if (st.kick < .01) st.kick = 0; st.surge *= Math.pow(.3, dt); st.gw *= Math.pow(.06, dt); if (st.gw < .004) st.gw = 0;
     st.mosh = st.kick > .12 ? Math.min(1, st.kick * 1.4) : 0;
     { const i = Math.floor((now - jolt) / 70), J = i >= 0 && i < (joltK > .7 ? 8 : 4) ? JOLT[i % 8] : null, z = .6 + joltK; st.gx = J ? [J[0] * z, J[1] * z, J[2] * Math.min(1, joltK), J[3]] : [0, 0, 0, 0]; st.hue = J ? J[4] : 0; }
     /* faglia: le metà arrivano dai lati, si urtano, poi vivono a scatti */
@@ -287,10 +290,10 @@ function tick(now) {
   if (intro && !calm) introStep(t); else st.box = final();
   const p = c1 && c1.getBoundingClientRect(); st.dim = p ? [p.left, c2 ? Math.max(p.right, c2.getBoundingClientRect().right) : p.right, 1, 0] : [0, 0, 0, 0];
   if (open === 'about' && c1 && !(small() && c2)) {
-    const h = $('.head', c1).getBoundingClientRect(); st.headRect = [h.left, h.top, h.width, h.height]; st.bare = st.solid ? st.headRect : null; if (st.solid) { const hb = Math.round(h.bottom - p.top + c1.scrollTop) + 'px'; if (c1._hb !== hb) c1.style.setProperty('--hb', c1._hb = hb); }
-    if (GLX && GLX.head) st.headForm = calm ? 1 : Math.min(1, st.headForm + dt * .62);
+    const h = $('.head', c1).getBoundingClientRect(); st.headRect = [h.left, h.top, h.width, h.height]; { const q = /^inset\(\S+ ([\d.]+)%/.exec(getComputedStyle(c1).clipPath); st.headClip = q ? p.right - p.width * q[1] / 100 : 1e5; } st.bare = st.solid ? st.headRect : null; if (st.solid) { const hb = Math.round(h.bottom - p.top + c1.scrollTop) + 'px'; if (c1._hb !== hb) c1.style.setProperty('--hb', c1._hb = hb); }
+    if (GLX && GLX.head && st.headForm < 1) { if (!st.headForm && !calm) SFX.play(0, 'face', 1.6); } if (GLX && GLX.head) st.headForm = calm ? 1 : Math.min(1, st.headForm + dt * .62);
     if (!grab) yawOff += (.36 - yawOff) * Math.min(1, dt * 1.6); const ty = cl(yawOff + (grab ? 0 : mx * .07 + (calm ? 0 : Math.sin(now / 2900) * .035)), ...YAW); st.yaw += (ty - st.yaw) * Math.min(1, dt * 5); st.pitch += (cl(my * .07, -.1, .1) - st.pitch) * Math.min(1, dt * 5);
-  } else { st.headForm = 0; st.bare = null; }
+  } else st.bare = st.headRect = null;   /* la testa si forma una volta sola: poi resta fatta */
   if (GLX) GLX.draw(st, now);
 }
 colour(store.colour === 'red' ? 'red' : 'mono'); snd(store.sound !== false);
@@ -314,7 +317,7 @@ async function start() {
   const m = 0;   /* monumento. 1 faglia e 2 colatura sono scartati: restano solo nel motore */
   if (calm) { await preload(); gate.remove(); play(m); return requestAnimationFrame(tick); }
   let held = true; st.hold = 1; st.mode = 0; st.base = CAM[0]; mark(m); requestAnimationFrame(tick);
-  const go = async () => { if (!held) return; held = false; gate.classList.add('go'); await SFX.ready(); SFX.play(0, 'gate'); st.hold = 0; GLX.wipe(); beginIntro(m); };
+  const go = async () => { if (!held) return; held = false; gate.classList.add('go'); await SFX.ready(); SFX.play(0, 'ui'); st.hold = 0; GLX.wipe(); beginIntro(m); };
   SFX.prepare(); await preload();
   gate.onclick = () => { if (held) return go(); if (intro) gate.remove(); if (intro) { t0 = Math.min(t0, clk() - cutAt() * 1000); slammed = true; } };   /* secondo tocco: salta */
   addEventListener('keydown', e => { if (held && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(); } });
