@@ -64,7 +64,7 @@ const SEC = {
 
 /* ---------- stato del logo ---------- */
 const CAM = [[.64, .72], [.56, .70], [0, 1.571]], BUILD = [2.8, 1.9, 2.0];
-const st = { mode: 2, base: [0, 1.5], cam: [0, 1.5], build: calm ? 1 : 0, wear: 0, kick: 0, drip: 0, surge: 0, over: 0, mosh: 0, gx: [0, 0, 0, 0], hue: 0, fault: [0, 0, 0, -.6], box: [18, 18, 600, 300], red: 0, dim: [0, 0, 0, 0], mid: 0, mv: 0, from: null, to: null, sIn: -1, headRect: null, headClip: 1e5, headForm: 0, yaw: 0, pitch: 0, seed: R() * 997 | 0, gk: [1, 1, 0, 0], gw: 0, gate: 0, ptr: [0, 0] };
+const st = { mode: 2, base: [0, 1.5], cam: [0, 1.5], build: calm ? 1 : 0, wear: 0, kick: 0, drip: 0, surge: 0, over: 0, mosh: 0, gx: [0, 0, 0, 0], hue: 0, fault: [0, 0, 0, -.6], box: [18, 18, 600, 300], red: 0, dim: [0, 0, 0, 0], mid: 0, mv: 0, from: null, to: null, sIn: -1, headRect: null, headClip: 1e5, headForm: 0, yaw: 0, pitch: 0, seed: R() * 997 | 0, gk: [1, 1, 0, 0], gw: 0, gate: 0, pk: [0, 0], pw: 0 };
 let t0 = 0, dripped = false, slammed = false, melt = 0, slip = 0, slipT = 0, melting = 0, jolt = -1e9, joltK = 0;
 /* lo scatto: spostamento, inclinazione, quanto si buca, fase dei buchi, tinta. otto pose tirate a sorte a ogni colpo */
 const jolts = () => Array.from({ length: 8 }, (_, i) => [(R() - .5) * 26, (R() - .5) * .036, R() < .5 ? .24 + R() * .30 : 0, R(), R() < .34 ? (R() < .5 ? 1 : -1) : 0]); let JOLT = jolts();
@@ -203,7 +203,7 @@ nav.onclick = e => { const b = e.target.closest('button'); if (b) openSec(b.data
 const YAW = [-.46, .42]; let yawOff = .36, grab = false, mx = 0, my = 0;   /* posa di riposo e fine corsa: oltre non va, né col mouse né col dito */
 addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
 /* click nel vuoto, ovunque sullo sfondo: l'unico modo di farlo glitchare */
-for (const v of ['#hit', '#gl']) $(v).onclick = () => { if (intro || melting) return; burst(1); melt = clk() + 1900; st.surge = 1; setTimeout(() => SFX.play(st.mode, 'drip'), 620); };
+for (const v of ['#hit', '#gl']) $(v).onclick = e => { if (intro || melting) return; burst(1); if (!calm) { st.pk = [e.clientX, e.clientY]; st.pw = .85 + R() * .4; } melt = clk() + 1900; st.surge = 1; setTimeout(() => SFX.play(st.mode, 'drip'), 620); };
 
 /* fascia: la stessa sotto il mouse e sotto le freccette, da bordo a bordo */
 const lay = r => { const b = r.getBoundingClientRect(); band.style.left = b.left + 'px'; band.style.top = b.top + 'px'; band.style.height = b.height + 'px'; };
@@ -258,7 +258,7 @@ function tick(now) {
   if (vt === null) requestAnimationFrame(tick); if (now - last < 15) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
   const t = (now - t0) / 1000, B = BUILD[st.mode], m = st.mode;
   if (!gate.isConnected || intro || st.hold) ; else gate.remove();
-  st.ptr = st.ptr.map((v, i) => v + ((i ? my : mx) - v) * Math.min(1, dt * 2.5)); if (!st.hold && st.gate) st.gate = Math.max(0, st.gate - dt / .95);   /* gli strati si sgranano mentre nasce il logo */
+  if (!st.hold && st.gate) st.gate = Math.max(0, st.gate - dt / .95);   /* i caratteri si disperdono mentre nasce il logo */
   if (st.hold) { st.gate = Math.min(1, st.gate + dt / 1.3); st.build = 0; st.mid = 1; st.sIn = 0; st.box = centre(); st.red = root.dataset.colour === 'red' ? 1 : 0; st.cam = st.base; if (GLX) GLX.draw(st, now); return; }
   if (!calm) {
     st.build = cl(t / B, 0, 1);
@@ -274,7 +274,7 @@ function tick(now) {
     if (m === 0 && t < B) st.over = sm((t - B + .45) / .45) * 1.1;
     if (!slammed && t > B + (m ? .5 : 0)) { slammed = true; burst(1, m ? 'burst' : 'sat'); if (!m) st.over = 1.25; }
     if (!dripped && !intro && t > (introCue ? landAt() : B + 1.5)) { introCue = 0; dripped = true; if (!soft) { st.surge = 1; SFX.play(m, 'drip'); } dropMenu(); }
-    st.kick *= Math.pow(.02, dt); if (st.kick < .01) st.kick = 0; st.surge *= Math.pow(.3, dt); st.gw *= Math.pow(.06, dt); if (st.gw < .004) st.gw = 0;
+    st.kick *= Math.pow(.02, dt); if (st.kick < .01) st.kick = 0; st.surge *= Math.pow(.3, dt); st.gw *= Math.pow(.06, dt); if (st.gw < .004) st.gw = 0; st.pw *= Math.pow(.09, dt); if (st.pw < .02) st.pw = 0;
     st.mosh = st.kick > .12 ? Math.min(1, st.kick * 1.4) : 0;
     { const i = Math.floor((now - jolt) / 70), J = i >= 0 && i < (joltK > .7 ? 8 : 4) ? JOLT[i % 8] : null, z = .6 + joltK; st.gx = J ? [J[0] * z, J[1] * z, J[2] * Math.min(1, joltK), J[3]] : [0, 0, 0, 0]; st.hue = J ? J[4] : 0; }
     /* faglia: le metà arrivano dai lati, si urtano, poi vivono a scatti */
@@ -317,7 +317,7 @@ async function start() {
   const m = 0;   /* monumento. 1 faglia e 2 colatura sono scartati: restano solo nel motore */
   if (calm) { await preload(); gate.remove(); play(m); return requestAnimationFrame(tick); }
   let held = true; st.hold = 1; st.mode = 0; st.base = CAM[0]; mark(m); requestAnimationFrame(tick);
-  const go = async () => { if (!held) return; held = false; gate.classList.add('go'); await SFX.ready(); SFX.play(0, 'ui'); st.hold = 0; GLX.wipe(); beginIntro(m); };
+  const go = async () => { if (!held) return; held = false; gate.classList.add('go'); await SFX.ready(); st.hold = 0; GLX.wipe(); beginIntro(m); };
   SFX.prepare(); await preload();
   gate.onclick = () => { if (held) return go(); if (intro) gate.remove(); if (intro) { t0 = Math.min(t0, clk() - cutAt() * 1000); slammed = true; } };   /* secondo tocco: salta */
   addEventListener('keydown', e => { if (held && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(); } });

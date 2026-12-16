@@ -183,7 +183,7 @@ const GLX = (() => {
   }`;
 
   const COMP = LIB + `
-  uniform sampler2D p,b,ser,at,atT;uniform vec2 R,Rt,cell,ac,acT;uniform float T,dpr,wear,kick,t,red,sIn;uniform int M,NA,NT;uniform vec4 dim,gx,lb,bare,gk;uniform vec2 ptr;uniform float hue,sd,gw,hold;
+  uniform sampler2D p,b,ser,at,atT;uniform vec2 R,Rt,cell,ac,acT;uniform float T,dpr,wear,kick,t,red,sIn;uniform int M,NA,NT;uniform vec4 dim,gx,lb,bare,gk;uniform vec4 pk;uniform float hue,sd,gw,hold;
   out vec4 o;
   float G(sampler2D a,vec2 sz,float i,vec2 px){return texelFetch(a,ivec2(floor(i)*sz.x+px.x,px.y),0).r;}
   vec2 PP(vec2 q){return texelFetch(p,clamp(ivec2(q),ivec2(0),ivec2(Rt)-1),0).xy;}
@@ -192,11 +192,20 @@ const GLX = (() => {
   float mj(vec2 c){float r=h2(vec2(floor((c.x+3.*c.y)/5.),c.y)),k=h2(c+floor(t*.5+h2(c)*9.)*13.);
     if(r<.46)return floor(r*13.)+mod(c.x,2.)*6.-(mod(c.x,2.)>.5&&floor(r*13.)>3.?2.:0.);
     return k<.12?6.:14.+floor(h2(c*3.+floor(t*.5+h2(c)*9.))*float(NT-14));}
-  /* uno strato della soglia: stesse celle del serpente, zoom e spostamento propri. l = quanto copre quello che sta dietro */
-  vec2 suv(vec2 p,float zo,vec2 off){float ra=R.x/R.y,asp=1246./972.;vec2 u=(p-R*.5)/R.y*(ra>asp?asp/ra:1.)*zo;u.x/=asp;u+=off;u+=vec2(sin(u.y*7.+t*.3)*.010,cos(u.x*6.+t*.25)*.012);return u+.5;}
-  float sv(vec2 u,float lo){return u.x<0.||u.y<0.||u.x>1.||u.y>1.?0.:clamp(pow(textureLod(ser,u,lo).r,.8)*1.25,0.,1.);}
-  float lay(vec2 d,float zo,vec2 off,float k,out float l){vec2 c=floor(d/ac),p=d-c*ac;l=sv(suv((c+.5)*ac,zo,off),1.4);
-    return l<.03?0.:G(at,ac,min(l*float(NA),float(NA)-1.),p)*(.35+.65*sv(suv(d,zo,off),.3));}
+  /* il serpente in ascii: c = cella, rende la luce del carattere in quel punto */
+  float serp(vec2 dd,out vec2 c){
+    c=floor(dd/ac);vec2 m=(c+.5)*ac,px=dd-c*ac;
+    float asp=1246./972.,ra=R.x/R.y;
+    vec2 u=(m-R*.5)/R.y;float an=sin(t*.11)*.035;u=mat2(cos(an),-sin(an),sin(an),cos(an))*u;
+    u*=(ra>asp?asp/ra:1.)*(.90+.03*sin(t*.17));u.x/=asp;
+    if(ra<1.)u.x+=.18*sin(t*.07);
+    u+=vec2(sin(u.y*7.+t*.42)*.016+sin(u.y*17.-t*.6)*.004,cos(u.x*6.+t*.33)*.020+sin(u.x*13.+t*.5)*.005)
+      +gw*2.*vec2(sin(u.y*7.*gk.x+t*.42+gk.z)*.016+sin(u.y*17.*gk.y-t*.6+gk.w)*.004,cos(u.x*6.*gk.y+t*.33+gk.w)*.020+sin(u.x*13.*gk.x+t*.5+gk.z)*.005);   /* a ogni clic lo stesso ondeggiare riparte con passo, verso e fase diversi */
+    u+=.5;u.y+=(ra>asp?1.:0.)*sin(t*.06)*.5*max(0.,1.-asp/ra*.9);
+    float l=textureLod(ser,u,1.6).r;vec2 sub=(dd-m)/R.y;sub.x/=asp;float lf=textureLod(ser,u+sub,.3).r;
+    l=clamp(pow(l,.8)*1.25,0.,1.);
+    if(u.y<0.||u.y>1.||u.x<0.||u.x>1.)l=0.;
+    return G(at,ac,min(l*float(NA),float(NA)-1.),px)*(.35+.65*lf);}
   float logo(vec2 d){ /* d in pixel del dispositivo */
     vec2 e=(floor(d/(cell*T))*cell*T/dpr-lb.xy)/(lb.z/320.);
     if(gx.z>0.&&vn(e*vec2(.035,.075)+sd+gx.w*40.)+.25*vn(e*.25+gx.w*90.)<gx.z)return 0.;   /* si buca a chiazze */
@@ -218,21 +227,30 @@ const GLX = (() => {
     /* serpente: ascii fitta che respira e ondeggia */
     vec2 dd=d;float tk=floor(t*11.),bandY=floor(d.y/(7.*dpr));
     if(h2(vec2(bandY,tk+sd))<kick*.12)dd.x+=(h2(vec2(bandY,tk+2.))-.5)*90.*dpr*kick;
-    vec2 c=floor(dd/ac),m=(c+.5)*ac,px=dd-c*ac;
-    float asp=1246./972.,ra=R.x/R.y;
-    vec2 u=(m-R*.5)/R.y;float an=sin(t*.11)*.035;u=mat2(cos(an),-sin(an),sin(an),cos(an))*u;
-    u*=(ra>asp?asp/ra:1.)*(.90+.03*sin(t*.17));u.x/=asp;
-    if(ra<1.)u.x+=.18*sin(t*.07);
-    u+=vec2(sin(u.y*7.+t*.42)*.016+sin(u.y*17.-t*.6)*.004,cos(u.x*6.+t*.33)*.020+sin(u.x*13.+t*.5)*.005)
-      +gw*2.*vec2(sin(u.y*7.*gk.x+t*.42+gk.z)*.016+sin(u.y*17.*gk.y-t*.6+gk.w)*.004,cos(u.x*6.*gk.y+t*.33+gk.w)*.020+sin(u.x*13.*gk.x+t*.5+gk.z)*.005);   /* a ogni clic lo stesso ondeggiare riparte con passo, verso e fase diversi */
-    u+=.5;u.y+=(ra>asp?1.:0.)*sin(t*.06)*.5*max(0.,1.-asp/ra*.9);
-    float l=textureLod(ser,u,1.6).r;vec2 sub=(dd-m)/R.y;sub.x/=asp;float lf=textureLod(ser,u+sub,.3).r;
-    l=clamp(pow(l,.8)*1.25,0.,1.);
-    if(u.y<0.||u.y>1.||u.x<0.||u.x>1.)l=0.;
-    float se=G(at,ac,min(l*float(NA),float(NA)-1.),px)*(.35+.65*lf);
+    /* attorno al clic, il guasto del logo: righe e colonne sfalsate, caratteri incantati, pendenza. ogni clic ne tira a sorte le misure */
+    float zk=0.;vec2 zv=vec2(0);if(pk.w>.01){
+      vec2 zc=floor(d/ac);zv=(d-pk.xy)/vec2(R.x*.30+90.*dpr,R.y*.17+50.*dpr);
+      zk=smoothstep(1.15,.35,length(zv)+(vn(zc*vec2(.06,.12)+sd)-.5)*.95)*min(1.,pk.w*1.6);
+      if(zk>.0){
+        float hh=(2.+floor(h1(sd+21.)*h1(sd+20.)*16.))*dpr,rw=floor(d.y/hh);
+        dd.x+=(h1(sd+23.)-.5)*.8*(d.y-pk.y)*zk;
+        if(h2(vec2(rw,tk+sd))<zk*.8)dd.x+=floor((h2(vec2(rw,tk+2.))-.5+(h1(sd+22.)-.5)*.5)*(70.+190.*h1(sd+24.))*dpr*zk/ac.x)*ac.x;
+        if(h1(sd+25.)<.5){float cw=floor(d.x/(ac.x*(1.+floor(h1(sd+26.)*5.))));if(h2(vec2(cw,tk+sd+7.))<zk*.6)dd.y+=floor((h2(vec2(cw,tk+8.))-.5)*16.*zk)*ac.y;}
+        if(h1(sd+28.)<.6&&vn(vec2(rw*.21+sd,tk*.3))>.66-.25*zk){float L=ac.x*(4.+floor(h1(sd+27.)*16.));dd.x=floor(dd.x/L)*L+mod(dd.x,ac.x);}
+      }}
+    vec2 c;float se=serp(dd,c);
     float reveal=smoothstep(0.,1.,sIn*1.6-h2(c)*.6);se*=reveal;
     float inP=step(dim.x*dpr,d.x)*step(d.x,dim.y*dpr);vec4 br=bare*dpr;float inS=inP*(1.-step(br.x,d.x)*step(d.x,br.x+br.z)*step(br.y,d.y)*step(d.y,br.y+br.w));   /* in solid, dietro la testa il serpente resta pieno; il logo no */
     se*=mix(.56,.15,inS*dim.z)*mix(.38,1.,smoothstep(110.,420.,d.x/dpr));
+    if(zk>.01){ /* e come il logo si accende, si sdoppia in due grigi, si stira in righe, si buca e va in riempie a chiazze */
+      vec2 cc;float as=(3.+floor(h1(sd+29.)*9.))*dpr*(.4+pk.w),s2=serp(dd+vec2(as,0),cc),s3=serp(dd-vec2(as,0),cc);
+      se=max(se*(1.+.95*zk),max(s2*.50,s3*.32)*zk);
+      vec2 zc=floor(d/ac);if(vn(zc*vec2(.10,.19)+sd+tk*.23)<.30*zk*step(.35,h1(sd+30.)))se=0.;
+      float rr=floor(d.y/(3.*dpr)),cl=smoothstep(.40,.78,vn(vec2(rr*(.05+.10*h1(sd+31.))+sd,tk*.4)));
+      if(h2(vec2(rr,tk+sd+3.))<zk*.6*cl){float x0=pk.x+(h2(vec2(rr,sd+tk))-.5)*R.x*.42,L=(.02+pow(h2(vec2(rr,tk+6.)),1.7)*.30)*R.x*(h2(vec2(floor(rr/(2.+floor(h1(sd+32.)*9.))),sd))<.5?-1.:1.),e=(d.x-x0)/L;
+        if(e>0.&&e<1.&&h2(vec2(floor(d.x/(2.*dpr)),rr+tk))>e)se=max(se,1.-.75*e);}
+      float bb=vn(zc*vec2(.09,.17)*(.6+h1(sd+33.))+sd+tk*.35)+.35*vn(zc*.4-tk)-dot(zv,zv)*.35;if(bb>.86&&zk>.25)se=max(se,G(at,ac,float(NA)-1.-floor(h2(zc+tk)*5.),d-zc*ac)*(.55+.45*h2(zc+tk*3.)));   /* chiazze di caratteri pieni, mai blocchi bianchi */
+    }
     /* logo con aberrazione: in mono sono grigi, in rosso magenta e ciano */
     float ab=floor((2.+wear*2.5+kick*12.)*dpr);
     float a=logo(d),lm=logo(d+vec2(ab,0)),lc=logo(d-vec2(ab,0));
@@ -249,11 +267,13 @@ const GLX = (() => {
     /* strisce sottili in negativo durante il glitch */
     float by=floor(d.y/(3.*dpr)),bg=floor(d.y/(41.*dpr));
     if(h2(vec2(bg,tk+sd))<kick*.16&&h2(vec2(by,tk+5.))<.24)f=abs(ink-f);
-    if(hold>.001){ /* soglia: il serpente del sito, spento, con un secondo serpente più lontano che traspare dietro */
-      float ds=length((d-R*.5)/R.y*vec2(1.,1.3)),l,m2;
-      float g1=lay(d,.98,vec2(.012*sin(t*.07),0)+ptr*.006,3.,l),g0=lay(d,.62,vec2(.06+.015*sin(t*.06),.02)+ptr*.002,1.,m2);
-      float s=(g1*.34+g0*.15*(1.-.85*l))*mix(.15,1.,smoothstep(.03,.30,ds))*step(h2(floor(d/ac)+3.),hold*1.02);
-      f=max(f*(1.-hold),s*ink);}
+    if(hold>.001){ /* soglia: fondo nero, i caratteri escono dalla parola. fitti sul bordo, poi radi; al clic scappano in fuori */
+      vec2 cs=floor(d/ac),v=((cs+.5)*ac-R*.5)/dpr,w=v/max(length(v),1.);float D=length(max(abs(v)-vec2(20,7),0.)),go=1.-hold,th=h2(cs+9.);
+      float L=clamp(min(R.x,R.y)/dpr*.13,56.,112.)*(.55+1.5*vn(w*2.3+vec2(t*.16,-t*.11)+20.))*(1.+go*5.);
+      float p=exp(-D/L*1.35)*(.72+.28*max(0.,1.-go*6.)*sin(D*.11-t*3.2+6.*vn(w*2.+40.)))*smoothstep(0.,.25,hold);
+      float on=step(h2(cs+floor(t*(2.+4.*th)+th*7.)*3.),p*1.9)*step(3.-go*90.,D);
+      float s=on*G(at,ac,clamp(p*float(NA)*1.1+(h2(cs+floor(t*3.+th*5.))-.5)*6.,1.,float(NA)-1.),d-cs*ac)*(.16+.80*p);
+      f=f*(1.-hold)+s*ink;}
     o=vec4(f,1);
   }`;
 
@@ -417,7 +437,7 @@ const GLX = (() => {
     if (!calm) { bind(0, PO.t); bind(1, B0.t); bind(2, SC.t); set(P.flow, { p: 0, b: 1, sc: 2, R: [rw, rh], cell, M, drip: s.mosh, kick: s.kick, t, frame }); blit(B1.f);[B0, B1] = [B1, B0]; }
     gl.viewport(0, 0, cv.width, cv.height);
     bind(0, PO.t); bind(1, B0.t); bind(2, serT); bind(3, A.t); bind(4, AT.t);
-    set(P.comp, { p: 0, b: 1, ser: 2, at: 3, atT: 4, R: [cv.width, cv.height], Rt: [rw, rh], cell, ac, acT, T: TX, dpr, wear: s.wear + s.over * 4, kick: s.kick, t, red: s.red, sIn: !serOn ? 0 : s.sIn >= 0 ? s.sIn : Math.min(1, (now - serOn) / 2600), M, NA: A.n, NT: AT.n, dim: s.dim, bare: s.bare || [0, 0, 0, 0], gx: s.gx, hue: s.hue, sd: s.seed || 0, gk: s.gk || [1, 1, 0, 0], gw: s.gw || 0, hold: serOn ? s.gate || 0 : 0, ptr: s.ptr || [0, 0], lb: f.b.map(v => v * TX / dpr) });
+    set(P.comp, { p: 0, b: 1, ser: 2, at: 3, atT: 4, R: [cv.width, cv.height], Rt: [rw, rh], cell, ac, acT, T: TX, dpr, wear: s.wear + s.over * 4, kick: s.kick, t, red: s.red, sIn: !serOn ? 0 : s.sIn >= 0 ? s.sIn : Math.min(1, (now - serOn) / 2600), M, NA: A.n, NT: AT.n, dim: s.dim, bare: s.bare || [0, 0, 0, 0], gx: s.gx, hue: s.hue, sd: s.seed || 0, gk: s.gk || [1, 1, 0, 0], gw: s.gw || 0, hold: serOn ? s.gate || 0 : 0, pk: s.pk ? [s.pk[0] * dpr, s.pk[1] * dpr, 0, s.pw || 0] : [0, 0, 0, 0], lb: f.b.map(v => v * TX / dpr) });
     blit(null);
     if (head && s.headForm > .01 && s.headRect) {
       const [x, y, w, h] = s.headRect, vis = Math.min(w, s.headClip - x); if (vis < 2 || h < 2) return;   /* mentre la colonna si apre, la testa si scopre con lei */
