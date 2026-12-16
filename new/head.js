@@ -1,10 +1,10 @@
-/* La testa: nuvola di punti scolpita dalla profondità delle foto (scan-1.js capelli presi dalle foto, scan-2.js viso della seconda iterazione con capelli a ciocche, scan-3.js la seconda iterazione com'era), caricata quando si apre about.
+/* La testa: nuvola di punti scolpita dalla profondità delle foto, in testa.js, caricata quando si apre about. le altre versioni stanno nell'archivio delle grafiche, non nel sito.
    Per un modello 3D vero basta passare a GLX.setHead gli stessi due array:
    pos = [x, y, z, scuro 0..1 (negativo = capello che non copre)] e aux = [nx, ny, nz, casuale 0..1], occhi in (±0.3, 0, 0.7). */
-const SCANS = {}, scanFile = k => k > 3 ? `prova/scan-${k}.js?v=2` : `scan-${k}.js?v=6`;   /* dalla 4 in su sono teste di prova, temporanee: stanno tutte in prova/ e nell'elenco HEAD di ui.js */
-function scanHead(which, done, fail) {
+const HEADF = 'testa.js?v=1';
+function scanHead(done, fail) {
   const go = () => {
-    const b = Uint8Array.from(atob(SCANS[which]), c => c.charCodeAt(0)), n = b.length / 9, q = new Uint16Array(b.buffer, 0, n * 3), pos = new Float32Array(n * 4), aux = new Float32Array(n * 4);
+    const b = Uint8Array.from(atob(self.TESTA), c => c.charCodeAt(0)), n = b.length / 9, q = new Uint16Array(b.buffer, 0, n * 3), pos = new Float32Array(n * 4), aux = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
       for (let k = 0; k < 3; k++) pos[i * 4 + k] = q[k * n + i] / 65535 * 3.4 - 1.7;
       { const v = b[n * 8 + i]; pos[i * 4 + 3] = (v >> 1) / 127 * (v & 1 ? -1 : 1); }   /* bit 0: capello che non copre */
@@ -14,6 +14,6 @@ function scanHead(which, done, fail) {
     }
     done(pos, aux);
   };
-  if (SCANS[which]) return go();
-  const s = document.createElement('script'); s.src = scanFile(which); s.onload = go; s.onerror = fail; document.head.append(s);
+  if (self.TESTA) return go();
+  const s = document.createElement('script'); s.src = HEADF; s.onload = go; s.onerror = fail; document.head.append(s);
 }
