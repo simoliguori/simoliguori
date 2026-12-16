@@ -49,7 +49,7 @@ const NOTES = [
     <article class="paper" aria-live="polite"></article>` }
 ];
 const SEC = {
-  about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head, drag to turn" role="img"></div><div class="which hv"><span role="group" aria-label="Scan"><button data-sc="1">scan 1</button><button data-sc="2">scan 2</button></span><span role="group" aria-label="Head view"><button data-hv="0">cloud</button><button data-hv="1">solid</button></span></div><div class="bio">
+  about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head, drag to turn" role="img"></div><div class="which hv"><span role="group" aria-label="Scan"><button data-sc="1">scan 1</button><button data-sc="2">scan 2</button><button data-sc="3">scan 3</button></span><span role="group" aria-label="Head view"><button data-hv="0">cloud</button><button data-hv="1">solid</button></span></div><div class="bio">
     <p>Simone Liguori, Napoli. he / they<br>Electronic music at Conservatorio San Pietro a Majella.</p><p>mi·rài is the sound, ecce robot is the image.</p></div><div class="list top">${NOTES.map((n, i) => row(n.t, i, '→')).join('')}</div>` },
   portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(`<em>${String(i + 1).padStart(2, '0')}</em>${w.t}`, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
   demos: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
@@ -176,10 +176,10 @@ function paper(l) {
   if (typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'paper.js'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The paper didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
 }
 /* la testa si carica una volta sola */
-let scan = store.scan === 2 ? 2 : 1; const HEADS = {};   /* due teste, stesso viso: 1 capelli dalle foto, 2 capelli a ciocche. la seconda si scarica solo se la si sceglie */
+let scan = [1, 2, 3].includes(store.scan) ? store.scan : 2; const HEADS = {};   /* tre teste: 1 capelli dalle foto, 2 viso preferito con capelli a ciocche (parte questa), 3 la seconda iterazione com'era. si scarica solo quella scelta */
 function loadHead() {
   st.headForm = 0; if (c1) $$('[data-sc]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.sc === scan)); if (!GLX) return; const k = scan, H = HEADS[k]; if (H && H !== 1) { $('.head.wait')?.classList.remove('wait'); return GLX.useHead(H); } GLX.useHead(null); if (c1) $('.head', c1).classList.add('wait'); if (H) return; HEADS[k] = 1;
-  scanHead(k, (p, a) => { HEADS[k] = GLX.setHead(p, a, [2.2, 2.78, .50, 128, k === 2 ? .007 : .022]); if (scan === k) { st.headForm = 0; $('.head.wait')?.classList.remove('wait'); GLX.useHead(HEADS[k]); } }, () => { delete HEADS[k]; $('.head.wait')?.classList.remove('wait'); });
+  scanHead(k, (p, a) => { HEADS[k] = GLX.setHead(p, a, [2.2, 2.78, .50, 128, [0, .022, .007, .009][k]]); if (scan === k) { st.headForm = 0; $('.head.wait')?.classList.remove('wait'); GLX.useHead(HEADS[k]); } }, () => { delete HEADS[k]; $('.head.wait')?.classList.remove('wait'); });
 }
 nav.onclick = e => { const b = e.target.closest('button'); if (b) openSec(b.dataset.k); };
 const YAW = [-.46, .42]; let yawOff = .36, grab = false, mx = 0, my = 0;   /* posa di riposo e i due limiti */
@@ -282,7 +282,7 @@ async function preload() {
   add(110, () => {});                                                                  /* il codice: se siamo qui c'è già */
   add(40, async () => { const l = $('#fnt'); if (l && l.media !== 'all') await new Promise(r => { l.addEventListener('load', r); l.addEventListener('error', r); }); await document.fonts.load('400 11px "JetBrains Mono"'); });
   if (!(navigator.connection && navigator.connection.saveData)) {
-    if (GLX) add(1571, async up => { const r = await fetch('scan-1.js?v=4'); if (!r.ok) return; const rd = r.body.getReader(), td = new TextDecoder(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(td.decode(value, { stream: true })); n += value.length; up(n / 1609681); } const s = parts.join(''), i = s.indexOf('"') + 1; SCANS[1] = s.slice(i, s.indexOf('"', i)); });
+    if (GLX) { const k = scan, z = [0, 1609681, 2992476, 1874128][k]; add(z >> 10, async up => { const r = await fetch(`scan-${k}.js?v=5`); if (!r.ok) return; const rd = r.body.getReader(), td = new TextDecoder(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(td.decode(value, { stream: true })); n += value.length; up(n / z); } const s = parts.join(''), i = s.indexOf('"') + 1; SCANS[k] = s.slice(i, s.indexOf('"', i)); }); }
     for (const k in SHOTS) for (const s of SHOTS[k]) add(62, () => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = IMG + s[0]; }));
   }
   let over = false; const bar = () => { shown += (got / tot - shown) * .35; if (over) shown = 1; const p = Math.round(shown * 100); el.style.setProperty('--p', (Math.ceil(shown * 32) / 32).toFixed(3)); el.lastChild.textContent = String(p).padStart(2, '0') + '%'; el.setAttribute('aria-valuenow', p); }, iv = setInterval(bar, 50);

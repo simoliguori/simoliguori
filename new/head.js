@@ -1,4 +1,4 @@
-/* La testa: nuvola di punti scolpita dalla profondità delle foto (scan-1.js capelli presi dalle foto, scan-2.js capelli a ciocche disegnate), caricata quando si apre about.
+/* La testa: nuvola di punti scolpita dalla profondità delle foto (scan-1.js capelli presi dalle foto, scan-2.js viso della seconda iterazione con capelli a ciocche, scan-3.js la seconda iterazione com'era), caricata quando si apre about.
    Per un modello 3D vero basta passare a GLX.setHead gli stessi due array:
    pos = [x, y, z, scuro 0..1 (negativo = capello che non copre)] e aux = [nx, ny, nz, casuale 0..1], occhi in (±0.3, 0, 0.7). */
 const SCANS = {};
@@ -15,5 +15,5 @@ function scanHead(which, done, fail) {
     done(pos, aux);
   };
   if (SCANS[which]) return go();
-  const s = document.createElement('script'); s.src = `scan-${which}.js?v=4`; s.onload = go; s.onerror = fail; document.head.append(s);
+  const s = document.createElement('script'); s.src = `scan-${which}.js?v=5`; s.onload = go; s.onerror = fail; document.head.append(s);
 }
