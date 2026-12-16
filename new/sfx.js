@@ -30,7 +30,8 @@ const SFX = (() => {
       move(T) { for (let w = 0; w < 18; w++) { const a = T * w / 17 * .5; bits(a, 1.1, .004, .05, .2); bits(a + T * .46, .55, .006, .07, -.5); if (w % 3 === 0) blip(a + T * .46, D[w / 3 | 0], .014, .04, -.5); } blip(T, 293.7, .040, .09, -.4); blip(T, 587.3, .040, .05, -.4); },
       /* visore: la testina salta traccia */
       scan(T, k = 1, up = 1) { for (let i = 0; i < 6; i++) bits(T * i / 7, up > 0 ? .4 + i * .16 : 1.3 - i * .16, .012, .09 * k, i % 2 ? .4 : -.4); blip(T * .9, up > 0 ? 880 : 440, .018, .06 * k); },
-      card() { [659.25, 880, 1108.73, 1318.51].forEach((f, i) => blip(i * .085, f, .030, .11, i * .2 - .3, 'triangle', .14)); },      /* le quattro note della carta del sito vecchio, asciutte */
+      /* la foto nasce: caratteri sparsi, poi la riga scende e aggancia */
+      spawn(T) { for (let i = 0; i < 9; i++) bits(R() * T * .34, .6 + R() * .9, .005, .05, R() * 1.4 - .7); for (let i = 0; i < 12; i++) bits(T * (.26 + i / 12 * .52), 1.3 - i * .075, .006, .06, i % 2 ? .35 : -.35); blip(T * .80, 146.8, .024, .09); blip(T * .80 + .03, 587.3, .014, .05); },
       fine(T) { for (let i = 0; i < 16; i++) bits(T * i / 16, .5 + i * .05, .004, .05, i / 8 - 1); blip(T, 1174.7, .022, .06); }
     },
     { /* faglia: lo stesso segnale sdoppiato, due canali fuori passo che alla fine coincidono */

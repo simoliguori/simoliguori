@@ -81,7 +81,7 @@ function dropMenu() {
 /* ---------- boot: il logo si costruisce al centro con la sua animazione, da solo. poi si scioglie in pixel che vanno a ricomporlo nell'angolo
    mentre il serpente affiora. nessuno zoom, nessun bianco */
 const MOVE = 1.5; let intro = 0, introCue = 0; const cutAt = () => BUILD[st.mode] + .85, landAt = () => cutAt() + MOVE;
-const mark = m => { root.dataset.logo = m; $$('#set [data-logo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.logo == m)); store.logo = m; save(); };
+const mark = m => { root.dataset.logo = m; };
 const centre = () => { const W = innerWidth, H = innerHeight, w = Math.min(W * (small() ? .86 : .56), H * 1.15), h = H * .6; return [(W - w) / 2, (H - h) / 2, w, h]; };
 let ws = 0, soft = false;   /* da quando il logo comincia a consumarsi; soft = è atterrato dal boot, quindi niente botta */
 function beginIntro(m) { play(m); intro = 1; introCue = 0; soft = true; ws = landAt(); }
@@ -156,7 +156,7 @@ function openWork(i) {
   };
   if (w.t === 'paper') paper(store.lang === 'it' ? 'it' : 'en');
 }
-const view = (l, i, title, from) => VIEW.open(l, i, { title, from: from.getBoundingClientRect(), sfx: (n, ...x) => SFX.play(0, n, ...x) });
+const view = (l, i, title, from) => VIEW.open(l, i, { title, sfx: (n, ...x) => SFX.play(0, n, ...x) });
 /* il paper intero, testo identico all'originale: si carica solo quando lo si apre */
 function paper(l) {
   store.lang = l; save(); $$('[data-lang]', c2).forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l)); const el = $('.paper', c2), put = () => { if (el.isConnected) { el.lang = l; el.innerHTML = PAPER[l]; if (!calm) el.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 420, easing: 'steps(14)' }); } };
@@ -206,7 +206,6 @@ addEventListener('keydown', e => {
 });
 
 /* interruttori */
-$$('#set [data-logo]').forEach(b => b.onclick = () => play(+b.dataset.logo));
 const colour = c => { root.dataset.colour = c; $$('#set [data-colour]').forEach(b => b.setAttribute('aria-pressed', b.dataset.colour === c)); store.colour = c; save(); };
 $$('#set [data-colour]').forEach(b => b.onclick = () => { colour(b.dataset.colour); SFX.play(st.mode, 'ui'); });
 /* suono acceso di base: il browser lo lascia partire solo dopo il primo gesto */
@@ -258,18 +257,32 @@ function tick(now) {
   if (GLX) GLX.draw(st, now);
 }
 colour(store.colour === 'red' ? 'red' : 'mono'); snd(store.sound !== false);
+/* caricamento vero: pesa in KB quello che serve dopo (font, testa, anteprime) e aspetta che sia arrivato. almeno mezzo secondo, al massimo nove:
+   se la rete è lenta si entra lo stesso e il resto arriva con calma */
+async function preload() {
+  const el = $('#load'); if (!el) return; const T0 = performance.now(), wait = ms => new Promise(r => setTimeout(r, ms)), jobs = []; let tot = 0, got = 0, shown = 0;
+  const add = (kb, f) => { tot += kb; let mine = 0; const up = k => { const n = kb * cl(k, 0, 1); if (n > mine) { got += n - mine; mine = n; } }; jobs.push(() => Promise.resolve(f(up)).catch(() => {}).then(() => up(1))); };
+  add(110, () => {});                                                                  /* il codice: se siamo qui c'è già */
+  add(40, async () => { const l = $('#fnt'); if (l && l.media !== 'all') await new Promise(r => { l.addEventListener('load', r); l.addEventListener('error', r); }); await document.fonts.load('400 11px "JetBrains Mono"'); });
+  if (!(navigator.connection && navigator.connection.saveData)) {
+    if (GLX) add(1762, async up => { const r = await fetch('scan-1.js'); if (!r.ok) return; const rd = r.body.getReader(), td = new TextDecoder(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(td.decode(value, { stream: true })); n += value.length; up(n / 1803590); } const s = parts.join(''), i = s.indexOf('"') + 1; SCANS[1] = s.slice(i, s.indexOf('"', i)); });
+    for (const k in SHOTS) for (const s of SHOTS[k]) add(62, () => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = IMG + s[0]; }));
+  }
+  let over = false; const bar = () => { shown += (got / tot - shown) * .35; if (over) shown = 1; const p = Math.round(shown * 100); el.style.setProperty('--p', (Math.ceil(shown * 32) / 32).toFixed(3)); el.lastChild.textContent = String(p).padStart(2, '0') + '%'; el.setAttribute('aria-valuenow', p); }, iv = setInterval(bar, 50);
+  await Promise.race([Promise.all(jobs.map(f => f())), wait(9000)]); await wait(Math.max(0, 500 - (performance.now() - T0))); over = true; bar(); clearInterval(iv); if (calm) return el.remove(); await wait(110); el.classList.add('out'); setTimeout(() => el.remove(), 340);
+}
 /* soglia: il browser concede l'audio solo dopo un gesto, quindi si entra premendo. senza suono l'intro parte da sola */
 const gate = $('#enter');
-function start() {
-  const m = [0, 1, 2].includes(store.logo) ? store.logo : 0;
-  if (calm) { gate.remove(); play(m); return requestAnimationFrame(tick); }
+async function start() {
+  const m = 0;   /* monumento. 1 faglia e 2 colatura sono scartati: restano solo nel motore */
+  if (calm) { await preload(); gate.remove(); play(m); return requestAnimationFrame(tick); }
   let held = true; st.hold = 1; st.mode = 0; st.base = CAM[0]; mark(m); requestAnimationFrame(tick);
   const go = async () => { if (!held) return; held = false; gate.classList.add('go'); await SFX.ready(); st.hold = 0; GLX.wipe(); beginIntro(m); };
-  SFX.prepare();
+  SFX.prepare(); await preload();
   gate.onclick = () => { if (held) return go(); if (intro) gate.remove(); if (intro) { t0 = Math.min(t0, clk() - cutAt() * 1000); slammed = true; } };   /* secondo tocco: salta */
   addEventListener('keydown', e => { if (held && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(); } });
   gate.classList.add('ready'); gate.focus({ preventScroll: true });
   if (!SFX.on) go();
 }
-if (!GLX) { gate.remove(); nav.classList.remove('wait'); $('#set').classList.add('in'), keys.classList.add('in'); } else start();
+if (!GLX) preload().then(() => { gate.remove(); nav.classList.remove('wait'); $('#set').classList.add('in'), keys.classList.add('in'); }); else start();
 }

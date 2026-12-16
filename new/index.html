@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>mi·rài</title>
-<meta name="claude:search" content="Minimal black and white site for mi·rài, audiovisual artist. After an enter button, a 3D ASCII logo assembles out of small dim glyphs, cuts to the corner and drips a tiny menu down the left edge; sections open as horizontal columns that invert an oscillating ASCII engraving of a cosmic serpent. Three logo versions, two colour schemes, optional noise sound.">
+<meta name="claude:search" content="Minimal black and white site for mi·rài, audiovisual artist. After an enter button, a 3D ASCII logo assembles out of small dim glyphs, cuts to the corner and drips a tiny menu down the left edge; sections open as horizontal columns that invert an oscillating ASCII engraving of a cosmic serpent. Two colour schemes, optional noise sound.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="darkreader-lock">
@@ -85,8 +85,8 @@ dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;margin-bo
 /* tasti */
 kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#000}
 #keys{position:fixed;left:var(--x);bottom:68px;z-index:3;display:grid;gap:4px;color:var(--soft);opacity:0;mix-blend-mode:difference;transition:opacity .6s steps(5);pointer-events:none}#keys.in{opacity:1}#keys span{display:flex;gap:4px}#keys i{font-style:normal;margin-left:4px}
-/* prova dei font, solo con ?font */
-.faces #keys{bottom:152px}.faces #set .fc{margin-bottom:8px}
+/* riga dei font */
+.faces #keys{bottom:124px}.faces #set .fc{margin-bottom:8px}
 /* visore */
 #view{position:fixed;inset:0;z-index:30;background:#000;perspective:1100px;overflow:hidden}#view .stage{position:absolute;inset:0;will-change:transform}#view[hidden]{display:none}#view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #view .vt{position:absolute;left:var(--x);top:14px;max-width:calc(100vw - 2*var(--x));pointer-events:none;mix-blend-mode:difference;color:var(--soft)}
@@ -99,10 +99,31 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 .holo::after{opacity:var(--fo,0);background:radial-gradient(ellipse 7% 7% at var(--fx,50%) var(--fy,50%),#fff 0,transparent 65%),radial-gradient(ellipse 5% 5% at var(--gx,50%) var(--gy,50%),rgb(255,140,50) 0,transparent 60%),radial-gradient(ellipse 3.5% 3.5% at var(--sx,50%) var(--sy,50%),rgba(120,170,255,.95) 0,transparent 60%);mix-blend-mode:screen}
 .holo u{background:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0,transparent 1px 9px),repeating-linear-gradient(-45deg,rgba(255,255,255,.28) 0,transparent 1px 9px);opacity:var(--ho,.2);mix-blend-mode:overlay}
 
+/* caricamento: dal sito vecchio. scritta sfasata, barra vera, riga di tracking. lo stesso blocco sta all'ingresso e sopra le foto in alta risoluzione */
+.ld{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--ink);--ra:#ff2038;--rb:#00e5ff}
+.ld b{font-weight:400;letter-spacing:6px;margin-right:-6px;animation:ldm 1.6s steps(1,end) infinite}
+.ld i{display:block;position:relative;width:160px;height:3px}
+.ld i::before{content:"";position:absolute;left:0;right:0;top:1px;height:1px;background:currentColor;opacity:.28}
+.ld i u{position:absolute;left:0;top:1px;height:1px;width:calc(var(--p,0)*100%);background:currentColor}
+.ld i u::before,.ld i u::after{content:"";position:absolute;inset:0;background:var(--ra);transform:translate(-3px,-1px);animation:ldb .7s steps(1,end) infinite}
+.ld i u::after{background:var(--rb);transform:translate(3px,1px);animation-direction:reverse}
+.ld small{font-size:inherit;color:var(--soft)}
+@keyframes ldm{0%,55%{transform:none;text-shadow:-1.5px 0 var(--rb),1.5px 0 var(--ra)}60%{transform:translateX(4px);text-shadow:5px 0 var(--rb),-5px 0 var(--ra)}65%{transform:translateX(-3px) skewX(-12deg)}70%,100%{transform:none;text-shadow:-1px 0 var(--rb),1px 0 var(--ra)}}
+@keyframes ldb{0%{clip-path:inset(0 0 0 0)}20%{clip-path:inset(0 40% 0 12%)}35%{clip-path:inset(0 8% 0 60%)}50%{clip-path:inset(0 70% 0 0)}70%{clip-path:inset(0 0 0 30%)}85%{clip-path:inset(0 100% 0 0)}}
+#load{position:fixed;inset:0;z-index:25;background:#000;overflow:hidden}
+#load::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--ink) 20% 80%,transparent);box-shadow:0 -2px 0 rgba(255,32,56,.5),0 2px 0 rgba(0,229,255,.5);opacity:.7;animation:ldt 1.2s linear infinite}
+#load s{position:absolute;left:0;right:0;top:0;height:100%;animation:lds 1.3s steps(1,end) infinite;background:linear-gradient(var(--ink),var(--ink)) 12% 31%/22% 1px no-repeat,linear-gradient(var(--ra),var(--ra)) 70% 44%/34% 2px no-repeat,linear-gradient(var(--ink),var(--ink)) 88% 63%/14% 5px no-repeat,linear-gradient(var(--rb),var(--rb)) 30% 71%/26% 1px no-repeat;opacity:0}
+@keyframes ldt{to{top:100%}}
+@keyframes lds{0%{opacity:0}18%{opacity:.5;transform:translate(-6%,4%)}22%{opacity:0}51%{opacity:.35;transform:translate(18%,-22%) scaleY(1.3)}54%{opacity:.6;transform:translate(-20%,9%)}57%{opacity:0}83%{opacity:.4;transform:translate(8%,16%) scaleY(.7)}86%,100%{opacity:0}}
+#load.bad b{animation:none}#load.bad i,#load.bad s,#load.bad::before{display:none}
+#load.out{animation:ldo .34s steps(1,end) forwards}
+@keyframes ldo{0%{clip-path:inset(0 0 38% 0)}25%{clip-path:inset(34% 0 12% 0);transform:translateX(-9px)}50%{clip-path:inset(12% 0 61% 0);transform:translateX(7px)}75%{clip-path:inset(47% 0 49% 0);transform:none}100%{clip-path:inset(50% 0 50% 0)}}
+#view .ld{position:absolute;pointer-events:none}#view .ld[hidden]{display:none}#view .ld{isolation:isolate}#view .ld::after{content:"";position:absolute;z-index:-1;width:196px;height:84px;background:#000}
+
 /* soglia */
 #enter{position:fixed;inset:0;z-index:20;display:grid;place-items:center;outline:0}
 #enter span::after{content:"_";animation:cur 1s steps(1) infinite}@keyframes cur{50%{opacity:0}}
-#enter span{padding:6px 10px;background:#000;opacity:0;transition:opacity .2s}#enter.ready span{opacity:1}#enter.ready:hover span{opacity:1;text-decoration:underline;text-underline-offset:4px}#enter:focus-visible{outline:0}#enter:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+#enter span{padding:6px 10px;background:#000;opacity:0;transition:opacity .2s}#enter.ready span{opacity:1;animation:eng .4s steps(1,end)}@keyframes eng{0%{opacity:0}15%{opacity:1;transform:translateX(-7px) skewX(14deg)}30%{opacity:.2}45%{opacity:1;transform:translateX(5px)}65%{opacity:.4;transform:translateX(-2px)}80%{opacity:1;transform:none}}#enter.ready:hover span{opacity:1;text-decoration:underline;text-underline-offset:4px}#enter:focus-visible{outline:0}#enter:focus-visible span{text-decoration:underline;text-underline-offset:4px}
 #enter.go span{visibility:hidden}
 
 @media (max-width:760px){
@@ -132,18 +153,19 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 <nav class="wait" aria-label="Sections"></nav>
 <div id="keys" aria-hidden="true"></div>
 <div id="set">
-  <div role="group" aria-label="Logo"><button data-logo="0">monumento</button><button data-logo="1">faglia</button><button data-logo="2">colatura</button></div>
   <div role="group" aria-label="Colour and sound"><button data-colour="mono">mono</button><button data-colour="red">red</button><button id="snd" aria-pressed="true">sound</button></div>
 </div>
 <div id="band"></div>
+<div id="load" class="ld" role="progressbar" aria-label="loading" aria-valuemin="0" aria-valuemax="100"><s></s><b>loading</b><i><u></u></i><small>00%</small></div>
+<script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&(e.message||(e.target||{}).tagName==='SCRIPT')){l.className='ld bad';l.querySelector('b').textContent='signal lost';l.querySelector('small').textContent='reload the page'}},true)</script>
 <button id="enter" aria-label="enter, with sound"><span>enter</span></button>
-<script src="assets.js"></script>
-<script src="gl.js"></script>
-<script src="head.js"></script>
-<script src="sfx.js"></script>
-<script src="shots.js"></script>
-<script src="viewer.js"></script>
-<script src="ui.js"></script>
-<script src="fonts.js"></script>
+<script src="assets.js?v=5"></script>
+<script src="gl.js?v=5"></script>
+<script src="head.js?v=5"></script>
+<script src="sfx.js?v=5"></script>
+<script src="shots.js?v=5"></script>
+<script src="viewer.js?v=5"></script>
+<script src="ui.js?v=5"></script>
+<script src="fonts.js?v=5"></script>
 </body>
 </html>
