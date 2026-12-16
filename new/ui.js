@@ -27,21 +27,9 @@ const SOON = `<button class="r soon" aria-disabled="true" aria-label="bandcamp, 
 const demoList = () => { let y = ''; return DEMOS.L.map((t, i) => (t.y === y ? '' : `<p class="k">${(y = t.y) === '22-24' ? '2022-24, unmixed and unmastered' : y}</p>`) + row(`<em>${String(t.n).padStart(2, '0')}</em>${t.t}`, i, DEMOS.mm(t.ms))).join(''); };
 /* sottomenu di about */
 const NOTES = [
-  { t: 'statement', html: () => `
-    <p>I work on sound and image together and I'm obsessive about how one lands on the other. It can come out abrasive, even confusing. The point is still to get something across.</p>
-    <h3>who it comes from</h3>` + spec({
-      'roger waters': 'Controversial, and still the one who taught me most about communicating.',
-      'sean evans': `His stage designer, also on Radiohead's Kid A Mnesia. ${a(IG + 'deadskinboy/', 'He')} is why I got into projections and stage design.`,
-      'laurie anderson': 'Big Science: theatre, heavy machinery, a dystopia seen very early.',
-      'arca': `She heard it too, and did a ${a('https://laurieanderson.bandcamp.com/track/big-science-arca-remix', 'Big Science remix')}.`,
-      'drain gang': `Bladee, Ecco2k, Whitearmor's beats. What I grew up on, online.`,
-      'yabujin': 'Early internet, Y2K, post-irony, sad soundfonts and CD-ROM samples.' }) + `
-    <h3>the two names</h3>` + spec({
-      'mi·rài': `The music. The future we were promised, which by now is just an aesthetic. It comes out of Mark Fisher and out of <button class="lk" data-go="1">my paper</button>.`,
-      'ecce robot': `The images, and the umbrella for everything collective and multimedia. Named after ${a('https://uochitoki.bandcamp.com/track/ecce-robot', 'a track by Uochi Toki')}, from Idioti, 2015. Further back, Pilate: «ecce homo».` }) + `
-    <p>Same research, one is the sound and the other is the image.</p>
-    <h3>how</h3>
-    <p>I'm stubbornly methodical. It's supposed to be the opposite of creativity, but it's what gives the work its shape, especially the generative and algorithmic part: taming the machine until something personal comes out.</p>` },
+  { t: 'statement / inspirations', html: () => `
+    <div class="which" role="group" aria-label="Language"><button data-lang="en">english</button><button data-lang="it">italiano</button></div>
+    <article class="stm" aria-live="polite"></article>` },
   { t: 'paper', html: () => `
     <div class="which" role="group" aria-label="Language"><button data-lang="en">english</button><button data-lang="it">italiano</button></div>
     <div class="abs"><p>Jumping is not a crime, written for my History of Electronic Music exam.</p>
@@ -54,8 +42,11 @@ const insta = (t, u, f) => ({ t, html: () => spec({ account: a(IG + u + '/', '@'
 addEventListener('message', e => { if (e.origin !== 'https://www.instagram.com') return; let m = e.data; try { if (typeof m === 'string') m = JSON.parse(m); } catch (x) { return; } if (m?.type !== 'MEASURE' || !(m.details?.height > 300)) return; const f = $$('.ig iframe').find(f => f.contentWindow === e.source); if (f) setTimeout(() => f.parentNode.classList.add('in'), 900); });
 const SOCIAL = [insta('instagram, av work', 'eccerobot', 'eccerobot'), insta('instagram, personal', 'mi.rai____', 'mi.rai')];
 const SEC = {
-  about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head" role="img"></div><div class="which hv"><span role="group" aria-label="Head view"><button data-hv="0">cloud</button><button data-hv="1">solid</button></span></div><div class="bio">
-    <p>Simone Liguori, Napoli. he / they<br>Electronic music at Conservatorio San Pietro a Majella.</p><p>mi·rài is the sound, ecce robot is the image.</p></div><div class="list top">${NOTES.map((n, i) => row(n.t, i, '→')).join('')}</div>` },
+  about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head" role="img"></div><div class="bio"><p>simone liguori, funny man likes funny beep boop music</p>
+    <h3>identity</h3><p>Name: Simone Liguori<br>Pronouns: he / they<br>Location: Napoli, IT</p>
+    <h3>skills</h3><p>multimedia · deconstructed club · electronic music · IDM · glitch · noise · generative visuals · real-time performance systems</p>
+    <h3>study</h3><p>Electronic music @ Conservatorio S. Pietro a Majella</p>
+    <h3>tools</h3><p>Ableton Live · TouchDesigner · Max/MSP · DaVinci Resolve</p></div><div class="list top">${NOTES.map((n, i) => row(n.t, i, '→')).join('')}</div>` },
   portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(`<em>${String(i + 1).padStart(2, '0')}</em>${w.t}`, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
   demos: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
   links: { pages: SOCIAL, html: () => `<div class="list">${SOCIAL.map((s, i) => row(s.t, i, '→')).join('')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
@@ -75,7 +66,7 @@ const letters = $$('nav span');
 
 /* le voci escono dal logo: ogni versione le deposita a modo suo */
 function dropMenu() {
-  nav.classList.remove('wait'); $('#set').classList.add('in'), keys.classList.add('in'); if (calm) return;
+  nav.classList.remove('wait'); keys.classList.add('in'); if (calm) return;
   /* cadono dall'ascii sotto il logo: restano appese alla frangia come caratteri qualsiasi, si staccano, accelerano riga per riga e atterrando diventano la loro lettera.
      prima le voci in basso, così nessuna attraversa quelle già posate */
   const B = letters.map(s => s.getBoundingClientRect()), Y = GLX ? GLX.fringe(B.map(b => b.left + b.width / 2)) : [], low = Math.max(40, ...Y.filter(y => y < B[0].top)), rows = nav.children.length, CHR = '/\\|:=+*#%&$<>x';
@@ -152,14 +143,14 @@ function emit(el) {
 const kill = el => { if (!el) return; el.inert = true; reveal(el, true).then(() => el.remove()); };
 function closeWork() { if (c2) root.dataset.open = 1; setTimeout(nowPlaying); setTimeout(hint); kill(c2); c2 = work = null; if (c1) $$('.r[data-w]', c1).forEach(b => b.setAttribute('aria-expanded', false)); }
 function close() { closeWork(); setTimeout(hint); kill(c1); c1 = open = null; delete root.dataset.open; $$('nav button').forEach(b => b.setAttribute('aria-expanded', false)); }
-function mk(cls, html) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; document.body.insertBefore(d, $('#set')); reveal(d); emit(d); return d; }
+function mk(cls, html) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; document.body.insertBefore(d, band); reveal(d); emit(d); return d; }
 /* uscire si sente: solo quando è chi guarda a tornare indietro, non quando si passa da una voce all'altra */
 const leave = n => { n === 2 ? closeWork() : close(); SFX.play(st.mode, 'back'); };
 function openSec(k) {
   if (open === k) return leave(1); close(); open = k; $(`nav [data-k=${k}]`).setAttribute('aria-expanded', true);
   c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← mi·rài</button>` + SEC[k].html()); c1.setAttribute('aria-label', k); $('.back', c1).onclick = () => leave(1); root.dataset.open = 1; SFX.play(st.mode, 'ui');
   $$('.r[data-w]', c1).forEach(b => b.onclick = () => openWork(+b.dataset.w)); hint();
-  if (k === 'about') { loadHead(); const hv = v => { st.solid = v; c1.classList.toggle('sol', !!v); $$('[data-hv]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.hv === v)); }; hv(st.solid || 0); $$('[data-hv]', c1).forEach(b => b.onclick = () => { hv(+b.dataset.hv); SFX.play(st.mode, 'ui'); }); const h = $('.head', c1); const at = e => { const b = h.getBoundingClientRect(), p = e.touches[0]; face = [cl((p.clientX - b.left) / b.width * 2 - 1, -1, 1), cl((p.clientY - b.top) / b.height * 2 - 1, -1, 1)]; };
+  if (k === 'about') { loadHead(); const h = $('.head', c1); const at = e => { const b = h.getBoundingClientRect(), p = e.touches[0]; face = [cl((p.clientX - b.left) / b.width * 2 - 1, -1, 1), cl((p.clientY - b.top) / b.height * 2 - 1, -1, 1)]; };
     for (const n of ['touchstart', 'touchmove']) h.addEventListener(n, at, { passive: true }); for (const n of ['touchend', 'touchcancel']) h.addEventListener(n, () => { face = [0, 0]; }); }
 }
 function openWork(i) {
@@ -168,14 +159,14 @@ function openWork(i) {
   c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = () => leave(2); root.dataset.open = 2; SFX.play(st.mode, 'ui'); hint();
   c2.onclick = e => {
     const b = e.target.closest('button,a[href^="#"]'); if (!b) return;
-    if (b.dataset.go) { openWork(+b.dataset.go); $(`.r[data-w="${work}"]`, c1)?.focus({ preventScroll: true }); }
+    if (b.dataset.go) { e.preventDefault(); openWork(+b.dataset.go); $(`.r[data-w="${work}"]`, c1)?.focus({ preventScroll: true }); }
     else if (b.dataset.lang) { paper(b.dataset.lang); SFX.play(st.mode, 'ui'); }
     else if (b.matches('a')) { e.preventDefault(); const q = c2.querySelector('#' + CSS.escape(b.getAttribute('href').slice(1))); q && q.scrollIntoView({ block: 'center' }); }
     else if (b.dataset.src) { const L = $$('.ph', c2); view(L.map(x => ({ lo: 'paper/' + x.dataset.src, alt: $('img', x).alt, cap: $('img', x).alt })), L.indexOf(b), 'jumping is not a crime', b); }
     else if (b.dataset.g) view(SHOTS[b.dataset.g].map(([f, hi, , , mb], j) => ({ lo: IMG + f, hi: hi && 'hi/' + hi, mb, alt: `${w.t}, photo ${j + 1}` })), +b.dataset.i, w.t, b);
   };
   if (open === 'demos') { DEMOS.mount(c2, i); if (DEMOS.state === 'play' && DEMOS.cur !== i) DEMOS.play(i); } nowPlaying();
-  if (w.t === 'paper') paper(store.lang === 'it' ? 'it' : 'en');
+  if (open === 'about') paper(store.lang === 'it' ? 'it' : 'en');
 }
 /* se un brano suona e si va altrove, in basso a destra resta la spunta: riporta alla pagina della demo, apre soundcloud, mette in pausa, si chiude */
 const np = document.createElement('aside'); np.id = 'np'; np.hidden = true; np.setAttribute('aria-label', 'currently playing'); let npOff = false;
@@ -193,8 +184,8 @@ let heard = -1; DEMOS.subs.add(() => { if (heard !== DEMOS.cur) { const was = he
 const view = (l, i, title, from) => VIEW.open(l, i, { title, sfx: (n, ...x) => SFX.play(0, n, ...x) });
 /* il paper intero, testo identico all'originale: si carica solo quando lo si apre */
 function paper(l) {
-  store.lang = l; save(); $$('[data-lang]', c2).forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l)); const el = $('.paper', c2), put = () => { if (el.isConnected) { el.lang = l; el.innerHTML = PAPER[l]; if (!calm) el.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 420, easing: 'steps(14)' }); } };
-  if (typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'paper.js'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The paper didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
+  store.lang = l; save(); $$('[data-lang]', c2).forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l)); const el = $('.paper,.stm', c2), stm = el.matches('.stm'), put = () => { if (el.isConnected) { el.lang = l; el.innerHTML = stm ? BIO[l].replaceAll('@@', IMG) : PAPER[l]; if (!calm) el.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 420, easing: 'steps(14)' }); } };
+  if (stm || typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'paper.js'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The paper didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
 }
 /* la testa si carica una volta sola */
 const HEAD = [2.2, 2.78, .50, 128, .007];   /* riquadro e grana */
@@ -207,7 +198,7 @@ nav.onclick = e => { const b = e.target.closest('button'); if (b) openSec(b.data
 let face = [0, 0], mx = 0, my = 0;   /* il volto non si trascina: segue appena il cursore su tutto lo schermo, o il dito che scorre sul volto, con la stessa corsa */
 addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; if (e.pointerType !== 'touch') face = [mx, my]; });
 /* click nel vuoto, ovunque sullo sfondo: l'unico modo di farlo glitchare */
-for (const v of ['#hit', '#gl']) $(v).onclick = e => { if (intro || melting) return; burst(1); if (!calm) { st.pk = [e.clientX, e.clientY]; st.pw = .85 + R() * .4; } melt = clk() + 1900; st.surge = 1; setTimeout(() => SFX.play(st.mode, 'drip'), 620); };
+for (const v of ['#hit', '#gl']) $(v).onclick = e => { if (intro || melting || CRK.ph) return; burst(1); if (!calm) { st.pk = [e.clientX, e.clientY]; st.pw = .85 + R() * .4; } melt = clk() + 1900; st.surge = 1; setTimeout(() => SFX.play(st.mode, 'drip'), 620); };
 
 /* fascia: la stessa sotto il mouse e sotto le freccette, da bordo a bordo */
 const lay = r => { const b = r.getBoundingClientRect(); band.style.left = b.left + 'px'; band.style.top = b.top + 'px'; band.style.height = b.height + 'px'; };
@@ -219,10 +210,10 @@ addEventListener('pointerdown', e => { if (band._r && !band._r.contains(e.target
 addEventListener('scroll', () => { if (band._r) band._r.isConnected ? lay(band._r) : mark2(null); }, { capture: true, passive: true });
 addEventListener('click', e => { const l = e.target.closest?.('a[target=_blank]'), p = e.target.closest?.('.pp,.vz'); if (l) SFX.play(st.mode, 'ui'); if (p) setTimeout(() => SFX.play(st.mode, 'ui'), 20); }, true);
 
-/* tastiera: su e giù dentro la colonna, destra apre, sinistra torna. le stesse istruzioni stanno scritte a sinistra */
-const HINT = { 0: [['↑↓', 'move'], ['→', 'open']], 1: [['↑↓', 'move'], ['→', 'open'], ['back', '']], 2: [['↑↓', 'move'], ['↵', 'open'], ['back', '']], 3: [['←→', 'photo'], ['↵', 'view'], ['back', '']] };
+/* tastiera: su e giù dentro la colonna, invio o destra apre, backspace o sinistra torna. le stesse istruzioni stanno scritte a sinistra */
+const BK = ['backspace', 'back'], OP = [['↑↓', 'move'], ['↵', 'open'], BK], HINT = { 0: OP, 1: OP, 2: OP, 3: [['←→', 'photo'], ['↵', 'view'], BK] };
 const level = () => c2 ? (document.activeElement?.matches?.('.sheet .ph') ? 3 : 2) : c1 ? 1 : 0;
-let lv = -1; function hint() { const l = level(); if (l === lv) return; lv = l; keys.innerHTML = HINT[l].map(([k, t]) => `<span><b>${[...(k === 'back' ? ['back'] : k)].map(c => `<kbd data-k="${c}">${c}</kbd>`).join('')}</b><i>${t}</i></span>`).join(''); }
+let lv = -1; function hint() { const l = level(); if (l === lv) return; lv = l; keys.innerHTML = HINT[l].map(([k, t]) => `<span><b>${[...(k === 'backspace' ? [k] : k)].map(c => `<kbd data-k="${c}">${c}</kbd>`).join('')}</b><i>${t}</i></span>`).join(''); }
 hint(); addEventListener('focusin', hint);
 const lit = k => { const b = $(`kbd[data-k="${k}"]`, keys); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); } };
 const stops = el => el === nav ? $$('button', nav) : $$('button:not(.back),a', el).filter(x => x.offsetParent);
@@ -230,11 +221,12 @@ const focus = (x, p, mute) => { if (!x) return; x.focus({ preventScroll: !!p });
 addEventListener('keydown', e => {
   kon = e.key === KON[kon] ? kon + 1 : e.key === KON[0] ? (kon === 2 ? 2 : 1) : 0; if (kon === KON.length) return toEgg();
   if (st.hold || intro || e.metaKey || e.ctrlKey || e.altKey) return;
-  const k = e.key, f = document.activeElement, box = c2 && c2.contains(f) ? c2 : c1 && c1.contains(f) ? c1 : nav.contains(f) ? nav : $('#set').contains(f) ? $('#set') : null;
-  if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); lit('back'); if (c2) { const r = $(`.r[data-w="${work}"]`, c1); leave(2); focus(r, 0, 1); } else if (c1) { const b = $(`nav [data-k=${open}]`); leave(1); focus(b, 0, 1); } return; }
-  if (k === ' ' && open === 'demos' && c2 && !$('#set').contains(f)) { e.preventDefault(); return DEMOS.toggle(work); }
-  const dir = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[k]; if (!dir) { if (k === 'Enter') lit('↵'); return; }
-  e.preventDefault(); const at = box || c2 || c1 || nav, L = stops(at), i = L.indexOf(f); lit(dir === '←' && !$('kbd[data-k="←"]', keys) ? 'back' : dir);
+  const k0 = e.key, f = document.activeElement, k = k0 === 'Enter' && f.matches?.('nav button,.r[data-w]') ? 'ArrowRight' : k0,   /* invio apre e ci entra, come la freccia destra */
+    box = c2 && c2.contains(f) ? c2 : c1 && c1.contains(f) ? c1 : nav.contains(f) ? nav : null;
+  if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); lit('backspace'); if (c2) { const r = $(`.r[data-w="${work}"]`, c1); leave(2); focus(r, 0, 1); } else if (c1) { const b = $(`nav [data-k=${open}]`); leave(1); focus(b, 0, 1); } return; }
+  if (k === ' ' && open === 'demos' && c2) { e.preventDefault(); return DEMOS.toggle(work); }
+  const enter = k0 === 'Enter' && k === 'ArrowRight'; const dir = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[k]; if (!dir) { if (k === 'Enter') lit('↵'); return; }
+  e.preventDefault(); const at = box || c2 || c1 || nav, L = stops(at), i = L.indexOf(f); lit(enter ? '↵' : $(`kbd[data-k="${dir}"]`, keys) ? dir : dir === '←' ? 'backspace' : '↵');
   if (k === 'ArrowDown' || k === 'ArrowUp') return focus(i < 0 ? (k === 'ArrowDown' ? L[0] : L[L.length - 1]) : L[(i + (k === 'ArrowDown' ? 1 : -1) + L.length) % L.length]);
   const ph = f.matches?.('.ph') && box === c2;
   if (k === 'ArrowRight') {
@@ -248,18 +240,52 @@ addEventListener('keydown', e => {
   }
 });
 
-/* interruttori */
-const colour = c => { root.dataset.colour = c; $$('#set [data-colour]').forEach(b => b.setAttribute('aria-pressed', b.dataset.colour === c)); store.colour = c; save(); };
-$$('#set [data-colour]').forEach(b => b.onclick = () => { colour(b.dataset.colour); SFX.play(st.mode, 'ui'); });
-/* suono acceso di base: il browser lo lascia partire solo dopo il primo gesto */
-const snd = on => { if (on || !SFX.on) SFX.set(on); else { SFX.play(st.mode, 'back'); setTimeout(() => store.sound === false && SFX.set(false), 130); } $('#snd').setAttribute('aria-pressed', on); store.sound = on; save(); };
-$('#snd').onclick = () => { const on = store.sound === false; snd(on); if (!on && DEMOS.state === 'play') DEMOS.pause(); if (on) play(st.mode); };
+/* suono sempre acceso: il browser lo lascia partire solo dopo il primo gesto */
 for (const ev of ['pointerup', 'click', 'keydown']) addEventListener(ev, () => SFX.unlock(), { capture: true });
+
+/* ---------- il vetro ----------
+   in home ogni scorrimento verso il basso è un colpo sul bordo dello schermo: una scarica, e la crepa sale. le crepe restano. al decimo il vetro cede e si cade dal messaggio segreto.
+   su, esc o la scritta in alto riportano indietro: le schegge risalgono e si richiudono */
+const CRK = { n: 0, v: 0, j: 0, last: 0, ev: 0, abs: 0, seed: R() * 250 | 0, ph: '', t: 0, off: 0, sp: 0, lum: 0, up: 0, heat: 0, mend: 0 }; let drops = [];
+const still = () => !st.hold && !intro && !melting && !open && GLX && !CRK.ph && !nav.classList.contains('wait') && !gate.isConnected;
+function crack() {
+  if (!still() || clk() - CRK.last < 260) return; CRK.last = clk(); CRK.mend = 0; if (CRK.n >= 9 || CRK.seen) return shatter();   /* chi ha già finito il messaggio scende con un gesto solo */ CRK.n++; CRK.j = 1; st.gw = Math.max(st.gw, .05 * CRK.n); st.gk = [R() + .5, R() + .5, R() * 6.28, R() * 6.28]; SFX.play(0, 'crack', CRK.n); if (CRK.n === 5) VOID.load(local ? '../assets/' : 'https://eccerobot.xyz/assets/');
+  /* le voci del menu sentono il colpo quando la crepa arriva alla loro altezza */
+  if (!calm) letters.forEach(s => { const b = s.getBoundingClientRect(), k = CRK.n / 10 - (1 - b.top / innerHeight) * .95; if (k < 0) return; const x = (R() - .5) * 18, y = (R() - .3) * 10; s.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${-x * .5}px,0)`, opacity: .3 }, { transform: `translate(${x * .3}px,${y * .4}px)`, opacity: 1 }, { transform: 'none' }], { duration: 260 + R() * 420, easing: 'steps(2)' }); });
+}
+function shatter() {
+  CRK.n = 10; CRK.v = Math.max(CRK.v, 9); CRK.j = 1; CRK.ph = 'fall'; CRK.t = clk(); CRK.off = 0; CRK.up = 0; if (DEMOS.state === 'play' || DEMOS.state === 'load') DEMOS.pause(); root.classList.add('fell'); mark2(null); SFX.play(0, 'shatter'); if (!CRK.seen) SFX.droneOn(5); nav.inert = true;
+  drops = calm ? [] : letters.map(s => s.animate([{ transform: 'none' }, { transform: `translate(${(R() - .5) * 80}px,${innerHeight * 1.1}px) rotate(${(R() - .5) * 160}deg)` }], { duration: 620 + R() * 380, delay: R() * 260, easing: 'cubic-bezier(.6,0,1,.6)', fill: 'both' }));
+}
+function climb() { if (CRK.ph !== 'void' && CRK.ph !== 'pad' || VOID.busy) return; CRK.low = CRK.ph === 'pad' ? 0 : 1; if (VOID.done || CRK.ph === 'pad') CRK.seen = 1; CRK.ph = 'up'; CRK.t = clk(); VOID.close(); SFX.droneOff(1.6); SFX.play(0, 'rebuild', 2.1); drops.forEach(a => { a.playbackRate = -1; a.play(); a.pause(); }); }
+/* finito il messaggio, ancora giù: il controller, e da lì /egg */
+function pad() { if (CRK.ph !== 'void' || !VOID.done || !VOID.end) return; CRK.ph = 'pad'; CRK.t = clk(); SFX.play(0, 'scan', .5, 1); VOID.pad(climb, () => { location.href = local ? '../egg/' : 'https://eccerobot.xyz/egg/'; }); }
+addEventListener('pageshow', e => { if (e.persisted && (CRK.ph || melting)) location.reload(); });
+const T_OUT = calm ? .01 : 1.75, T_LAND = () => calm ? .3 : CRK.seen ? 3.3 : 4.9;
+function glassTick(now, dt) { /* rende vero se lo schermo è già tutto vuoto */
+  if (CRK.n && !CRK.ph && !CRK.mend && now - CRK.last > 5000) { CRK.mend = 1; SFX.play(0, 'mend', CRK.v / 4.5); }   /* cinque secondi senza scorrere e il vetro si richiude, dall'ultima crepa alla prima */
+  if (CRK.mend) { CRK.v = Math.max(0, CRK.v - dt * 4.5); CRK.n = Math.ceil(CRK.v); if (!CRK.n) { CRK.mend = 0; CRK.seed = R() * 250 | 0; } } else
+  CRK.v += (CRK.n - CRK.v) * Math.min(1, dt * 9); if (Math.abs(CRK.n - CRK.v) < .01) CRK.v = CRK.n; CRK.j *= Math.pow(calm ? 0 : .22, dt); if (CRK.j < .01) CRK.j = 0; let f = 0; const t = (now - CRK.t) / 1000;
+  if (CRK.ph === 'fall') { f = Math.min(1, t / T_OUT); CRK.sp = sm(t / 1.3) * (1 - .95 * sm((t - T_LAND() + 2.2) / 2.2)); CRK.heat = 0; CRK.lum = sm(t / .5) * (.50 + .50 * CRK.sp); if (t > T_LAND()) { CRK.ph = 'void'; VOID.open(climb, CRK.seen); } }
+  if (CRK.ph === 'void') { f = 1; CRK.heat += (VOID.heat - CRK.heat) * Math.min(1, dt * 1.1); CRK.sp = .05 + .16 * CRK.heat; CRK.lum = .52 + .48 * CRK.heat; }
+  if (CRK.ph === 'pad') { f = 1; CRK.sp = .12 + .62 * sm(t / .3) * (1 - sm((t - .8) / .9)); CRK.lum = (.52 + .48 * CRK.sp) * (1 - sm((t - .25) / 1.5)); }   /* il controller sta sul nero: la pioggia si spegne mentre arriva */
+  if (CRK.ph === 'up') { const a = calm ? .01 : .75, b = calm ? .02 : 2.1; f = t < a ? 1 : 1 - sm((t - a) / (b - a)); CRK.sp = sm(t / .4) * (1 - sm((t - a) / .6)); CRK.lum = (.52 + .48 * CRK.sp) * (1 - sm((t - b + .5) / .5)) * (CRK.low ? 1 : sm(t / .5)); if (t > a && drops.length && drops[0].playState === 'paused') drops.forEach(d => d.play()); if (t >= b) { CRK.ph = ''; CRK.n = 0; CRK.j = .8; CRK.last = now + 700; CRK.seed = R() * 250 | 0; CRK.heal = 1; drops.forEach(d => d.cancel()); drops = []; root.classList.remove('fell'); nav.inert = false; } }
+  CRK.off += dt * (CRK.ph === 'up' ? -1 : 1) * (3 + 120 * CRK.sp); CRK.veil = (CRK.veil || 0) + ((CRK.ph === 'void' || CRK.ph === 'pad' ? 1 : 0) - (CRK.veil || 0)) * Math.min(1, dt * 1.6);
+  if (!CRK.ph && !CRK.n && CRK.v < .05) { CRK.v = 0; CRK.heal = 0; } if (!CRK.heal || !st.ck) CRK.sd = CRK.seed;
+  st.ck = [CRK.v, CRK.j, CRK.sd, f]; st.va = [CRK.off, CRK.sp, CRK.lum, CRK.veil]; return f >= 1;
+}
+addEventListener('wheel', e => {
+  const y = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), n = clk(), gap = n - CRK.ev, a = Math.abs(y), kick = gap > 140 || a >= 90 && gap > 24 || a > CRK.abs * 1.4; CRK.ev = n; CRK.abs = a; if (e.ctrlKey) return;   /* l'inerzia del trackpad non conta: solo i gesti */
+  if (y > 3 && kick) VOID.on ? pad() : crack(); if (VOID.on) { CRK.up = y < 0 && (VOID.done || CRK.ph === 'pad') && $('#void').scrollTop <= 0 ? CRK.up - y : 0; if (CRK.up > 260) { CRK.up = 0; climb(); } }
+}, { passive: true });
+{ let y0 = 0, done = true, top = 0, end = false; addEventListener('touchstart', e => { y0 = e.touches[0].clientY; done = e.touches.length > 1; top = VOID.on ? $('#void').scrollTop : 0; end = VOID.end; }, { passive: true }); addEventListener('touchmove', e => { if (done) return; const d = e.touches[0].clientY - y0; if (VOID.on) { if (d > 110 && top <= 0 && (VOID.done || CRK.ph === 'pad')) { done = true; climb(); } else if (d < -42 && end) { done = true; pad(); } } else if (d < -42) { done = true; crack(); } }, { passive: true }); }
+addEventListener('keydown', e => { if (CRK.ph) { if (['Escape', 'Backspace', 'PageUp'].includes(e.key)) climb(); if (CRK.ph === 'pad') VOID.key(e); else if (['ArrowDown', 'PageDown', ' '].includes(e.key) && VOID.end) { e.preventDefault(); pad(); } if (!VOID.on) e.preventDefault(); e.stopImmediatePropagation(); } else if (e.key === 'PageDown') { e.preventDefault(); crack(); } }, true);
 
 /* ---------- ciclo ---------- */
 let last = 0, lt = 0, shrink = 0;
 function tick(now) {
-  if (vt === null) requestAnimationFrame(tick); if (now - last < 15) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (vt === null) requestAnimationFrame(tick); if (now - last < 12) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (glassTick(now, dt)) return GLX.draw(st, now);
   const t = (now - t0) / 1000, B = BUILD[st.mode], m = st.mode;
   if (!gate.isConnected || intro || st.hold) ; else gate.remove();
   if (!st.hold && st.gate) { st.go = cl(t / 2.45, .0001, 1); if (st.go >= 1) st.gate = st.go = 0; }   /* i caratteri volano a comporre il logo che nasce */
@@ -277,7 +303,7 @@ function tick(now) {
     st.over *= Math.pow(.16, dt); if (st.over < .02) st.over = 0;
     if (m === 0 && t < B) st.over = sm((t - B + .45) / .45) * 1.1;
     if (!slammed && t > B + (m ? .5 : 0)) { slammed = true; burst(1, m ? 'burst' : 'sat'); if (!m) st.over = 1.25; }
-    if (!dripped && !intro && t > (introCue ? landAt() : B + 1.5)) { introCue = 0; dripped = true; if (!soft) { st.surge = 1; SFX.play(m, 'drip'); } dropMenu(); }
+    if (!dripped && !intro && t > (introCue ? landAt() : B + 1.5)) { introCue = 0; dripped = true; setTimeout(() => GLX && GLX.glass(CRK.seed), 1600); if (!soft) { st.surge = 1; SFX.play(m, 'drip'); } dropMenu(); }
     st.kick *= Math.pow(.02, dt); if (st.kick < .01) st.kick = 0; st.surge *= Math.pow(.3, dt); st.gw *= Math.pow(.06, dt); if (st.gw < .004) st.gw = 0; st.pw *= Math.pow(.16, dt); if (st.pw < .004) st.pw = 0;
     st.mosh = st.kick > .12 ? Math.min(1, st.kick * 1.4) : 0;
     { const i = Math.floor((now - jolt) / 70), J = i >= 0 && i < (joltK > .7 ? 8 : 4) ? JOLT[i % 8] : null, z = .6 + joltK; st.gx = J ? [J[0] * z, J[1] * z, J[2] * Math.min(1, joltK), J[3]] : [0, 0, 0, 0]; st.hue = J ? J[4] : 0; }
@@ -294,13 +320,13 @@ function tick(now) {
   if (intro && !calm) introStep(t); else st.box = final();
   const p = c1 && c1.getBoundingClientRect(); st.dim = p ? [p.left, c2 ? Math.max(p.right, c2.getBoundingClientRect().right) : p.right, 1, 0] : [0, 0, 0, 0];
   if (open === 'about' && c1 && !(small() && c2)) {
-    const h = $('.head', c1).getBoundingClientRect(); st.headRect = [h.left, h.top, h.width, h.height]; { const q = /^inset\(\S+ ([\d.]+)%/.exec(getComputedStyle(c1).clipPath); st.headClip = q ? p.right - p.width * q[1] / 100 : 1e5; } st.bare = st.solid ? st.headRect : null; if (st.solid) { const hb = Math.round(h.bottom - p.top + c1.scrollTop) + 'px'; if (c1._hb !== hb) c1.style.setProperty('--hb', c1._hb = hb); }
+    const h = $('.head', c1).getBoundingClientRect(); st.headRect = [h.left, h.top, h.width, h.height]; { const q = /^inset\(\S+ ([\d.]+)%/.exec(getComputedStyle(c1).clipPath); st.headClip = q ? p.right - p.width * q[1] / 100 : 1e5; }
     if (GLX && GLX.head && st.headForm < 1) { if (!st.headForm && !calm) SFX.play(0, 'face', 1.6); } if (GLX && GLX.head) st.headForm = calm ? 1 : Math.min(1, st.headForm + dt * .62);
     const ty = Math.min(.42, .36 + face[0] * .07 + (calm ? 0 : Math.sin(now / 2900) * .035)); st.yaw += (ty - st.yaw) * Math.min(1, dt * 5); st.pitch += (face[1] * .07 - st.pitch) * Math.min(1, dt * 5);
-  } else st.bare = st.headRect = null;   /* la testa si forma una volta sola: poi resta fatta */
+  } else st.headRect = null;   /* la testa si forma una volta sola: poi resta fatta */
   if (GLX) GLX.draw(st, now);
 }
-colour(store.colour === 'red' ? 'red' : 'mono'); snd(store.sound !== false);
+SFX.set(true);
 /* caricamento vero: pesa in KB quello che serve dopo (font, testa, anteprime) e aspetta che sia arrivato. almeno mezzo secondo, al massimo nove:
    se la rete è lenta si entra lo stesso e il resto arriva con calma */
 async function preload() {
@@ -328,5 +354,5 @@ async function start() {
   gate.classList.add('ready'); gate.focus({ preventScroll: true });
   if (!SFX.on) go();
 }
-if (!GLX) preload().then(() => { gate.remove(); nav.classList.remove('wait'); $('#set').classList.add('in'), keys.classList.add('in'); }); else start();
+if (!GLX) preload().then(() => { gate.remove(); nav.classList.remove('wait'); keys.classList.add('in'); }); else start();
 }

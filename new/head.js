@@ -7,11 +7,12 @@ function scanHead(done, fail) {
   const go = () => {
     const b = Uint8Array.from(atob(self.TESTA), c => c.charCodeAt(0)), n = b.length / 9, q = new Uint16Array(b.buffer, 0, n * 3), pos = new Float32Array(n * 4), aux = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
-      for (let k = 0; k < 3; k++) pos[i * 4 + k] = q[k * n + i] / 65535 * 3.4 - 1.7;
-      { const v = b[n * 8 + i]; pos[i * 4 + 3] = (v >> 1) / 127 * (v & 1 ? -1 : 1); }   /* bit 0: capello che non copre */
+      const o = (i * 7919) % n;   /* sparsi: così se ne possono disegnare meno senza perdere un pezzo di faccia */
+      for (let k = 0; k < 3; k++) pos[o * 4 + k] = q[k * n + i] / 65535 * 3.4 - 1.7;
+      { const v = b[n * 8 + i]; pos[o * 4 + 3] = (v >> 1) / 127 * (v & 1 ? -1 : 1); }   /* bit 0: capello che non copre */
       let x = b[n * 6 + i] / 127.5 - 1, y = b[n * 7 + i] / 127.5 - 1; const z = 1 - Math.abs(x) - Math.abs(y);
       if (z < 0) { const X = x; x = (1 - Math.abs(y)) * (X < 0 ? -1 : 1); y = (1 - Math.abs(X)) * (y < 0 ? -1 : 1); }
-      const l = Math.hypot(x, y, z) || 1; aux[i * 4] = x / l; aux[i * 4 + 1] = y / l; aux[i * 4 + 2] = z / l; aux[i * 4 + 3] = Math.random();
+      const l = Math.hypot(x, y, z) || 1; aux[o * 4] = x / l; aux[o * 4 + 1] = y / l; aux[o * 4 + 2] = z / l; aux[o * 4 + 3] = Math.random();
     }
     done(pos, aux);
   };

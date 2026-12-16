@@ -96,9 +96,9 @@ const VIEW = (() => {
       }
       y += h;
     }
-    if (u < .86 && v > 0) {                             /* la riga, con il rosso sopra e il ciano sotto, e qualche barra che scappa */
-      const X = Math.max(0, r.x) - 14, Wd = Math.min(W, r.x + r.w) + 14 - X, bar = (c, y, h, x = X, w = Wd) => { g.fillStyle = c; g.fillRect(x * D, y * D, w * D, Math.max(1, h * D)); }, lo = v >= 1 && tk % 2 ? .25 : 1; g.globalAlpha = .75 * lo; bar('#ff2038', ly - 3, 2); bar('#00e5ff', ly + 2, 2); g.globalAlpha = lo; bar('#fff', ly - 1, 3);
-      for (let k = 0; k < 4; k++) if (hs(k + tk * 17) < .5) bar(k === 1 ? '#ff2038' : k === 2 ? '#00e5ff' : '#fff', ly + (hs(k + tk) - .6) * L * .16, 1 + 3 * hs(k * 5 + tk), X + Wd * .8 * hs(k + tk * 3), Wd * .22 * hs(k * 9 + tk)); g.globalAlpha = 1;
+    if (u < .86 && v > 0) {                             /* la riga, con due grigi sfalsati, e qualche barra che scappa */
+      const X = Math.max(0, r.x) - 14, Wd = Math.min(W, r.x + r.w) + 14 - X, bar = (c, y, h, x = X, w = Wd) => { g.fillStyle = c; g.fillRect(x * D, y * D, w * D, Math.max(1, h * D)); }, lo = v >= 1 && tk % 2 ? .25 : 1; g.globalAlpha = .75 * lo; bar('#777', ly - 3, 2); bar('#444', ly + 2, 2); g.globalAlpha = lo; bar('#fff', ly - 1, 3);
+      for (let k = 0; k < 4; k++) if (hs(k + tk * 17) < .5) bar(k === 1 ? '#999' : k === 2 ? '#666' : '#fff', ly + (hs(k + tk) - .6) * L * .16, 1 + 3 * hs(k * 5 + tk), X + Wd * .8 * hs(k + tk * 3), Wd * .22 * hs(k * 9 + tk)); g.globalAlpha = 1;
     }
     if (u >= 1) { tr = null; whole(list[at].img, rect(list[at])); }
   }
