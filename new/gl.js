@@ -98,10 +98,10 @@ const GLX = (() => {
     for(int i=0;i<18;i++){
       float fi=float(i),e=clamp((mv-fi/17.*.50)/.50,0.,1.);e=e*e*e*(e*(e*6.-15.)+10.);
       vec4 b=mix(b0,b1,e);b.xy+=nn*sin(e*3.1416)*(h1(fi*7.+3.)-.5)*R.y*.34;
-      vec2 r=(q-b.xy)/b.zw;if(r.x<-.02||r.y<-.02||r.x>1.02||r.y>1.02)continue;
+      vec2 r=(q-b.xy)/b.zw;if(r.x<-.02||r.y<-.02||r.x>1.02||r.y>1.15)continue;
       vec2 id=floor(r*b1.zw*.75);float w=h2(id+5.)*.62+vn(id*.11)*.18+r.x*.20;
       if(int(clamp(w,0.,.999)*18.)!=i)continue;
-      vec4 k=S(box.xy+r*box.zw);if(k.y>v.y||(k.y==v.y&&k.x>v.x))v=k;
+      vec2 sq=box.xy+r*box.zw;vec4 k=S(sq);if(drip>.01)k=drops(sq,k);if(k.y>v.y||(k.y==v.y&&k.x>v.x))v=k;
     }
     return v;}
   void main(){
@@ -135,14 +135,14 @@ const GLX = (() => {
     }
     if(drip>.01&&build>=1.)v=drops(q,v);
     if(over>.02){ /* saturazione: le lettere si gonfiano, le righe si stirano, i blocchi si invertono */
-      vec2 f=gl_FragCoord.xy;float tn=floor(t*18.),rr=floor(over*3.6*unit+.5);
-      if(rr>0.)for(int i=0;i<8;i++){float an=float(i)*.7854;if(S(q+floor(vec2(cos(an),sin(an))*rr+.5)).y>.9)v=vec4(1,1,0,1);}
+      vec2 f=gl_FragCoord.xy;float tn=floor(t*18.),bs=max(3.,floor(3.2*unit+.5));
+      if(v.y<.9){vec2 bk=floor(q/bs),bc=(bk+.5)*bs;if(h2(bk+tn*3.+sd)<over*.62)for(int i=0;i<4;i++){vec2 n=i==0?vec2(1,0):i==1?vec2(-1,0):i==2?vec2(0,1):vec2(0,-1);if(S(bc+n*bs).y>.9){v=vec4(1,1,0,1);break;}}}
       /* le righe si stirano a grappoli, di qua o di là, e si sfilacciano in fondo */
       float rw=floor(f.y/3.),cl=smoothstep(.42,.80,vn(vec2(f.y*.035/unit+sd,tn*.21)));if(h2(vec2(rw,tn+sd))<over*.95*cl&&v.y<.9){
         float L=pow(h2(vec2(rw,tn+3.)),1.7)*over*box.z*.75*(h2(vec2(floor(rw/(3.+floor(h1(sd+8.)*9.))),sd))<.5?-1.:1.);
         for(int i=1;i<=24;i++){float e=float(i)/24.;if(S(q-vec2(floor(L*e),0)).y>.9){if(h2(vec2(floor(f.x/2.),rw+tn))>e*1.05)v=vec4(1.-.7*e,1,0,1);break;}}}
       /* macchie in negativo: nascono dal rumore, mai un riquadro */
-      vec2 w=(f-box.xy)/box.zw-.5;float bb=vn(f*.028/unit+sd+tn*.35)+.35*vn(f*.11/unit-tn*.2)-dot(w,w)*1.5;
+      f=floor(f/bs)*bs;vec2 w=(f-box.xy)/box.zw-.5;float bb=vn(f*.028/unit+sd+tn*.35)+.35*vn(f*.11/unit-tn*.2)-dot(w,w)*1.5;
       if(bb>.66&&h2(floor(f/vec2(6.+floor(h1(sd+9.)*20.),2.))+tn*9.)<over*.5)v=vec4(v.x>.5?0.:1.,1,0,1);
     }
     o=vec4(v.x,v.y,0,1);
@@ -229,14 +229,14 @@ const GLX = (() => {
     if(h2(vec2(bandY,tk+sd))<kick*.12)dd.x+=(h2(vec2(bandY,tk+2.))-.5)*90.*dpr*kick;
     /* attorno al clic, il guasto del logo: righe e colonne sfalsate, caratteri incantati, pendenza. ogni clic ne tira a sorte le misure */
     float zk=0.;vec2 zv=vec2(0);if(pk.w>.01){
-      vec2 zc=floor(d/ac);zv=(d-pk.xy)/vec2(R.x*.30+90.*dpr,R.y*.17+50.*dpr);
-      zk=smoothstep(1.15,.35,length(zv)+(vn(zc*vec2(.06,.12)+sd)-.5)*.95)*min(1.,pk.w*1.6);
+      vec2 zc=floor(d/ac);zv=(d-pk.xy)/vec2(R.x*.10+56.*dpr,R.y*.055+34.*dpr);
+      float lf=smoothstep(0.,.75,pk.w);zk=smoothstep(1.15,.35,length(zv)/mix(.35,1.,lf)+(vn(zc*vec2(.06,.12)+sd)-.5)*.95+(1.-lf)*(.25+.9*h2(zc+sd)))*sqrt(lf);
       if(zk>.0){
         float hh=(2.+floor(h1(sd+21.)*h1(sd+20.)*16.))*dpr,rw=floor(d.y/hh);
         dd.x+=(h1(sd+23.)-.5)*.8*(d.y-pk.y)*zk;
-        if(h2(vec2(rw,tk+sd))<zk*.8)dd.x+=floor((h2(vec2(rw,tk+2.))-.5+(h1(sd+22.)-.5)*.5)*(70.+190.*h1(sd+24.))*dpr*zk/ac.x)*ac.x;
+        if(h2(vec2(rw,tk+sd))<zk*.8)dd.x+=floor((h2(vec2(rw,tk+2.))-.5+(h1(sd+22.)-.5)*.5)*(40.+90.*h1(sd+24.))*dpr*zk/ac.x)*ac.x;
         if(h1(sd+25.)<.5){float cw=floor(d.x/(ac.x*(1.+floor(h1(sd+26.)*5.))));if(h2(vec2(cw,tk+sd+7.))<zk*.6)dd.y+=floor((h2(vec2(cw,tk+8.))-.5)*16.*zk)*ac.y;}
-        if(h1(sd+28.)<.6&&vn(vec2(rw*.21+sd,tk*.3))>.66-.25*zk){float L=ac.x*(4.+floor(h1(sd+27.)*16.));dd.x=floor(dd.x/L)*L+mod(dd.x,ac.x);}
+        if(h1(sd+28.)<.6&&vn(vec2(rw*.21+sd,tk*.3))>1.02-.61*zk){float L=ac.x*(4.+floor(h1(sd+27.)*16.));dd.x=floor(dd.x/L)*L+mod(dd.x,ac.x);}
       }}
     vec2 c;float se=serp(dd,c);
     float reveal=smoothstep(0.,1.,sIn*1.6-h2(c)*.6);se*=reveal;
@@ -247,9 +247,9 @@ const GLX = (() => {
       se=max(se*(1.+.95*zk),max(s2*.50,s3*.32)*zk);
       vec2 zc=floor(d/ac);if(vn(zc*vec2(.10,.19)+sd+tk*.23)<.30*zk*step(.35,h1(sd+30.)))se=0.;
       float rr=floor(d.y/(3.*dpr)),cl=smoothstep(.40,.78,vn(vec2(rr*(.05+.10*h1(sd+31.))+sd,tk*.4)));
-      if(h2(vec2(rr,tk+sd+3.))<zk*.6*cl){float x0=pk.x+(h2(vec2(rr,sd+tk))-.5)*R.x*.42,L=(.02+pow(h2(vec2(rr,tk+6.)),1.7)*.30)*R.x*(h2(vec2(floor(rr/(2.+floor(h1(sd+32.)*9.))),sd))<.5?-1.:1.),e=(d.x-x0)/L;
+      if(h2(vec2(rr,tk+sd+3.))<zk*.6*cl){float x0=pk.x+(h2(vec2(rr,sd+tk))-.5)*(R.x*.14+70.*dpr),L=(.02+pow(h2(vec2(rr,tk+6.)),1.7)*.30)*(R.x*.28+160.*dpr)*(h2(vec2(floor(rr/(2.+floor(h1(sd+32.)*9.))),sd))<.5?-1.:1.),e=(d.x-x0)/L;
         if(e>0.&&e<1.&&h2(vec2(floor(d.x/(2.*dpr)),rr+tk))>e)se=max(se,1.-.75*e);}
-      float bb=vn(zc*vec2(.09,.17)*(.6+h1(sd+33.))+sd+tk*.35)+.35*vn(zc*.4-tk)-dot(zv,zv)*.35;if(bb>.86&&zk>.25)se=max(se,G(at,ac,float(NA)-1.-floor(h2(zc+tk)*5.),d-zc*ac)*(.55+.45*h2(zc+tk*3.)));   /* chiazze di caratteri pieni, mai blocchi bianchi */
+      float bb=vn(zc*vec2(.09,.17)*(.6+h1(sd+33.))+sd+tk*.35)+.35*vn(zc*.4-tk)-dot(zv,zv)*.35;if(bb>1.16-.30*min(1.,zk*1.5)&&zk>.12)se=max(se,G(at,ac,float(NA)-1.-floor(h2(zc+tk)*5.),d-zc*ac)*(.55+.45*h2(zc+tk*3.)));   /* chiazze di caratteri pieni, mai blocchi bianchi */
     }
     /* logo con aberrazione: in mono sono grigi, in rosso magenta e ciano */
     float ab=floor((2.+wear*2.5+kick*12.)*dpr);
@@ -267,15 +267,34 @@ const GLX = (() => {
     /* strisce sottili in negativo durante il glitch */
     float by=floor(d.y/(3.*dpr)),bg=floor(d.y/(41.*dpr));
     if(h2(vec2(bg,tk+sd))<kick*.16&&h2(vec2(by,tk+5.))<.24)f=abs(ink-f);
-    if(hold>.001){ /* soglia: fondo nero, i caratteri escono dalla parola. fitti sul bordo, poi radi; al clic scappano in fuori */
-      vec2 cs=floor(d/ac),v=((cs+.5)*ac-R*.5)/dpr,w=v/max(length(v),1.);float D=length(max(abs(v)-vec2(20,7),0.)),go=1.-hold,th=h2(cs+9.);
-      float L=clamp(min(R.x,R.y)/dpr*.13,56.,112.)*(.55+1.5*vn(w*2.3+vec2(t*.16,-t*.11)+20.))*(1.+go*5.);
-      float p=exp(-D/L*1.35)*(.72+.28*max(0.,1.-go*6.)*sin(D*.11-t*3.2+6.*vn(w*2.+40.)))*smoothstep(0.,.25,hold);
-      float on=step(h2(cs+floor(t*(2.+4.*th)+th*7.)*3.),p*1.9)*step(3.-go*90.,D);
-      float s=on*G(at,ac,clamp(p*float(NA)*1.1+(h2(cs+floor(t*3.+th*5.))-.5)*6.,1.,float(NA)-1.),d-cs*ac)*(.16+.80*p);
-      f=f*(1.-hold)+s*ink;}
+    if(hold>.001)f*=step(h2(floor(d/ac)+3.),1.-hold);   /* alla soglia c'è solo il nero: il logo affiora mentre i caratteri arrivano */
     o=vec4(f,1);
   }`;
+
+  /* soglia: un agglomerato di caratteri che si estende dal centro, uno per cella. al clic ognuno vola al suo posto nel logo che nasce */
+  const GVS = LIB + `
+  uniform sampler2D sc;uniform vec2 R,ac;uniform vec4 box;uniform float T,dpr,t,tg,go,on;uniform int cols,NA;
+  flat out float g;out float l,w;
+  void main(){
+    float id=float(gl_VertexID);vec2 c=vec2(float(gl_VertexID%cols),float(gl_VertexID/cols)),a=(c+.5)*ac,v=(a-R*.5)/dpr;
+    gl_Position=vec4(2,2,0,1);gl_PointSize=max(ac.x,ac.y);g=0.;l=0.;w=0.;
+    float D=length(v*vec2(.72,1.)),th=h2(c+9.);
+    float L=clamp(min(R.x,R.y)/dpr*.15,62.,125.),p=exp(-D/L*(.80+1.15*vn(v*.016+vec2(tg*.10,-tg*.07)+20.)+.35*vn(v*.05+50.)))*on;
+    if(h2(c+floor(tg*(2.+4.*th)+th*7.)*3.)>p*1.9)return;
+    g=clamp(p*float(NA)*1.1+(h2(c+floor(t*3.+th*5.))-.5)*6.,1.,float(NA)-1.);w=smoothstep(64.,14.,D+(th-.5)*26.)*on;l=mix(.16+.80*p,1.,smoothstep(105.,26.,D)*on);   /* verso il centro i caratteri si accendono e si sovrastampano, due o tre per cella: densi, mai blocchi pieni. la parola ci sta sopra in nero */
+    if(go>0.){
+      float e=clamp((go-h2(c+51.)*.42)/.50,0.,1.);e=e*e*e*(e*(e*6.-15.)+10.);vec2 b=vec2(-1);
+      float face=step(h2(c+63.),.72);for(int k=0;k<24;k++){vec2 q=box.xy+box.zw*vec2(h1(id*3.+float(k)*7919.),h1(id*3.+1.+float(k)*7919.));vec4 s=texelFetch(sc,ivec2(q),0);if(s.y>.9||(s.y>.3&&(face<.5||k>19))){b=q*T;l=mix(l,s.y>.9?.95:.22,e);break;}}
+      if(b.x<0.)l*=1.-e;else{vec2 m=b-a;a+=m*e+vec2(-m.y,m.x)*sin(e*3.1416)*(h2(c+77.)-.5)*.55;a=(floor(a/ac)+.5)*ac;g=mix(g,float(NA)*(.45+.5*h2(c+floor(t*8.)+5.)),e);}
+      w*=1.-smoothstep(0.,.35,e);l*=1.-smoothstep(.90,1.,go);
+    }
+    gl_Position=vec4(a.x/R.x*2.-1.,1.-a.y/R.y*2.,0,1);
+  }`;
+  const GFS = `#version 300 es
+  precision highp float;precision highp int;uniform sampler2D at;uniform vec2 ac;uniform vec3 ink;flat in float g;in float l,w;out vec4 o;
+  float G(float i,vec2 q){q=mod(q,ac);return texelFetch(at,ivec2(floor(max(1.,i))*ac.x+q.x,q.y),0).r;}
+  void main(){float z=max(ac.x,ac.y);vec2 q=floor(gl_PointCoord*z-(z-ac)*.5);if(q.x<0.||q.y<0.||q.x>=ac.x||q.y>=ac.y)discard;
+    float v=G(g,q);if(w>.30)v=max(v,G(g-3.,q+floor(ac*.5))*.9);if(w>.72)v=max(v,G(g-6.,q+vec2(0,floor(ac.y*.5)))*.8);if(w>.93)v=max(v,G(g-2.,q+vec2(floor(ac.x*.5),0))*.8);o=vec4(ink*l*v,1);}`;
 
   /* testa: punti, scuri su bianco (il pannello sopra è in difference) */
   const HVS = `#version 300 es
@@ -343,6 +362,7 @@ const GLX = (() => {
   /* un browser può rifiutare uno shader: senza testa il resto va avanti, senza logo resta il sito con il nome scritto */
   let P; try { P = { scene: prog(VS, SCENE), post: prog(VS, POST), flow: prog(VS, FLOW), comp: prog(VS, COMP) }; } catch (e) { console.error(e); document.documentElement.classList.add('nogl'); return null; }
   try { P.head = prog(HVS, HFS); } catch (e) { console.error(e); }
+  try { P.gate = prog(GVS, GFS); } catch (e) { console.error(e); }
   const vao = gl.createVertexArray();
 
   const tex = (w, h, data, filter, fmt = 'RGBA') => {
@@ -390,13 +410,13 @@ const GLX = (() => {
   img.src = SERPENT;
 
   /* ---------- dimensioni ---------- */
-  let dpr = 1, vw = 1, vh = 1, TX = 2, rw = 1, rh = 1, SC, PO, B0, B1, A, AT, ac, acT, cell;
+  let dpr = 1, vw = 1, vh = 1, TX = 2, rw = 1, rh = 1, SC, LG, aim = false, PO, B0, B1, A, AT, ac, acT, cell;
   function size() {
     dpr = Math.min(2, devicePixelRatio || 1); vw = innerWidth; vh = innerHeight;
     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
     const css = Math.max(vw < 700 ? 1.5 : 2, vw / 800); TX = css * dpr; rw = Math.ceil(cv.width / TX); rh = Math.ceil(cv.height / TX);
-    for (const o of [SC, PO, B0, B1]) if (o) { gl.deleteTexture(o.t); gl.deleteFramebuffer(o.f); }
-    SC = target(rw, rh); PO = target(rw, rh); B0 = target(rw, rh); B1 = target(rw, rh);
+    for (const o of [SC, LG, PO, B0, B1]) if (o) { gl.deleteTexture(o.t); gl.deleteFramebuffer(o.f); }
+    SC = target(rw, rh); LG = target(rw, rh); aim = false; PO = target(rw, rh); B0 = target(rw, rh); B1 = target(rw, rh);
     ac = [Math.max(4, Math.round(4.6 * dpr)), Math.max(7, Math.round(8 * dpr))];
     acT = ac; cell = [acT[0] / TX, acT[1] / TX];
     for (const o of [A, AT]) if (o) gl.deleteTexture(o.t);
@@ -437,8 +457,14 @@ const GLX = (() => {
     if (!calm) { bind(0, PO.t); bind(1, B0.t); bind(2, SC.t); set(P.flow, { p: 0, b: 1, sc: 2, R: [rw, rh], cell, M, drip: s.mosh, kick: s.kick, t, frame }); blit(B1.f);[B0, B1] = [B1, B0]; }
     gl.viewport(0, 0, cv.width, cv.height);
     bind(0, PO.t); bind(1, B0.t); bind(2, serT); bind(3, A.t); bind(4, AT.t);
-    set(P.comp, { p: 0, b: 1, ser: 2, at: 3, atT: 4, R: [cv.width, cv.height], Rt: [rw, rh], cell, ac, acT, T: TX, dpr, wear: s.wear + s.over * 4, kick: s.kick, t, red: s.red, sIn: !serOn ? 0 : s.sIn >= 0 ? s.sIn : Math.min(1, (now - serOn) / 2600), M, NA: A.n, NT: AT.n, dim: s.dim, bare: s.bare || [0, 0, 0, 0], gx: s.gx, hue: s.hue, sd: s.seed || 0, gk: s.gk || [1, 1, 0, 0], gw: s.gw || 0, hold: serOn ? s.gate || 0 : 0, pk: s.pk ? [s.pk[0] * dpr, s.pk[1] * dpr, 0, s.pw || 0] : [0, 0, 0, 0], lb: f.b.map(v => v * TX / dpr) });
+    set(P.comp, { p: 0, b: 1, ser: 2, at: 3, atT: 4, R: [cv.width, cv.height], Rt: [rw, rh], cell, ac, acT, T: TX, dpr, wear: s.wear + s.over * 4, kick: s.kick, t, red: s.red, sIn: !serOn ? 0 : s.sIn >= 0 ? s.sIn : Math.min(1, (now - serOn) / 2600), M, NA: A.n, NT: AT.n, dim: s.dim, bare: s.bare || [0, 0, 0, 0], gx: s.gx, hue: s.hue, sd: s.seed || 0, gk: s.gk || [1, 1, 0, 0], gw: s.gw || 0, hold: s.hold ? 1 : s.gate ? 1 - Math.max(0, Math.min(1, (s.go - .22) / .5)) : 0, pk: s.pk ? [s.pk[0] * dpr, s.pk[1] * dpr, 0, s.pw || 0] : [0, 0, 0, 0], lb: f.b.map(v => v * TX / dpr) });
     blit(null);
+    if (s.gate > 0 && P.gate) {
+      if (!s.go) aim = false; else if (!aim) { aim = true; gl.viewport(0, 0, rw, rh); bind(0, sdfT); set(P.scene, { sdf: 0, M, C: f.C, K: f.K, cam: s.land, build: 1, t, fault: s.fault }); blit(LG.f); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); }   /* dove sarà il logo quando i caratteri arrivano */
+      const cols = Math.ceil(cv.width / ac[0]); bind(0, LG.t); bind(3, A.t); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX);
+      set(P.gate, { sc: 0, at: 3, R: [cv.width, cv.height], ac, box: f.b, T: TX, dpr, t, tg: s.tg / 1000, go: s.go, on: Math.min(1, s.gate), cols, NA: A.n, ink: s.red > .5 ? [1, .23, .21] : [1, 1, 1] }); gl.drawArrays(gl.POINTS, 0, cols * Math.ceil(cv.height / ac[1]));
+      gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND);
+    }
     if (head && s.headForm > .01 && s.headRect) {
       const [x, y, w, h] = s.headRect, vis = Math.min(w, s.headClip - x); if (vis < 2 || h < 2) return;   /* mentre la colonna si apre, la testa si scopre con lei */
       const u = Math.min(w / head.box[0], h / head.box[1]), X = cv.width, Y = cv.height;
@@ -450,9 +476,13 @@ const GLX = (() => {
       gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.SCISSOR_TEST);
     }
   }
+  function fringe(xs) {
+    const w = Math.min(rw, Math.ceil((Math.max(...xs) + 8) * dpr / TX)), px = new Uint8Array(w * rh * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, PO.f); gl.readPixels(0, 0, w, rh, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return xs.map(x => { const c = Math.max(0, Math.min(w - 1, Math.round(x * dpr / TX))); for (let y = rh - 1; y >= 0; y--) for (let k = -2; k < 3; k++) if (px[(y * w + Math.max(0, Math.min(w - 1, c + k))) * 4] > 60) return y * TX / dpr; return 0; });
+  }
   const wipe = () => { for (const b of [B0, B1]) { gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); } };
   size();
   const fnt = () => document.fonts.load('700 12px "MS Gothic"').then(size); fnt(); document.querySelector('#fnt')?.addEventListener('load', fnt);
   let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(size, 120); });
-  return { draw, size, setHead, useHead: h => { head = h; }, wipe, calm, get head() { return head; } };
+  return { draw, size, fringe, setHead, useHead: h => { head = h; }, wipe, calm, get head() { return head; } };
 })();

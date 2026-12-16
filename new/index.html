@@ -11,9 +11,10 @@
 :root{color-scheme:dark;--ink:#fff;--soft:#b4b4b4;--dim:.62;--fs:12px;--x:18px;--nav:216px;--row:22px}
 html[data-colour=red]{--ink:#ff3b36;--soft:#c4554f;--dim:.82}
 html{--top:52vh}html[data-logo="0"]{--top:40vh}
+@font-face{font-family:DotGothic16;src:url(font/dotgothic16.woff2)}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#000}
-body{font:400 var(--fs)/1.6 "MS Gothic","BIZ UDGothic",ui-monospace,monospace;font-variant-ligatures:none;color:var(--ink);-webkit-text-size-adjust:100%}
+body{font:400 var(--fs)/1.6 var(--face,"MS Gothic"),ui-monospace,monospace;font-variant-ligatures:none;color:var(--ink);-webkit-text-size-adjust:100%}
 a,button{font:inherit;color:inherit;background:none;border:0;text-align:left;text-decoration:none;cursor:pointer}
 :focus-visible{outline:1px solid currentColor;outline-offset:2px}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -142,12 +143,12 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 
 /* soglia */
 #enter{position:fixed;inset:0;z-index:20;display:grid;place-items:center;outline:0;cursor:default}
-#enter span{opacity:0}#enter.ready span{opacity:1;animation:eng .4s steps(1,end)}@keyframes eng{0%{opacity:0}15%{opacity:1;transform:translateX(-7px) skewX(14deg)}30%{opacity:.2}45%{opacity:1;transform:translateX(5px)}65%{opacity:.4;transform:translateX(-2px)}80%{opacity:1;transform:none}}#enter:focus-visible{outline:0}
+#enter span{opacity:0;line-height:0}#enter svg{fill:#000;display:block}#enter.ready span{opacity:1;animation:eng .4s steps(1,end)}@keyframes eng{0%{opacity:0}15%{opacity:1;transform:translateX(-7px) skewX(14deg)}30%{opacity:.2}45%{opacity:1;transform:translateX(5px)}65%{opacity:.4;transform:translateX(-2px)}80%{opacity:1;transform:none}}#enter:focus-visible{outline:0}
 #enter.go span{visibility:hidden}
 
 @media (max-width:760px){
   #np .nb>*{min-height:32px;display:flex;align-items:center}#np [data-np=x]{width:36px;height:32px;margin:-6px -8px -6px 0}
-  :root{--fs:14px;--nav:100vw;--row:44px;--x:16px}
+  :root{--fs:14px;--nav:100vw;--row:44px;--x:16px}.dot{--fs:16px}
   html{--top:47vh}html[data-logo="0"]{--top:36vh}nav button[aria-expanded=true]::before{transform:scaleX(1)}
   .which button{min-height:40px}#keys{display:none}#set button{height:36px}#set{bottom:4px}
   .c1,.c1.wide,[data-open="2"] .c1.wide{left:0;width:100vw;z-index:4}
@@ -178,16 +179,16 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 <div id="band"></div>
 <div id="load" class="ld" role="progressbar" aria-label="loading" aria-valuemin="0" aria-valuemax="100"><s></s><b>loading</b><i><u></u></i><small>00%</small></div>
 <script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&(e.message||(e.target||{}).tagName==='SCRIPT')){l.className='ld bad';l.querySelector('b').textContent='signal lost';l.querySelector('small').textContent='reload the page'}},true)</script>
-<button id="enter" aria-label="click to enter, with sound"><span>click</span></button>
-<script src="assets.js?v=21"></script>
-<script src="gl.js?v=21"></script>
-<script src="head.js?v=21"></script>
-<script src="sfx.js?v=21"></script>
-<script src="shots.js?v=21"></script>
-<script src="viewer.js?v=21"></script>
-<script src="tracks.js?v=21"></script>
-<script src="demos.js?v=21"></script>
-<script src="ui.js?v=21"></script>
-<script src="fonts.js?v=21"></script>
+<button id="enter" aria-label="click to enter, with sound"><span><svg viewBox="0 0 28 9" width="56" height="18" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h3v1h-3zM0 4h2v1h-2zM3 4h2v1h-2zM0 5h2v1h-2zM0 6h2v1h-2zM0 7h2v1h-2zM3 7h2v1h-2zM1 8h3v1h-3zM7 0h2v1h-2zM7 1h2v1h-2zM7 2h2v1h-2zM7 3h2v1h-2zM7 4h2v1h-2zM7 5h2v1h-2zM7 6h2v1h-2zM7 7h2v1h-2zM7 8h2v1h-2zM11 0h2v1h-2zM11 1h2v1h-2zM11 3h2v1h-2zM11 4h2v1h-2zM11 5h2v1h-2zM11 6h2v1h-2zM11 7h2v1h-2zM11 8h2v1h-2zM16 3h3v1h-3zM15 4h2v1h-2zM18 4h2v1h-2zM15 5h2v1h-2zM15 6h2v1h-2zM15 7h2v1h-2zM18 7h2v1h-2zM16 8h3v1h-3zM22 0h2v1h-2zM22 1h2v1h-2zM22 2h2v1h-2zM22 3h2v1h-2zM26 3h2v1h-2zM22 4h2v1h-2zM25 4h2v1h-2zM22 5h4v1h-4zM22 6h4v1h-4zM22 7h2v1h-2zM25 7h2v1h-2zM22 8h2v1h-2zM26 8h2v1h-2z"/></svg></span></button>
+<script src="assets.js?v=33"></script>
+<script src="gl.js?v=33"></script>
+<script src="head.js?v=33"></script>
+<script src="sfx.js?v=33"></script>
+<script src="shots.js?v=33"></script>
+<script src="viewer.js?v=33"></script>
+<script src="tracks.js?v=33"></script>
+<script src="demos.js?v=33"></script>
+<script src="ui.js?v=33"></script>
+<script src="fonts.js?v=33"></script>
 </body>
 </html>
