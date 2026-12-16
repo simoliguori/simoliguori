@@ -1,0 +1,275 @@
+{
+const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], root = document.documentElement, R = Math.random;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, small = () => innerWidth <= 760, cl = (v, a, b) => v < a ? a : v > b ? b : v, sm = v => { v = cl(v, 0, 1); return v * v * (3 - 2 * v); };
+const local = /(^|\.)(localhost|eccerobot\.xyz)$/.test(location.hostname) || location.hostname === '127.0.0.1';
+const IMG = local ? '../assets/img/previews/' : 'img/';
+let vt = null; const clk = () => vt === null ? performance.now() : vt;
+let store = {}; try { store = JSON.parse(localStorage.getItem('mirai-min') || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem('mirai-min', JSON.stringify(store)); } catch (e) {} };
+
+/* ---------- contenuti ---------- */
+const a = (h, t) => `<a href="${h}" target="_blank" rel="noopener"><span>${t}</span></a>`;
+const IG = 'https://www.instagram.com/', YT = 'https://www.youtube.com/watch?v=6_2Ete1W8p8&list=PLfsmYX1gM9Xe6KlpNEazfUuI70T0ItmxJ';
+/* foto: provino a contatto, righe giustificate senza ritagli. l'indice apre il visore */
+const sheet = (k, alt, from, to) => `<div class="sheet">${SHOTS[k].slice(from, to).map(([f, hi, w, h], i) => `<button class="ph" data-g="${k}" data-i="${from + i}" style="--r:${(w / h).toFixed(3)}" aria-label="${alt} ${from + i + 1}, open"><img src="${IMG}${f}" width="${w}" height="${h}" alt="" loading="lazy"><b>${String(from + i + 1).padStart(2, '0')}</b></button>`).join('')}<u></u></div>`;
+const spec = o => `<dl>${Object.entries(o).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const WORKS = [
+  { t: 'a ga maeba', k: 'm/v', y: '', g: 'maeba', html: () => spec({ what: 'audiovisual work, original music video', watch: a('https://youtu.be/97KSk3I0vUA', 'youtube'), shown: `prints from the video, exhibited and sold at ${a(IG + 'santafeira_fest/', 'Santa Feira')}, 2025` }) + sheet('maeba', 'a ga maeba, still', 0, 5) + `
+    <p>An ambivalent emphasis on both the sonic and visual registers, the two pulling against each other only to converge on the sense of urgency dictated by accelerationism and transhumanism.</p><p>The track samples Kenji Kawai's Making of a Cyborg, the opening cue from Mamoru Oshii's Ghost in the Shell.</p>` },
+  { t: 'resonant bends', k: 'live', y: '2025', g: 'nema', html: () => spec({ what: 'realtime audio-responsive visuals, improvised', with: a(IG + 'nemaensemble/', 'nema ensemble'), where: `Spazio Arena, Avellino<br>Contemporary Speech, ${a('https://progettosonora.it', 'Progetto Sonora')}`, when: 'october 5, 2025', tools: 'touchdesigner', watch: a(YT, 'full performance') }) + sheet('nema', 'resonant bends, projection', 0, 3) + `
+    <p>A concert-project conceived by NEMA Ensemble exploring timbre as a generative force of musical form. It unfolds as a continuous perceptual journey, listening guided by evolving sonic qualities rather than themes or narratives.</p>` + sheet('nema', 'resonant bends, poster', 3, 4) },
+  { t: 'last resort', k: 'live', y: '2022', g: 'last', html: () => spec({ what: 'session guitarist', with: 'demoncandy × demoni caramella', where: `${a(IG + 'lastresortstudio/', 'Last Resort Studio')}, opening night<br>Via Carlo De Marco 30, Napoli`, when: 'november 26, 2022' }) + sheet('last', 'last resort, live', 0, 6) + `
+    <p>With the band I re-shaped the beats produced by ${a(IG + 'mr.m0nk3y/', 'Mr. Monkey')} into a rock, analog live arrangement.</p>` + sheet('last', 'last resort, poster', 6, 7) },
+  { t: 'demos', k: 'sound', y: '22-24', html: () => spec({ what: 'unmixed and unmastered sound experimentation, in chronological order', listen: `${a('https://soundcloud.com/eccerobot/sets/demo', 'soundcloud')}<br>${a('https://eccerobot.bandcamp.com/', 'bandcamp')}` }) }
+];
+const row = (t, i, m = '') => `<button class="r" data-w="${i}" aria-expanded="false"><span>${t}</span>${m && `<i>${m}</i>`}</button>`, out = (h, t) => `<a class="r" href="${h}" target="_blank" rel="noopener"><span>${t}</span><i>↗</i></a>`;
+/* sottomenu di about */
+const NOTES = [
+  { t: 'statement', html: () => `
+    <p>I work on sound and image together and I'm obsessive about how one lands on the other. It can come out abrasive, even confusing. The point is still to get something across.</p>
+    <h3>who it comes from</h3>` + spec({
+      'roger waters': 'Controversial, and still the one who taught me most about communicating.',
+      'sean evans': `His stage designer, also on Radiohead's Kid A Mnesia. ${a(IG + 'deadskinboy/', 'He')} is why I got into projections and stage design.`,
+      'laurie anderson': 'Big Science: theatre, heavy machinery, a dystopia seen very early.',
+      'arca': `She heard it too, and did a ${a('https://laurieanderson.bandcamp.com/track/big-science-arca-remix', 'Big Science remix')}.`,
+      'drain gang': `Bladee, Ecco2k, Whitearmor's beats. What I grew up on, online.`,
+      'yabujin': 'Early internet, Y2K, post-irony, sad soundfonts and CD-ROM samples.' }) + `
+    <h3>the two names</h3>` + spec({
+      'mi·rài': `The music. The future we were promised, which by now is just an aesthetic. It comes out of Mark Fisher and out of <button class="lk" data-go="1">my paper</button>.`,
+      'ecce robot': `The images, and the umbrella for everything collective and multimedia. Named after ${a('https://uochitoki.bandcamp.com/track/ecce-robot', 'a track by Uochi Toki')}, from Idioti, 2015. Further back, Pilate: «ecce homo».` }) + `
+    <p>Same research, one is the sound and the other is the image.</p>
+    <h3>how</h3>
+    <p>I'm stubbornly methodical. It's supposed to be the opposite of creativity, but it's what gives the work its shape, especially the generative and algorithmic part: taming the machine until something personal comes out.</p>` },
+  { t: 'paper', html: () => `
+    <div class="which" role="group" aria-label="Language"><button data-lang="en">english</button><button data-lang="it">italiano</button></div>
+    <div class="abs"><p>Jumping is not a crime, written for my History of Electronic Music exam.</p>
+    <p>In 1995 Eric Persing puts out a sample CD-ROM, Distorted Reality. The same sounds end up in Silent Hill 2, then in a plugin, then in Atlanta trap, and almost nobody knows where they come from. The paper follows them through Mark Fisher's hauntology, up to Drain Gang, Yabujin and PC Music.</p></div>
+    <article class="paper" aria-live="polite"></article>` }
+];
+const SEC = {
+  about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head, drag to turn" role="img"></div><div class="which hv" role="group" aria-label="Head view"><button data-hv="0">cloud</button><button data-hv="1">solid</button></div><div class="bio">
+    <p>Simone Liguori, Napoli. he / they<br>Electronic music at Conservatorio San Pietro a Majella.</p><p>mi·rài is the sound, ecce robot is the image.</p></div><div class="list top">${NOTES.map((n, i) => row(n.t, i, '→')).join('')}</div>` },
+  portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(`<em>${String(i + 1).padStart(2, '0')}</em>${w.t}`, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
+  links: { html: () => `<div class="list">${out(IG + 'eccerobot', 'instagram, av work')}${out(IG + 'mi.rai____', 'instagram, personal')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${out('https://eccerobot.bandcamp.com/', 'bandcamp')}</div>` },
+  guestbook: { html: () => `<div class="list"><p class="k">This version doesn't take messages yet. The guestbook is open on the current site.</p>${out('https://eccerobot.xyz/', 'eccerobot.xyz')}</div>` }
+};
+
+/* ---------- stato del logo ---------- */
+const CAM = [[.64, .72], [.56, .70], [0, 1.571]], BUILD = [2.8, 1.9, 2.0];
+const st = { mode: 2, base: [0, 1.5], cam: [0, 1.5], build: calm ? 1 : 0, wear: 0, kick: 0, drip: 0, surge: 0, over: 0, mosh: 0, gx: [0, 0, 0, 0], hue: 0, fault: [0, 0, 0, -.6], box: [18, 18, 600, 300], red: 0, dim: [0, 0, 0, 0], mid: 0, mv: 0, from: null, to: null, sIn: -1, headRect: null, headForm: 0, yaw: 0, pitch: 0 };
+let t0 = 0, dripped = false, slammed = false, melt = 0, slip = 0, slipT = 0, melting = 0, jolt = -1e9, joltK = 0;
+/* lo scatto dell'header dell'artifact: spostamento, inclinazione, taglio sopra, taglio sotto, tinta */
+const JOLT = [[-9, .017, 0, 0, 1], [12, 0, .18, .34, 0], [-5, 0, 0, 0, -1], [3, 0, 0, .12, 0]];
+
+const nav = $('nav'), band = $('#band'), keys = $('#keys');
+nav.innerHTML = Object.keys(SEC).map(k => `<button data-k="${k}" aria-expanded="false" aria-label="${k}">${[...k].map(c => `<span aria-hidden="true">${c}</span>`).join('')}</button>`).join('');
+const letters = $$('nav span');
+
+/* le voci escono dal logo: ogni versione le deposita a modo suo */
+function dropMenu() {
+  nav.classList.remove('wait'); $('#set').classList.add('in'), keys.classList.add('in'); if (calm) return;
+  const H = innerHeight * .2;
+  letters.forEach((s, i) => {
+    const d = R() * 700 + (i % 9) * 25, o = { delay: d, fill: 'backwards' };
+    if (st.mode === 0) s.animate([{ transform: `translateY(${-H}px)`, opacity: 0 }, { opacity: 1, offset: .02 }, { transform: 'none' }], { ...o, duration: 620, easing: 'steps(9)' });
+    if (st.mode === 1) s.animate([{ transform: `translate(${i % 2 ? 190 : -190}px,${-H * .3}px)`, opacity: 0 }, { opacity: 1, offset: .02 }, { transform: 'translateX(-5px)', offset: .7 }, { transform: 'translateX(3px)', offset: .8 }, { transform: 'none' }], { ...o, duration: 460, easing: 'cubic-bezier(.6,0,.9,.5)' });
+    if (st.mode === 2) s.animate([{ transform: `translateY(${-H}px) scaleY(1)`, opacity: 0 }, { transform: `translateY(${-H * .5}px) scaleY(14)`, opacity: 1, offset: .3 }, { transform: 'translateY(-6px) scaleY(5)', offset: .72 }, { transform: 'none' }], { ...o, duration: 780, easing: 'cubic-bezier(.5,0,.7,1)' });
+    if (i % 3 === 0) setTimeout(() => SFX.play(st.mode, 'tick'), d + 560);
+  });
+}
+
+/* ---------- boot: il logo si costruisce al centro con la sua animazione, da solo. poi si scioglie in pixel che vanno a ricomporlo nell'angolo
+   mentre il serpente affiora. nessuno zoom, nessun bianco */
+const MOVE = 1.5; let intro = 0, introCue = 0; const cutAt = () => BUILD[st.mode] + .85, landAt = () => cutAt() + MOVE;
+const mark = m => { root.dataset.logo = m; $$('#set [data-logo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.logo == m)); store.logo = m; save(); };
+const centre = () => { const W = innerWidth, H = innerHeight, w = Math.min(W * (small() ? .86 : .56), H * 1.15), h = H * .6; return [(W - w) / 2, (H - h) / 2, w, h]; };
+let ws = 0, soft = false;   /* da quando il logo comincia a consumarsi; soft = è atterrato dal boot, quindi niente botta */
+function beginIntro(m) { play(m); intro = 1; introCue = 0; soft = true; ws = landAt(); }
+function endIntro() { intro = 0; st.mid = st.mv = 0; st.sIn = -1; }
+function introStep(t) {
+  st.box = st.from = centre(); st.to = final(); st.mid = 1; st.sIn = st.mv = 0; st.wear = st.drip = 0; const c = cutAt(); st.over *= 1 - sm((t - c + .4) / .35); if (t < c) return;
+  if (!introCue) { introCue = 1; GLX.wipe(); SFX.play(0, 'move', MOVE); }
+  const p = (t - c) / MOVE; st.over = st.kick = st.drip = st.wear = st.mosh = 0; st.gx = [0, 0, 0, 0]; st.hue = 0; st.mv = cl(p, .0001, 1); st.sIn = sm((p - .25) / .75); if (p > .5) { st.box = st.to; st.mid = 0; }
+  if (p >= 1) { endIntro(); st.box = final(); }
+}
+const final = () => { const s = small(), m = st.mode, bw = s ? innerWidth - 32 : Math.min(innerWidth * .58, 900); return [s ? 18 : 30, s ? 20 : 22, bw + (180 - bw) * shrink, innerHeight * (m === 0 ? (s ? .22 : .29) : s ? .34 : m === 2 ? .42 : .62)]; };
+
+function play(m) {
+  if (intro) endIntro(); soft = false; ws = BUILD[m] + .5; st.mode = m; st.base = CAM[m]; st.build = calm ? 1 : 0; st.wear = calm ? .25 : 0; st.kick = 0; st.drip = calm ? .7 : 0; st.surge = 0; st.over = 0; jolt = -1e9; t0 = clk(); dripped = slammed = false; GLX && GLX.wipe();
+  mark(m);
+  if (!calm) SFX.play(m, 'build', BUILD[m]); else dropMenu();
+}
+function burst(k = 1, snd = 'burst') { if (calm) return; st.kick = Math.max(st.kick, k); jolt = clk(); joltK = k; if (st.mode === 1) { slip = (R() - .5) * 44 * k; slipT = clk() + 420 + R() * 900; } if (st.mode === 0) st.over = Math.max(st.over, k * .6); SFX.play(st.mode, snd, k); SFX.play(st.mode, 'jolt', k > .7 ? 8 : 4); }
+
+/* ---------- uovo: solo per chi conosce il codice ---------- */
+function toEgg() { close(); melting = clk(); burst(1); nav.classList.add('wait'); setTimeout(() => { location.href = local ? '../egg/' : 'https://eccerobot.xyz/egg/'; }, calm ? 0 : 1500); }
+const KON = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a'.split(' '); let kon = 0;
+
+/* ---------- colonne ---------- */
+let open = null, work = null, c1 = null, c2 = null;
+const N = 34;
+function reveal(el, back) { // ogni logo apre le colonne con la sua logica
+  if (calm) return Promise.resolve();
+  const m = st.mode, o = { duration: back ? 220 : m === 2 ? 760 : 420, fill: 'both', direction: back ? 'reverse' : 'normal' }; let k;
+  if (m === 0) { k = [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }]; o.easing = 'steps(11)'; }
+  if (m === 1) { k = [{ clipPath: 'polygon(0 0,0 0,0 46%,0 54%,100% 46%,100% 46%,100% 100%,100% 100%)' }, { clipPath: 'polygon(0 0,88% 0,74% 46%,0 54%,0 54%,100% 46%,100% 100%,16% 100%)', offset: .7 }, { clipPath: 'polygon(0 0,100% 0,100% 46%,0 54%,0 54%,100% 46%,100% 100%,0 100%)' }]; o.easing = 'cubic-bezier(.7,0,.2,1)'; }
+  if (m === 2) {
+    const h = Array.from({ length: N }, () => R()), P = f => 'polygon(0% 0%,' + h.map((v, i) => `${i / N * 100}% ${f(v)}%,${(i + 1) / N * 100}% ${f(v)}%`).join(',') + ',100% 0%)';
+    k = [{ clipPath: P(() => 0) }, { clipPath: P(v => 8 + v * v * 78), offset: .45 }, { clipPath: P(() => 100) }]; o.easing = 'cubic-bezier(.4,0,.6,1)';
+  }
+  const an = el.animate(k, o); return an.finished.then(() => { if (!back) an.cancel(); }).catch(() => {});
+}
+const GL = '▓▒░█#/\\|:·=+%';
+function scramble(el) { // solo testi brevi, restano leggibili a fine corsa
+  const n = [...el.childNodes].find(c => c.nodeType === 3 && c.data.trim()); if (!n || calm) return; const s = n.data; let i = 0; el.setAttribute('aria-label', s);
+  const id = setInterval(() => { i += Math.max(1, s.length / 12); n.data = s.slice(0, i) + [...s.slice(i, i + 6)].map(c => c === ' ' ? ' ' : GL[R() * GL.length | 0]).join(''); if (i >= s.length) { n.data = s; el.removeAttribute('aria-label'); clearInterval(id); } }, 32);
+}
+function emit(el) {
+  if (calm) return;
+  $$('.r,p,figure,.ph,dt,dd,h3,h1,h2,li', el).forEach((e, i) => {
+    if (i > 60) return; const d = 160 + Math.min(i, 26) * 30, m = st.mode, f = m === 0 ? [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }] : m === 1 ? [{ transform: `translateX(${i % 2 ? 70 : -70}px)`, clipPath: i % 2 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { transform: 'none', clipPath: 'inset(0 0 0 0)' }] : [{ transform: 'translateY(-34px) scaleY(3.4)', clipPath: 'inset(0 0 100% 0)', transformOrigin: 'top' }, { transform: 'none', clipPath: 'inset(0 0 0 0)', transformOrigin: 'top' }];
+    e.animate(f, { duration: m === 0 ? 300 : 420, delay: d, fill: 'backwards', easing: m === 0 ? 'steps(8)' : 'cubic-bezier(.2,.8,.2,1)' });
+    if (e.matches('.r')) setTimeout(() => scramble($('span', e)), d);
+  });
+}
+const kill = el => { if (!el) return; el.inert = true; reveal(el, true).then(() => el.remove()); };
+function closeWork() { if (c2) root.dataset.open = 1; setTimeout(hint); kill(c2); c2 = work = null; if (c1) $$('.r[data-w]', c1).forEach(b => b.setAttribute('aria-expanded', false)); }
+function close() { closeWork(); setTimeout(hint); kill(c1); c1 = open = null; delete root.dataset.open; $$('nav button').forEach(b => b.setAttribute('aria-expanded', false)); }
+function mk(cls, html) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; document.body.insertBefore(d, $('#set')); reveal(d); emit(d); return d; }
+function openSec(k) {
+  if (open === k) return close(); close(); open = k; $(`nav [data-k=${k}]`).setAttribute('aria-expanded', true);
+  c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← mi·rài</button>` + SEC[k].html()); c1.setAttribute('aria-label', k); $('.back', c1).onclick = close; root.dataset.open = 1; SFX.play(st.mode, 'ui');
+  $$('.r[data-w]', c1).forEach(b => b.onclick = () => openWork(+b.dataset.w)); hint();
+  if (k === 'about') { loadHead(); const hv = v => { st.solid = v; $$('[data-hv]', c1).forEach(b => b.setAttribute('aria-pressed', +b.dataset.hv === v)); }; hv(st.solid || 0); $$('[data-hv]', c1).forEach(b => b.onclick = () => { hv(+b.dataset.hv); SFX.play(st.mode, 'ui'); }); const h = $('.head', c1); let g = null; h.onpointerdown = e => { g = e.clientX; grab = true; h.setPointerCapture(e.pointerId); }; h.onpointermove = e => { if (g !== null) { yawOff = cl(yawOff + (e.clientX - g) * .006, ...YAW); g = e.clientX; } }; h.onpointerup = h.onpointercancel = () => { g = null; grab = false; }; }
+}
+function openWork(i) {
+  if (work === i) return closeWork(); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'portfolio' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
+  c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${num}</i></h2>` + w.html() + (num ? `<div class="pn"><button data-go="${pv}">← ${P[pv].t}</button><button data-go="${nx}">${P[nx].t} →</button></div>` : ''));
+  c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = closeWork; root.dataset.open = 2; SFX.play(st.mode, 'ui'); hint();
+  c2.onclick = e => {
+    const b = e.target.closest('button,a[href^="#"]'); if (!b) return;
+    if (b.dataset.go) { openWork(+b.dataset.go); $(`.r[data-w="${work}"]`, c1)?.focus({ preventScroll: true }); }
+    else if (b.dataset.lang) paper(b.dataset.lang);
+    else if (b.matches('a')) { e.preventDefault(); const q = c2.querySelector('#' + CSS.escape(b.getAttribute('href').slice(1))); q && q.scrollIntoView({ block: 'center' }); }
+    else if (b.dataset.src) { const L = $$('.ph', c2); view(L.map(x => ({ lo: 'paper/' + x.dataset.src, alt: $('img', x).alt, cap: $('img', x).alt })), L.indexOf(b), 'jumping is not a crime', b); }
+    else if (b.dataset.g) view(SHOTS[b.dataset.g].map(([f, hi, , , mb], j) => ({ lo: IMG + f, hi: hi && 'hi/' + hi, mb, alt: `${w.t}, photo ${j + 1}` })), +b.dataset.i, w.t, b);
+  };
+  if (w.t === 'paper') paper(store.lang === 'it' ? 'it' : 'en');
+}
+const view = (l, i, title, from) => VIEW.open(l, i, { title, from: from.getBoundingClientRect(), sfx: (n, ...x) => SFX.play(0, n, ...x) });
+/* il paper intero, testo identico all'originale: si carica solo quando lo si apre */
+function paper(l) {
+  store.lang = l; save(); $$('[data-lang]', c2).forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l)); const el = $('.paper', c2), put = () => { if (el.isConnected) { el.lang = l; el.innerHTML = PAPER[l]; if (!calm) el.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 420, easing: 'steps(14)' }); } };
+  if (typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'paper.js'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The paper didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
+}
+/* la testa si carica una volta sola */
+let headState = 0;
+function loadHead() { st.headForm = 0; if (!GLX || headState) return; headState = 1; scanHead((p, a) => GLX.useHead(GLX.setHead(p, a, [2.2, 2.78, .50, 128])), () => { headState = 0; }); }
+nav.onclick = e => { const b = e.target.closest('button'); if (b) openSec(b.dataset.k); };
+const YAW = [-.46, .42]; let yawOff = .36, grab = false, mx = 0, my = 0;   /* posa di riposo e i due limiti */
+addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
+/* click nel vuoto, ovunque sullo sfondo: l'unico modo di farlo glitchare */
+for (const v of ['#hit', '#gl']) $(v).onclick = () => { if (intro || melting) return; burst(1); melt = clk() + 1900; st.surge = 1; setTimeout(() => SFX.play(st.mode, 'drip'), 620); };
+
+/* fascia */
+if (matchMedia('(hover:hover)').matches) addEventListener('pointerover', e => {
+  const r = e.target.closest('nav button,.r'); if (!r) { band.classList.remove('on'); return; }
+  const b = r.getBoundingClientRect(); if (band._r !== r || !band.classList.contains('on')) { band._r = r; band.style.transition = 'none'; band.classList.remove('on'); band.style.left = b.left + 'px'; band.style.top = b.top + 'px'; band.style.height = b.height + 'px'; void band.offsetWidth; band.style.transition = ''; band.classList.add('on'); SFX.play(st.mode, 'tick'); }
+});
+
+/* tastiera: su e giù dentro la colonna, destra apre, sinistra torna. le stesse istruzioni stanno scritte a sinistra */
+const HINT = { 0: [['↑↓', 'move'], ['→', 'open']], 1: [['↑↓', 'move'], ['→', 'open'], ['back', '']], 2: [['↑↓', 'move'], ['↵', 'open'], ['back', '']], 3: [['←→', 'photo'], ['↵', 'view'], ['back', '']] };
+const level = () => c2 ? (document.activeElement?.matches?.('.sheet .ph') ? 3 : 2) : c1 ? 1 : 0;
+let lv = -1; function hint() { const l = level(); if (l === lv) return; lv = l; keys.innerHTML = HINT[l].map(([k, t]) => `<span>${[...(k === 'back' ? ['back'] : k)].map(c => `<kbd data-k="${c}">${c}</kbd>`).join('')}<i>${t}</i></span>`).join(''); }
+hint(); addEventListener('focusin', hint);
+const lit = k => { const b = $(`kbd[data-k="${k}"]`, keys); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); } };
+const stops = el => el === nav ? $$('button', nav) : $$('button:not(.back),a', el).filter(x => x.offsetParent);
+const focus = (x, p) => { if (!x) return; x.focus({ preventScroll: !!p }); if (!p) x.scrollIntoView({ block: 'nearest' }); SFX.play(st.mode, 'tick'); };
+addEventListener('keydown', e => {
+  kon = e.key === KON[kon] ? kon + 1 : e.key === KON[0] ? (kon === 2 ? 2 : 1) : 0; if (kon === KON.length) return toEgg();
+  if (st.hold || intro || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key, f = document.activeElement, box = c2 && c2.contains(f) ? c2 : c1 && c1.contains(f) ? c1 : nav.contains(f) ? nav : $('#set').contains(f) ? $('#set') : null;
+  if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); lit('back'); if (c2) { const r = $(`.r[data-w="${work}"]`, c1); closeWork(); focus(r); } else if (c1) { const b = $(`nav [data-k=${open}]`); close(); focus(b); } return; }
+  const dir = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[k]; if (!dir) { if (k === 'Enter') lit('↵'); return; }
+  e.preventDefault(); const at = box || c2 || c1 || nav, L = stops(at), i = L.indexOf(f); lit(dir === '←' && !$('kbd[data-k="←"]', keys) ? 'back' : dir);
+  if (k === 'ArrowDown' || k === 'ArrowUp') return focus(i < 0 ? (k === 'ArrowDown' ? L[0] : L[L.length - 1]) : L[(i + (k === 'ArrowDown' ? 1 : -1) + L.length) % L.length]);
+  const ph = f.matches?.('.ph') && box === c2;
+  if (k === 'ArrowRight') {
+    if (ph) return focus(L[i + 1]?.matches('.ph') ? L[i + 1] : null);
+    if (at === nav) { if (i < 0) return focus(L[0]); if (f.dataset.k !== open) f.click(); return focus(stops(c1).find(x => x.matches('.r'))); }
+    if (at === c1) { if (i < 0) return focus(L.find(x => x.matches('.r'))); if (f.dataset.w === undefined) return; if (+f.dataset.w !== work) f.click(); return focus(stops(c2)[0], 1); }
+  } else {
+    if (ph && L[i - 1]?.matches('.ph')) return focus(L[i - 1]);
+    if (at === c2) { const r = $(`.r[data-w="${work}"]`, c1); closeWork(); return focus(r); }
+    if (at === c1) { const b = $(`nav [data-k=${open}]`); close(); return focus(b); }
+  }
+});
+
+/* interruttori */
+$$('#set [data-logo]').forEach(b => b.onclick = () => play(+b.dataset.logo));
+const colour = c => { root.dataset.colour = c; $$('#set [data-colour]').forEach(b => b.setAttribute('aria-pressed', b.dataset.colour === c)); store.colour = c; save(); };
+$$('#set [data-colour]').forEach(b => b.onclick = () => { colour(b.dataset.colour); SFX.play(st.mode, 'ui'); });
+/* suono acceso di base: il browser lo lascia partire solo dopo il primo gesto */
+const snd = on => { SFX.set(on); $('#snd').setAttribute('aria-pressed', on); store.sound = on; save(); };
+$('#snd').onclick = () => { const on = !SFX.on; snd(on); if (on) play(st.mode); };
+for (const ev of ['pointerup', 'click', 'keydown']) addEventListener(ev, () => SFX.unlock(), { capture: true });
+
+/* ---------- ciclo ---------- */
+let last = 0, lt = 0, shrink = 0;
+function tick(now) {
+  if (vt === null) requestAnimationFrame(tick); if (now - last < 15) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const t = (now - t0) / 1000, B = BUILD[st.mode], m = st.mode;
+  if (!gate.isConnected || intro || st.hold) ; else gate.remove();
+  if (st.hold) { st.build = 0; st.mid = 1; st.sIn = 0; st.box = centre(); st.red = root.dataset.colour === 'red' ? 1 : 0; st.cam = st.base; if (GLX) GLX.draw(st, now); return; }
+  if (!calm) {
+    st.build = cl(t / B, 0, 1);
+    /* consequenza: compare, regge un attimo, si rompe, cola */
+    const cr = soft ? 0 : sm((t - ws) / 1.6);
+    if (soft && t < ws + 3.2 && now > melt) { const g = sm((t - ws) / 3); st.wear = g * .08; st.drip = g * .6; }
+    else if (!soft && t < ws + 2.9) { st.wear = cr * .6; st.drip = sm((t - ws) / 2.6) * .85; }
+    else { /* poi resta calmo: si rompe solo se lo si tocca, cola e si ricompone */
+      const target = now < melt ? .9 : .08;
+      st.wear += (target - st.wear) * Math.min(1, dt * (target < st.wear ? 1.6 : 4)); const dr = now < melt ? 1.3 : .6; st.drip += (dr - st.drip) * Math.min(1, dt * 1.4);
+    }
+    st.over *= Math.pow(.16, dt); if (st.over < .02) st.over = 0;
+    if (m === 0 && t < B) st.over = sm((t - B + .45) / .45) * 1.1;
+    if (!slammed && t > B + (m ? .5 : 0)) { slammed = true; burst(1, m ? 'burst' : 'sat'); if (!m) st.over = 1.25; }
+    if (!dripped && !intro && t > (introCue ? landAt() : B + 1.5)) { introCue = 0; dripped = true; if (!soft) { st.surge = 1; SFX.play(m, 'drip'); } dropMenu(); }
+    st.kick *= Math.pow(.02, dt); if (st.kick < .01) st.kick = 0; st.surge *= Math.pow(.3, dt);
+    st.mosh = st.kick > .12 ? Math.min(1, st.kick * 1.4) : 0;
+    { const i = Math.floor((now - jolt) / 70), J = i >= 0 && i < (joltK > .7 ? 8 : 4) ? JOLT[i % 4] : null, z = .6 + joltK; st.gx = J ? [J[0] * z, J[1] * z, J[2], J[3]] : [0, 0, 0, 0]; st.hue = J ? J[4] : 0; }
+    /* faglia: le metà arrivano dai lati, si urtano, poi vivono a scatti */
+    let f = 0, fz = 0; if (m === 1) { if (t < B) { const p = t / B, q = p < .86 ? 1 - Math.pow(p / .86, 3) : -.035 * Math.sin((p - .86) / .14 * 3.14); f = -q * 420; } else { if (now > slipT) slip *= .82; f = 0; fz = 7 * (soft ? sm((t - ws) / 3) : cr) + slip * .35; } }
+    st.fault = m === 1 ? [f * .99 + (t < B ? 0 : -slip * .12), (t < B ? 0 : 11 * (soft ? sm((t - ws) / 3) : cr) + slip * .5), fz, -.6 + (soft ? sm((t - ws) / 3) : cr) * 2.2] : [0, 0, 0, 0];
+    const sway = Math.sin(now / 2600), s2 = Math.sin(now / 3700);
+    st.cam = m === 2 ? [sway * .035, 1.571 - .10 - .09 * s2] : [st.base[0] + sway * .13 + mx * .05, st.base[1] + s2 * .06 + my * .04];
+  } else st.cam = m === 2 ? [0, 1.5] : st.base;
+  if (melting) { const p = (now - melting) / 1500; st.wear = 1.2; st.drip = 2.4; st.mosh = 1; st.kick = Math.max(.4, p); st.red = root.dataset.colour === 'red' ? 1 : 0; }
+  st.red += ((root.dataset.colour === 'red' ? 1 : 0) - st.red) * Math.min(1, dt * 9);
+  /* con una colonna aperta il logo si ritira a sinistra */
+  const s = small(); shrink += ((open && !s ? 1 : 0) - shrink) * (calm ? 1 : Math.min(1, dt * 7));
+  if (intro && !calm) introStep(t); else st.box = final();
+  const p = c1 && c1.getBoundingClientRect(); st.dim = p ? [p.left, c2 ? Math.max(p.right, c2.getBoundingClientRect().right) : p.right, 1, 0] : [0, 0, 0, 0];
+  if (open === 'about' && c1 && !(small() && c2)) {
+    const h = $('.head', c1).getBoundingClientRect(); st.headRect = [h.left, h.top, h.width, h.height];
+    if (GLX && GLX.head) st.headForm = calm ? 1 : Math.min(1, st.headForm + dt * .62);
+    if (!grab) yawOff += (.36 - yawOff) * Math.min(1, dt * 1.6); const ty = cl(yawOff + (grab ? 0 : mx * .07 + (calm ? 0 : Math.sin(now / 2900) * .035)), ...YAW); st.yaw += (ty - st.yaw) * Math.min(1, dt * 5); st.pitch += (cl(my * .07, -.1, .1) - st.pitch) * Math.min(1, dt * 5);
+  } else st.headForm = 0;
+  if (GLX) GLX.draw(st, now);
+}
+colour(store.colour === 'red' ? 'red' : 'mono'); snd(store.sound !== false);
+/* soglia: il browser concede l'audio solo dopo un gesto, quindi si entra premendo. senza suono l'intro parte da sola */
+const gate = $('#enter');
+function start() {
+  const m = [0, 1, 2].includes(store.logo) ? store.logo : 0;
+  if (calm) { gate.remove(); play(m); return requestAnimationFrame(tick); }
+  let held = true; st.hold = 1; st.mode = 0; st.base = CAM[0]; mark(m); requestAnimationFrame(tick);
+  const go = async () => { if (!held) return; held = false; gate.classList.add('go'); await SFX.ready(); st.hold = 0; GLX.wipe(); beginIntro(m); };
+  SFX.prepare();
+  gate.onclick = () => { if (held) return go(); if (intro) gate.remove(); if (intro) { t0 = Math.min(t0, clk() - cutAt() * 1000); slammed = true; } };   /* secondo tocco: salta */
+  addEventListener('keydown', e => { if (held && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(); } });
+  gate.classList.add('ready'); gate.focus({ preventScroll: true });
+  if (!SFX.on) go();
+}
+if (!GLX) { gate.remove(); nav.classList.remove('wait'); $('#set').classList.add('in'), keys.classList.add('in'); } else start();
+}
