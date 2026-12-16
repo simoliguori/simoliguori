@@ -278,7 +278,7 @@ const GLX = (() => {
     gl_PointSize=pre==1?size*(bias>.03?4.4:3.6):size;if(solid>.5)gl_PointSize=size*3.2;if(pre==1&&(f<.98||a.w<0.))gl_Position.z=2.;
   }`;
   const HFS = `#version 300 es
-  precision highp float;in float d;uniform vec3 ink;uniform int pre;out vec4 o;
+  precision highp float;precision highp int;in float d;uniform vec3 ink;uniform int pre;out vec4 o;
   void main(){if(d<0.)discard;o=vec4(ink*d,1);}`;
 
   const prog = (v, f) => {
@@ -302,7 +302,9 @@ const GLX = (() => {
       else gl['uniform' + v.length + 'fv'](u[0], v);
     }
   };
-  const P = { scene: prog(VS, SCENE), post: prog(VS, POST), flow: prog(VS, FLOW), comp: prog(VS, COMP), head: prog(HVS, HFS) };
+  /* un browser può rifiutare uno shader: senza testa il resto va avanti, senza logo resta il sito con il nome scritto */
+  let P; try { P = { scene: prog(VS, SCENE), post: prog(VS, POST), flow: prog(VS, FLOW), comp: prog(VS, COMP) }; } catch (e) { console.error(e); document.documentElement.classList.add('nogl'); return null; }
+  try { P.head = prog(HVS, HFS); } catch (e) { console.error(e); }
   const vao = gl.createVertexArray();
 
   const tex = (w, h, data, filter, fmt = 'RGBA') => {
@@ -367,6 +369,7 @@ const GLX = (() => {
   /* ---------- testa ---------- */
   let head = null;
   const setHead = (pos, aux, box = [2.5, 2.95, .49]) => {
+    if (!P.head) return null;
     const v = gl.createVertexArray(); gl.bindVertexArray(v);
     [pos, aux].forEach((d, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 0, 0); });
     gl.bindVertexArray(vao); return head = { v, n: pos.length / 4, box };

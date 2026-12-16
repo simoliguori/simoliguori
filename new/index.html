@@ -122,12 +122,12 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 @media (max-height:640px){#keys{display:none}}
 @media (max-height:560px) and (min-width:761px){html,html[data-logo]{--top:46vh}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.nogl body{background:#000}
+#nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.nogl #nm{left:var(--x);top:14px;width:auto;height:auto;clip-path:none;font-size:inherit}.nogl #gl{display:none}
 </style>
 </head>
 <body>
 <canvas id="gl" role="img" aria-label="mi·rài, 3D logo dripping over an ASCII engraving of the cosmic serpent"></canvas>
-<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">mi·rài</h1>
+<h1 id="nm">mi·rài</h1>
 <div id="hit" aria-hidden="true"></div>
 <nav class="wait" aria-label="Sections"></nav>
 <div id="keys" aria-hidden="true"></div>
