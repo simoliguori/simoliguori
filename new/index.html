@@ -81,7 +81,7 @@ dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;margin-bo
 
 /* tasti */
 kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#000}
-#keys{position:fixed;left:var(--x);bottom:18px;z-index:3;display:grid;gap:4px;color:var(--soft);opacity:0;mix-blend-mode:difference;transition:opacity .6s steps(5);pointer-events:none}#keys.in{opacity:1}#keys span{display:grid;grid-template-columns:55px auto;column-gap:10px;align-items:center;height:19px;line-height:19px}#keys b{display:flex;align-items:center;font-weight:inherit}#keys .px{justify-content:center;gap:11px;height:19px}#keys .px kbd:first-child:nth-last-child(2)[data-k=←]{margin-right:-6px}#keys svg{display:block;fill:currentColor}#keys .px .hit{box-shadow:0 0 0 2px var(--ink)}#keys i{font-style:normal}
+#keys{position:fixed;left:var(--x);bottom:18px;z-index:3;display:grid;gap:4px;color:var(--soft);opacity:0;mix-blend-mode:difference;transition:opacity .6s steps(5);pointer-events:none}#keys.in{opacity:1}#keys span{display:grid;grid-template-columns:21px auto;column-gap:14px;align-items:center;height:19px;line-height:19px}#keys b{display:flex;align-items:center;justify-content:center;gap:11px;height:19px}#keys kbd:nth-last-child(2)[data-k=←]{margin-right:-8px}#keys svg{display:block;fill:currentColor}#keys .hit{box-shadow:0 0 0 2px var(--ink)}#keys i{font-style:normal}
 /* riga dei font */
 /* bandcamp spento */
 .r.soon{cursor:default}.r.soon>span{opacity:.38}.r.soon>i{opacity:0}.r.soon:hover>i,.r.soon:focus-visible>i,.r.soon:active>i{opacity:1;animation:eng .4s steps(1,end)}
@@ -179,17 +179,17 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 <div id="load" class="ld" role="progressbar" aria-label="loading" aria-valuemin="0" aria-valuemax="100"><b>loading</b><i><u></u></i><small>00%</small></div>
 <script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&(e.message||(e.target||{}).tagName==='SCRIPT')){l.className='ld bad';l.querySelector('b').textContent='signal lost';l.querySelector('small').textContent='reload the page'}},true)</script>
 <button id="enter" aria-label="click to enter, with sound"><span><svg viewBox="0 0 28 9" width="56" height="18" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h3v1h-3zM0 4h2v1h-2zM3 4h2v1h-2zM0 5h2v1h-2zM0 6h2v1h-2zM0 7h2v1h-2zM3 7h2v1h-2zM1 8h3v1h-3zM7 0h2v1h-2zM7 1h2v1h-2zM7 2h2v1h-2zM7 3h2v1h-2zM7 4h2v1h-2zM7 5h2v1h-2zM7 6h2v1h-2zM7 7h2v1h-2zM7 8h2v1h-2zM11 0h2v1h-2zM11 1h2v1h-2zM11 3h2v1h-2zM11 4h2v1h-2zM11 5h2v1h-2zM11 6h2v1h-2zM11 7h2v1h-2zM11 8h2v1h-2zM16 3h3v1h-3zM15 4h2v1h-2zM18 4h2v1h-2zM15 5h2v1h-2zM15 6h2v1h-2zM15 7h2v1h-2zM18 7h2v1h-2zM16 8h3v1h-3zM22 0h2v1h-2zM22 1h2v1h-2zM22 2h2v1h-2zM22 3h2v1h-2zM26 3h2v1h-2zM22 4h2v1h-2zM25 4h2v1h-2zM22 5h4v1h-4zM22 6h4v1h-4zM22 7h2v1h-2zM25 7h2v1h-2zM22 8h2v1h-2zM26 8h2v1h-2z"/></svg></span></button>
-<script src="assets.js?v=48"></script>
-<script src="gl.js?v=48"></script>
-<script src="head.js?v=48"></script>
-<script src="sfx.js?v=48"></script>
-<script src="shots.js?v=48"></script>
-<script src="viewer.js?v=48"></script>
-<script src="tracks.js?v=48"></script>
-<script src="demos.js?v=48"></script>
-<script src="bio.js?v=48"></script>
-<script src="void.js?v=48"></script>
-<script src="ui.js?v=48"></script>
-<script src="fonts.js?v=48"></script>
+<script src="assets.js?v=49"></script>
+<script src="gl.js?v=49"></script>
+<script src="head.js?v=49"></script>
+<script src="sfx.js?v=49"></script>
+<script src="shots.js?v=49"></script>
+<script src="viewer.js?v=49"></script>
+<script src="tracks.js?v=49"></script>
+<script src="demos.js?v=49"></script>
+<script src="bio.js?v=49"></script>
+<script src="void.js?v=49"></script>
+<script src="ui.js?v=49"></script>
+<script src="fonts.js?v=49"></script>
 </body>
 </html>

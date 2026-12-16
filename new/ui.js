@@ -213,11 +213,11 @@ addEventListener('click', e => { const l = e.target.closest?.('a[target=_blank]'
 /* tastiera: su e giù dentro la colonna, invio o destra apre, backspace o sinistra torna. le stesse istruzioni stanno scritte a sinistra */
 const BK = ['backspace', 'back'], OP = [['↑↓', 'move'], ['↵', 'open'], BK], HINT = { 0: OP, 1: OP, 2: OP, 3: [['←→', 'photo'], ['↵', 'view'], BK] };
 const level = () => c2 ? (document.activeElement?.matches?.('.sheet .ph') ? 3 : 2) : c1 ? 1 : 0;
-/* frecce disegnate a pixel interi: la stessa punta da cinque per tutte, invio largo quanto la coppia su e giù */
+/* frecce disegnate a pixel interi: la stessa punta da cinque per tutte, invio largo quanto la coppia su e giù, indietro a metà tra i due */
 const PX = (() => { const svg = (w, h, P) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges"><path d="${P.map(([x, y, a, b]) => `M${x} ${y}h${a}v${b}h${-a}z`).join('')}"/></svg>`;
-  return { '↑': svg(5, 11, [[2, 0, 1, 11], [1, 1, 3, 1], [0, 2, 1, 1], [4, 2, 1, 1]]), '↓': svg(5, 11, [[2, 0, 1, 11], [1, 9, 3, 1], [0, 8, 1, 1], [4, 8, 1, 1]]), '←': svg(11, 5, [[0, 2, 11, 1], [1, 1, 1, 3], [2, 0, 1, 1], [2, 4, 1, 1]]), '→': svg(11, 5, [[0, 2, 11, 1], [9, 1, 1, 3], [8, 0, 1, 1], [8, 4, 1, 1]]),
-    '↵': svg(21, 7, [[0, 4, 21, 1], [20, 0, 1, 4], [1, 3, 1, 3], [2, 2, 1, 1], [2, 6, 1, 1]]) }; })();
-let lv = -1; function hint() { const l = level(); if (l === lv) return; lv = l; keys.innerHTML = HINT[l].map(([k, t]) => `<span><b${k === 'backspace' ? '' : ' class="px"'}>${(k === 'backspace' ? [k] : [...k]).map(c => `<kbd data-k="${c}">${PX[c] || c}</kbd>`).join('')}</b><i>${t}</i></span>`).join(''); }
+  return { '↑': svg(5, 11, [[2, 0, 1, 11], [1, 1, 3, 1], [0, 2, 1, 1], [4, 2, 1, 1]]), '↓': svg(5, 11, [[2, 0, 1, 11], [1, 9, 3, 1], [0, 8, 1, 1], [4, 8, 1, 1]]), '←': svg(9, 5, [[0, 2, 9, 1], [1, 1, 1, 3], [2, 0, 1, 1], [2, 4, 1, 1]]), '→': svg(9, 5, [[0, 2, 9, 1], [7, 1, 1, 3], [6, 0, 1, 1], [6, 4, 1, 1]]),
+    backspace: svg(17, 5, [[0, 2, 17, 1], [1, 1, 1, 3], [2, 0, 1, 1], [2, 4, 1, 1]]), '↵': svg(21, 7, [[0, 4, 21, 1], [20, 0, 1, 4], [1, 3, 1, 3], [2, 2, 1, 1], [2, 6, 1, 1]]) }; })();
+let lv = -1; function hint() { const l = level(); if (l === lv) return; lv = l; keys.innerHTML = HINT[l].map(([k, t]) => `<span><b>${(k === 'backspace' ? [k] : [...k]).map(c => `<kbd data-k="${c}">${PX[c] || c}</kbd>`).join('')}</b><i>${t}</i></span>`).join(''); }
 hint(); addEventListener('focusin', hint);
 const lit = k => { const b = $(`kbd[data-k="${k}"]`, keys); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); } };
 const stops = el => el === nav ? $$('button', nav) : $$('button:not(.back),a', el).filter(x => x.offsetParent);
