@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Minimal black and white site for mi·rài, audiovisual artist. After an enter button, a 3D ASCII logo assembles out of small dim glyphs, cuts to the corner and drips a tiny menu down the left edge; sections open as horizontal columns that invert an oscillating ASCII engraving of a cosmic serpent. Three logo versions, two colour schemes, optional noise sound.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="darkreader-lock">
 <link id="fnt" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#fff;--soft:#b4b4b4;--dim:.62;--fs:11px;--x:18px;--nav:216px;--row:22px}
@@ -13,7 +14,7 @@ html[data-colour=red]{--ink:#ff3b36;--soft:#c4554f;--dim:.82}
 html{--top:52vh}html[data-logo="0"]{--top:40vh}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#000}
-body{font:400 var(--fs)/1.6 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;color:var(--ink);-webkit-text-size-adjust:100%}
+body{font:400 var(--fs)/1.6 var(--face,"JetBrains Mono"),"JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;color:var(--ink);-webkit-text-size-adjust:100%}
 a,button{font:inherit;color:inherit;background:none;border:0;text-align:left;text-decoration:none;cursor:pointer}
 :focus-visible{outline:1px solid currentColor;outline-offset:2px}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -84,6 +85,8 @@ dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;margin-bo
 /* tasti */
 kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#000}
 #keys{position:fixed;left:var(--x);bottom:68px;z-index:3;display:grid;gap:4px;color:var(--soft);opacity:0;mix-blend-mode:difference;transition:opacity .6s steps(5);pointer-events:none}#keys.in{opacity:1}#keys span{display:flex;gap:4px}#keys i{font-style:normal;margin-left:4px}
+/* prova dei font, solo con ?font */
+.faces #keys{bottom:152px}.faces #set .fc{margin-bottom:8px}
 /* visore */
 #view{position:fixed;inset:0;z-index:30;background:#000;perspective:1100px;overflow:hidden}#view .stage{position:absolute;inset:0;will-change:transform}#view[hidden]{display:none}#view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #view .vt{position:absolute;left:var(--x);top:14px;max-width:calc(100vw - 2*var(--x));pointer-events:none;mix-blend-mode:difference;color:var(--soft)}
@@ -141,5 +144,6 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 <script src="shots.js"></script>
 <script src="viewer.js"></script>
 <script src="ui.js"></script>
+<script src="fonts.js"></script>
 </body>
 </html>

@@ -334,7 +334,7 @@ const GLX = (() => {
   /* ---------- atlanti di caratteri ---------- */
   const atlas = (chars, w, h, sort) => {
     const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = w * chars.length; c.height = h;
-    const put = list => { x.fillStyle = '#000'; x.fillRect(0, 0, c.width, h); x.fillStyle = '#fff'; x.font = `700 ${h * .84}px "JetBrains Mono",monospace`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const put = list => { x.fillStyle = '#000'; x.fillRect(0, 0, c.width, h); x.fillStyle = '#fff'; x.font = `700 ${h * .84}px "${self.FACE || 'JetBrains Mono'}","JetBrains Mono",monospace`; x.textAlign = 'center'; x.textBaseline = 'middle';
       list.forEach((g, i) => { x.save(); x.beginPath(); x.rect(i * w, 0, w, h); x.clip(); if (g === '█') x.fillRect(i * w, 0, w, h); else x.fillText(g, i * w + w / 2, h * .54); x.restore(); }); };
     let list = [...chars]; put(list);
     const read = () => x.getImageData(0, 0, c.width, h).data;
