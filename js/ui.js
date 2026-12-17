@@ -31,10 +31,10 @@ const SOON = `<button class="r soon" aria-disabled="true" aria-label="bandcamp, 
 const demoList = () => { let y = ''; return DEMOS.L.map((t, i) => (t.y === y ? '' : `<p class="k">${(y = t.y) === '22-24' ? '2022-24, unmixed and unmastered' : y}</p>`) + row(`<em>${String(t.n).padStart(2, '0')}</em>${t.t}`, i, DEMOS.mm(t.ms))).join(''); };
 /* ricerca: prima la tesi, poi lo statement */
 const NOTES = [
-  { t: 'jumping is not a crime', k: 'paper', html: () => `
+  { t: 'jumping is not a crime', k: 'thesis', html: () => `
     <div class="which" role="group" aria-label="Language"><button data-lang="en">english</button><button data-lang="it">italiano</button></div>
     <div class="abs"><p>Jumping is not a crime, written for my History of Electronic Music exam.</p>
-    <p>In 1995 Eric Persing puts out a sample CD-ROM, Distorted Reality. The same sounds end up in Silent Hill 2, then in a plugin, then in Atlanta trap, and almost nobody knows where they come from. The paper follows them through Mark Fisher's hauntology, up to Drain Gang, Yabujin and PC Music.</p></div>
+    <p>In 1995 Eric Persing puts out a sample CD-ROM, Distorted Reality. The same sounds end up in Silent Hill 2, then in a plugin, then in Atlanta trap, and almost nobody knows where they come from. The thesis follows them through Mark Fisher's hauntology, up to Drain Gang, Yabujin and PC Music.</p></div>
     <article class="paper" aria-live="polite"></article>` },
   { t: 'statement / inspirations', s: 'statement', k: '', html: () => `
     <article class="stm" lang="en"></article>` }
@@ -238,7 +238,7 @@ const view = (l, i, title, from) => VIEW.open(l, i, { title, sfx: (n, ...x) => S
 /* il paper intero, testo identico all'originale: si carica solo quando lo si apre */
 function paper(l) {
   if (!$('.stm', c2)) { store.lang = l; save(); } $$('[data-lang]', c2).forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l)); const el = $('.paper,.stm', c2), stm = el.matches('.stm'), put = () => { if (el.isConnected) { el.lang = l; el.innerHTML = stm ? BIO[l].replaceAll('@@', IMG) : PAPER[l]; emit(el, 0); } };
-  if (stm || typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'js/paper.js?v=3'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The paper didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
+  if (stm || typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'js/paper.js?v=3'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The thesis didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
 }
 /* la testa si carica una volta sola */
 const HEAD = [2.2, 2.78, .50, 128, .007];   /* riquadro e grana */
