@@ -6,7 +6,7 @@
 <style>
 
 /* Palette tema corrente */
-:root { --bg: #000000;--bg-soft: #0d0d10;--text: #e6e3dc;--text-muted: #7e7e83;--accent: #484961;--link: #484961;--strong: #ffffff;--em: #c6c4be;--quote-border: #3a3d44;--quote-bg: rgba(255,255,255,0.04);--table-border: rgba(230,227,220,0.14);--code-bg: #0d0d10;--code-fg: #e6e3dc; }
+:root { --bg: #000000;--bg-soft: #0d0d10;--text: #e6e3dc;--text-muted: #7e7e83;--accent: #484961;--link: #ff5555;--strong: #ffffff;--em: #c6c4be;--quote-border: #3a3d44;--quote-bg: rgba(255,255,255,0.04);--table-border: rgba(230,227,220,0.14);--code-bg: #0d0d10;--code-fg: #e6e3dc; }
 
 @page {
   size: A4;
@@ -213,8 +213,12 @@ a {
   color: var(--link);
   text-decoration: none;
   border-bottom: 1px dotted var(--link);
+  transition: text-shadow 0.15s, border-bottom-color 0.15s;
 }
-a:hover { border-bottom-style: solid; }
+a:hover { border-bottom-style: solid; text-shadow: 0 0 10px rgba(255,80,80,0.8); }
+
+::selection { background: #ff2020; color: #000; }
+::-moz-selection { background: #ff2020; color: #000; }
 
 /* ---- blockquote ---- */
 blockquote {

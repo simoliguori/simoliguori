@@ -6,7 +6,7 @@
 <style>
 
 /* Palette tema corrente */
-:root { --bg: #000000;--bg-soft: #0d0d10;--text: #e6e3dc;--text-muted: #7e7e83;--accent: #484961;--link: #484961;--strong: #ffffff;--em: #c6c4be;--quote-border: #3a3d44;--quote-bg: rgba(255,255,255,0.04);--table-border: rgba(230,227,220,0.14);--code-bg: #0d0d10;--code-fg: #e6e3dc; }
+:root { --bg: #000000;--bg-soft: #0d0d10;--text: #e6e3dc;--text-muted: #7e7e83;--accent: #484961;--link: #ff5555;--strong: #ffffff;--em: #c6c4be;--quote-border: #3a3d44;--quote-bg: rgba(255,255,255,0.04);--table-border: rgba(230,227,220,0.14);--code-bg: #0d0d10;--code-fg: #e6e3dc; }
 
 @page {
   size: A4;
@@ -213,8 +213,12 @@ a {
   color: var(--link);
   text-decoration: none;
   border-bottom: 1px dotted var(--link);
+  transition: text-shadow 0.15s, border-bottom-color 0.15s;
 }
-a:hover { border-bottom-style: solid; }
+a:hover { border-bottom-style: solid; text-shadow: 0 0 10px rgba(255,80,80,0.8); }
+
+::selection { background: #ff2020; color: #000; }
+::-moz-selection { background: #ff2020; color: #000; }
 
 /* ---- blockquote ---- */
 blockquote {
@@ -522,13 +526,13 @@ section.footnotes hr {
 <hr />
 <ol>
 <li id="fn:1">
-<p>Identificazione collettiva dei campioni di <em>Distorted Reality</em> in <em>Silent Hill 2</em>: https://silenthillforum.com/viewtopic.php?t=16347&#160;<a class="footnote-backref" href="#fnref:1" title="Jump back to footnote 1 in the text">↩</a></p>
+<p>Identificazione collettiva dei campioni di <em>Distorted Reality</em> in <em>Silent Hill 2</em>: <a href="https://silenthillforum.com/viewtopic.php?t=16347" target="_blank" rel="noopener">https://silenthillforum.com/viewtopic.php?t=16347</a>&#160;<a class="footnote-backref" href="#fnref:1" title="Jump back to footnote 1 in the text">↩</a></p>
 </li>
 <li id="fn:8">
-<p>https://it.wikipedia.org/wiki/Plunderphonics&#160;<a class="footnote-backref" href="#fnref:8" title="Jump back to footnote 2 in the text">↩</a></p>
+<p><a href="https://it.wikipedia.org/wiki/Plunderphonics" target="_blank" rel="noopener">https://it.wikipedia.org/wiki/Plunderphonics</a>&#160;<a class="footnote-backref" href="#fnref:8" title="Jump back to footnote 2 in the text">↩</a></p>
 </li>
 <li id="fn:2">
-<p>Sul <em>gopnik</em> e l’hardbass est-europeo come orizzonte iconografico del jumpstyle della stessa area: https://it.wikipedia.org/wiki/Gopnik — esempio sonoro: https://youtu.be/mM14xW7edWM&#160;<a class="footnote-backref" href="#fnref:2" title="Jump back to footnote 3 in the text">↩</a></p>
+<p>Sul <em>gopnik</em> e l’hardbass est-europeo come orizzonte iconografico del jumpstyle della stessa area: <a href="https://it.wikipedia.org/wiki/Gopnik" target="_blank" rel="noopener">https://it.wikipedia.org/wiki/Gopnik</a> — esempio sonoro: <a href="https://youtu.be/mM14xW7edWM" target="_blank" rel="noopener">https://youtu.be/mM14xW7edWM</a>&#160;<a class="footnote-backref" href="#fnref:2" title="Jump back to footnote 3 in the text">↩</a></p>
 </li>
 </ol>
 </div>

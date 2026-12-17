@@ -548,7 +548,12 @@ body.scroll-locked .ecce-robot:not(.spawning):not(.spawned) { opacity: 0; }
   cursor: pointer;
   color: #cc6666;
   border: 1px solid #552222;
-  padding: 1px 6px;
+  width: 20px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   font-size: 12px;
   transition: all 0.1s;
   user-select: none;
@@ -1552,7 +1557,7 @@ button:focus,
   font-size: 12px;
   line-height: 2;
   z-index: 1000;
-  margin-top: 5000px;
+  margin-top: 0;
   /* Fill the viewport and center the monologue so it sits mid-screen as you
      scroll down into it (the text grows from the centre while it types). */
   min-height: 100vh;
@@ -1568,6 +1573,30 @@ button:focus,
   letter-spacing: 0.02em;
 }
 .hidden-message.visible { opacity: 1; transform: translateY(0); }
+
+/* ── Lead-in descent: scattered whispers you fall through on the way down to
+   the secret message. Barely legible red-on-black; brighten + glow on hover
+   so they read as something you can reach for. ── */
+.void-whispers {
+  position: relative;
+  width: 100%;
+  height: 2600px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1000;
+}
+.void-whispers a {
+  position: absolute;
+  pointer-events: auto;
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  text-decoration: none;
+  color: #1e0b0b;
+  transition: color 0.45s ease, text-shadow 0.45s ease;
+}
+.void-whispers a:hover { color: #ff5555; text-shadow: 0 0 10px rgba(255, 80, 80, 0.65); }
 .hidden-message p {
   margin: 0 auto 20px;
   max-width: 600px;
@@ -1611,24 +1640,29 @@ button:focus,
 #soundboard {
   position: relative;
   text-align: center;
-  padding: 80px 24px 160px;
+  padding: 70px 24px 90px;
   z-index: 1000;
   opacity: 0;
   visibility: hidden;
   transform: translateY(40px);
   pointer-events: none;
+  /* display:none while hidden so it adds NO scroll height — this way the bottom
+     of the scroll lands exactly on the centred secret message. JS flips it to
+     block (with a reflow) just before revealing, so the fade-in still plays. */
+  display: none;
   transition: opacity 1.4s ease, transform 1.4s ease, visibility 0s linear 1.4s;
 }
 #soundboard.revealed {
+  display: block;
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
   pointer-events: auto;
-  /* Once the monologue is done the site stretches: a full viewport of void opens
-     up so the controller sits well below, reached only by scrolling further. */
-  margin-top: 100vh;
+  /* A scroll gap opens below the message once the monologue is done. */
+  margin-top: 68vh;
   transition: opacity 1.4s ease, transform 1.4s ease, visibility 0s linear 0s;
 }
+
 /* hint nascosto sopra il controller: nero su nero, si rivela solo evidenziando il testo */
 .konami-hint {
   color: #000;
@@ -2080,6 +2114,7 @@ body.lightbox-open #nr-player {
 .bio-statement::after { content: ''; display: block; clear: both; }
 
 /* IT / EN language toggle */
+
 .lang-toggle {
   display: inline-flex;
   border: 1px solid #441111;
@@ -2105,7 +2140,6 @@ body.lightbox-open #nr-player {
   background: rgba(255, 40, 40, 0.08);
   text-shadow: 0 0 8px rgba(255, 70, 70, 0.5);
 }
-
 /* Prose body */
 .bio-body { font-size: 12.5px; line-height: 1.95; color: #b65555; }
 .bio-body p { margin: 0 0 13px; }
@@ -2121,9 +2155,9 @@ body.lightbox-open #nr-player {
   border-bottom: 1px solid #3a1010;
   text-shadow: 0 0 8px rgba(255, 70, 70, 0.35);
 }
+
 .bio-statement[data-lang="it"] .l-en { display: none; }
 .bio-statement[data-lang="en"] .l-it { display: none; }
-
 /* Ecce homo scripture block */
 .bio-scripture {
   clear: both;
@@ -2449,16 +2483,13 @@ body.lightbox-open #nr-player {
     <div class="menu-item" data-key="portfolio">
       [02] PORTFOLIO
     </div>
-    <div class="menu-item" data-key="resources">
-      [03] RESOURCES
-    </div>
     <div class="menu-item" data-key="links">
-      [04] LINKS
+      [03] LINKS
     </div>
     <div class="menu-item" data-key="contact">
-      [05] GUESTBOOK
+      [04] GUESTBOOK
     </div>
-    <div class="menu-hint hint-desktop" id="menuHint"><span class="k">↑↓</span> NAV <span class="sep">·</span> <span class="k">ENTER</span> OPEN <span class="sep">·</span> <span class="k">BACKSPACE</span> BACK <span class="sep">·</span> <span class="k">[1-5]</span> JUMP</div>
+    <div class="menu-hint hint-desktop" id="menuHint"><span class="k">↑↓</span> NAV <span class="sep">·</span> <span class="k">ENTER</span> OPEN <span class="sep">·</span> <span class="k">BACKSPACE</span> BACK <span class="sep">·</span> <span class="k">[1-4]</span> JUMP</div>
     <div class="menu-hint hint-mobile"><span class="k">TAP</span> TO OPEN <span class="sep">·</span> <span class="k">✕</span> TO CLOSE</div>
   </div>
 
@@ -2532,8 +2563,8 @@ body.lightbox-open #nr-player {
               <span class="thesis-cap-x">↳ click to read</span>
             </span>
           </a>
-          <p>As a child of the internet, much of what I do is born there. As a teenager I was shaped by the sounds and images of early <em>Drain Gang</em> — <em>Bladee</em>, <em>Ecco2k</em>, <em>Whitearmor</em>'s abrasive beats — and I was struck by the narrative microcosm of figures like <em>Yabujin</em>: the early internet and Y2K aesthetic, post-irony, the digital melancholy of soundfonts and CD-ROM samples. The paradigm I'm speaking of is captured perfectly in my thesis for the History of Electronic Music exam, <em><span class="thesis-open" data-thesis role="button" tabindex="0">Jumping is not a crime</span></em>, where I relate the aforementioned scene to a postmodern transposition of <em>Mark Fisher</em>'s hauntology.</p>
-          <p>From this thesis comes the moniker <strong>mi·rài</strong>, devoted to my musical practice: a nod to <em>Fisher</em>'s hauntological principles in a postmodern key — the future we had been promised, whose positivist ambition, dating back to a few decades before Y2K, has by now become an aesthetic in its own right.</p>
+          <p>As a child of the internet, much of what I do is born there. As a teenager I was shaped by the sounds and images of early <em>Drain Gang</em> — <em>Bladee</em>, <em>Ecco2k</em>, <em>Whitearmor</em>'s abrasive beats — and I was struck by the narrative microcosm of figures like <em>Yabujin</em>: the early internet and Y2K aesthetic, post-irony, the digital melancholy of soundfonts and CD-ROM samples. The paradigm I'm speaking of is captured perfectly in my research I wrote for my History of Electronic Music exam, <em><span class="thesis-open" data-thesis role="button" tabindex="0">Jumping is not a crime</span></em>, where I relate the aforementioned scene to a postmodern transposition of <em>Mark Fisher</em>'s hauntology.</p>
+          <p>Related to this thesis is the moniker <strong>mi·rài</strong>, designated to my musical practice: a nod to <em>Fisher</em>'s hauntological principles in a postmodern key — the future we had been promised, whose positivist ambition, dating back to a few decades before Y2K, has by now become an aesthetic in its own right.</p>
           <a class="uochi-card" href="https://uochitoki.bandcamp.com/track/ecce-robot" target="_blank" rel="noopener" aria-label="Uochi Toki — Ecce Robot on Bandcamp">
             <img src="assets/img/previews/uochitoki-ecce-robot.jpg" loading="lazy" alt="Uochi Toki — Idioti (cover)">
             <span class="thesis-cap">
@@ -2542,7 +2573,7 @@ body.lightbox-open #nr-player {
               <span class="thesis-cap-x">from Idioti · 2015 · ↳ bandcamp</span>
             </span>
           </a>
-          <p>The macro-project <strong>Ecce Robot</strong> takes its name instead from the <em>Uochi Toki</em> track of the same name, which I feel to be the contemporary synopsis closest to my practice. It is the "umbrella" project of my visual practice, with an imprinting turned toward the collective and the multimedia. mi·rài and Ecce Robot are each the counterpart of the other: the sound and the image of the same research.</p>
+          <p>The macro-project <strong>Ecce Robot</strong> takes its name instead from the <em>Uochi Toki</em> track of the same name, an enormous inspiration and extremely relevant, narrational synopsis of my approach to creativity. It is the "umbrella" project of my visual practice, with an imprinting turned toward the collective and the multimedia. mi·rài and Ecce Robot are each the counterpart of the other: the sound and the image of the same research.</p>
           <div class="bio-scripture">
             Exivit iterum Pilatus foras, et dicit eis: «Ecce adduco vobis eum foras, ut cognoscatis quia in eo nullam causam invenio». (Exivit ergo Jesus portans coronam spineam, et purpureum vestimentum). Et dicit eis: <span class="ecce">«Ecce homo»</span>. Cum ergo vidissent eum pontifices et ministri, clamabant dicentes: «Crucifige, crucifige eum!».
             <span class="trans">Pilate went outside again and said to them: «Look, I am bringing him out to you, so that you may know that I find no case against him.» So Jesus came out, wearing the crown of thorns and the purple robe. And Pilate said to them: <strong>«Behold the man.»</strong> When the chief priests and the officers saw him, they shouted: «Crucify him! Crucify him!».</span>
@@ -2781,27 +2812,6 @@ body.lightbox-open #nr-player {
     </div>
   </div>
 
-  <!-- ── RESOURCES ── -->
-  <div class="section-window" id="sec-resources">
-    <div class="win-titlebar">
-      <span class="win-title">// RESOURCES</span>
-      <span class="win-chrome">──────────────────────────────────────────</span>
-      <span class="win-close" data-close="resources">✕</span>
-    </div>
-    <div class="win-body">
-      <div class="pf-grid">
-        <a href="https://youtu.be/32oo0oyLUdE" target="_blank" class="pf-card">
-          <img src="assets/img/as-evident-as-euclid.jpg" loading="lazy" class="pf-img" alt="">
-          <div class="pf-label">↳ as evident as euclid</div>
-        </a>
-        <a href="https://youtu.be/evlGVKxWj9g?list=PLz0-jQT1WHB07uKqoxUCrhmngZHj5_weY" target="_blank" class="pf-card">
-          <img src="assets/img/i-am-not-a-robot.jpeg" loading="lazy" class="pf-img" alt="">
-          <div class="pf-label">↳ i am not a robot</div>
-        </a>
-      </div>
-    </div>
-  </div>
-
   <!-- ── LINKS ── -->
   <div class="section-window" id="sec-links">
     <div class="win-titlebar">
@@ -2871,6 +2881,22 @@ body.lightbox-open #nr-player {
       <span class="hint-mobile">tap to skip boot</span>
     </span>
     <span>© 2026 mi·rài://audiovisual</span>
+  </div>
+
+  <!-- ═══ LEAD-IN WHISPERS — faint, scattered, clickable; fall through them on the descent ═══ -->
+  <div class="void-whispers" aria-hidden="true">
+    <a href="https://youtu.be/32oo0oyLUdE" target="_blank" rel="noopener" style="top:160px;left:17%;color:#1c0a0a;transform:rotate(-1deg)">as evident as euclid</a>
+    <a href="https://youtu.be/evlGVKxWj9g?list=PLz0-jQT1WHB07uKqoxUCrhmngZHj5_weY" target="_blank" rel="noopener" style="top:360px;left:61%;color:#24100f">i am not a robot</a>
+    <a href="https://youtu.be/evlGVKxWj9g?list=PLz0-jQT1WHB07uKqoxUCrhmngZHj5_weY" target="_blank" rel="noopener" style="top:540px;left:29%;color:#170808;transform:rotate(2deg)">i am not a robot</a>
+    <a href="https://youtu.be/32oo0oyLUdE" target="_blank" rel="noopener" style="top:720px;left:70%;color:#2a1211">as evident as euclid</a>
+    <a href="https://youtu.be/32oo0oyLUdE" target="_blank" rel="noopener" style="top:980px;left:12%;color:#1a0909">as evident as euclid</a>
+    <a href="https://youtu.be/evlGVKxWj9g?list=PLz0-jQT1WHB07uKqoxUCrhmngZHj5_weY" target="_blank" rel="noopener" style="top:1140px;left:47%;color:#200c0c;transform:rotate(-2deg)">i am not a robot</a>
+    <a href="https://youtu.be/32oo0oyLUdE" target="_blank" rel="noopener" style="top:1360px;left:66%;color:#160707">as evident as euclid</a>
+    <a href="https://youtu.be/evlGVKxWj9g?list=PLz0-jQT1WHB07uKqoxUCrhmngZHj5_weY" target="_blank" rel="noopener" style="top:1580px;left:21%;color:#271010;transform:rotate(1deg)">i am not a robot</a>
+    <a href="https://youtu.be/32oo0oyLUdE" target="_blank" rel="noopener" style="top:1800px;left:53%;color:#190808">as evident as euclid</a>
+    <a href="https://youtu.be/evlGVKxWj9g?list=PLz0-jQT1WHB07uKqoxUCrhmngZHj5_weY" target="_blank" rel="noopener" style="top:2000px;left:34%;color:#230f0e;transform:rotate(-1deg)">i am not a robot</a>
+    <a href="https://youtu.be/evlGVKxWj9g?list=PLz0-jQT1WHB07uKqoxUCrhmngZHj5_weY" target="_blank" rel="noopener" style="top:2200px;left:68%;color:#150707">i am not a robot</a>
+    <a href="https://youtu.be/32oo0oyLUdE" target="_blank" rel="noopener" style="top:2400px;left:25%;color:#1d0b0a;transform:rotate(2deg)">as evident as euclid</a>
   </div>
 
   <!-- ═══ HIDDEN MESSAGE ═══ -->
@@ -2967,7 +2993,7 @@ const ASCII_ART = `███╗   ███╗██╗██████╗  �
   mi·rài://audiovisual
   multimedia · idm · glitch · real-time systems`;
 
-const SECTION_KEYS = ['about', 'portfolio', 'resources', 'links', 'contact'];
+const SECTION_KEYS = ['about', 'portfolio', 'links', 'contact'];
 
 // ─────────────────────────────────────────────
 // GUESTBOOK (Supabase) — permanent public comments
@@ -2981,7 +3007,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const GUESTBOOK_TABLE   = 'guestbook';
 
 const BOOT_LINES = [
-  { text: '> INITIALIZING mi·rài://audiovisual OS v0.1', cls: 'out-prompt', pre: 0 },
+  { text: '> INITIALIZING mi·rài://audiovisual PARADIGM v0.9', cls: 'out-prompt', pre: 0 },
   { text: '> LOADING AUDIO ENGINE............... [OK]',    cls: 'out-ok',     pre: 180 },
   { text: '> LOADING VISUAL ENGINE.............. [OK]',   cls: 'out-ok',     pre: 80  },
   { text: '> SPAWNING COSMIC ENTITY............. [OK]',   cls: 'out-ok',     pre: 120 },
@@ -4287,6 +4313,31 @@ function initSoundboard() {
     btn.addEventListener('mouseup',    onRelease);
     btn.addEventListener('touchend',   onRelease, { passive: false });
   });
+
+  // ── Keyboard input — same feel as the on-screen pad ──
+  // Arrows → directions, A/B → face buttons, Enter stands in for Start.
+  // A keypress only fires the pad sound + visual when it advances the
+  // sequence, so ordinary arrow/menu navigation stays silent.
+  const KEY_TO_SND = {
+    ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+    a: 'a', b: 'b', Enter: 'start',
+  };
+  window.addEventListener('keydown', e => {
+    if (konamiFired) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const snd = KEY_TO_SND[k];
+    if (!snd) return;
+    if (snd !== KONAMI[konamiIdx]) { konamiCheck(snd); return; }
+    const btn = document.querySelector('.snes-btn[data-snd="' + snd + '"]');
+    if (btn) {
+      btn.classList.add('pressed');
+      setTimeout(() => btn.classList.remove('pressed'), 180);
+    }
+    playMembraneDown();
+    sbPlay(snd);
+    tiltSnes(snd);
+    konamiCheck(snd);
+  });
 }
 
 // ─────────────────────────────────────────────
@@ -5088,6 +5139,8 @@ function initSoundboard() {
       .then(() => {
         const sb = document.getElementById('soundboard');
         if (sb) {
+          sb.style.display = 'block';   // take it into layout…
+          void sb.offsetWidth;          // …force a reflow so the fade transition runs
           sb.classList.add('revealed');
           sb.removeAttribute('aria-hidden');
         }
