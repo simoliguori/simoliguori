@@ -91,6 +91,7 @@ dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;margin-bo
 .bio{padding:0 0 40px 14px;white-space:nowrap}.bio p{margin-bottom:10px}.bio h3{color:inherit;opacity:var(--dim);margin:12px 0 2px}
 .stm{display:flow-root;line-height:1.72}.stm em{font-style:italic}.stm p{text-wrap:pretty}.stm blockquote{color:var(--soft);border-left:1px solid;padding-left:12px}.stm .tr{display:block;margin-top:8px}
 .card{display:flex;gap:12px;align-items:end;margin:4px 0 16px}.card img{width:92px;flex:none}.card span{display:grid}.card i{font-style:normal;color:var(--soft)}.card i:nth-child(2){color:var(--ink);text-decoration:underline;text-underline-offset:3px}.card:hover i:nth-child(2){background:var(--ink);color:#000;text-decoration:none}
+.stm .card{display:block;float:right;clear:both;width:min(160px,42%);margin:6px 0 12px 20px;line-height:1.5}.stm .card~.card{float:left;width:min(132px,42%);margin:6px 20px 12px 0}.stm .card~.card+p{clear:right}.stm .card img{display:block;width:100%;height:auto;margin-bottom:6px}.stm blockquote{display:flow-root;clear:both}.c2 .stm p,.c2 .stm blockquote{max-width:none}
 
 /* guestbook */
 .gb{padding:clamp(18px,calc(100vh - 600px),var(--top)) 14px 60px}.gb form{margin-bottom:26px}.gb form p{margin-bottom:10px}.gb label{display:block;opacity:var(--dim)}
@@ -204,18 +205,18 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 <div id="load" class="ld" role="progressbar" aria-label="loading" aria-valuemin="0" aria-valuemax="100"><b>loading</b><i><u></u></i><small>00%</small></div>
 <script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&(e.message||(e.target||{}).tagName==='SCRIPT')){l.className='ld bad';l.querySelector('b').textContent='signal lost';l.querySelector('small').textContent='reload the page'}},true)</script>
 <button id="enter" aria-label="click to enter, with sound"><span><svg viewBox="0 0 28 9" width="56" height="18" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h3v1h-3zM0 4h2v1h-2zM3 4h2v1h-2zM0 5h2v1h-2zM0 6h2v1h-2zM0 7h2v1h-2zM3 7h2v1h-2zM1 8h3v1h-3zM7 0h2v1h-2zM7 1h2v1h-2zM7 2h2v1h-2zM7 3h2v1h-2zM7 4h2v1h-2zM7 5h2v1h-2zM7 6h2v1h-2zM7 7h2v1h-2zM7 8h2v1h-2zM11 0h2v1h-2zM11 1h2v1h-2zM11 3h2v1h-2zM11 4h2v1h-2zM11 5h2v1h-2zM11 6h2v1h-2zM11 7h2v1h-2zM11 8h2v1h-2zM16 3h3v1h-3zM15 4h2v1h-2zM18 4h2v1h-2zM15 5h2v1h-2zM15 6h2v1h-2zM15 7h2v1h-2zM18 7h2v1h-2zM16 8h3v1h-3zM22 0h2v1h-2zM22 1h2v1h-2zM22 2h2v1h-2zM22 3h2v1h-2zM26 3h2v1h-2zM22 4h2v1h-2zM25 4h2v1h-2zM22 5h4v1h-4zM22 6h4v1h-4zM22 7h2v1h-2zM25 7h2v1h-2zM22 8h2v1h-2zM26 8h2v1h-2z"/></svg></span></button>
-<script src="js/assets.js?v=76"></script>
-<script src="js/gl.js?v=76"></script>
-<script src="js/head.js?v=76"></script>
-<script src="js/sfx.js?v=76"></script>
-<script src="js/shots.js?v=76"></script>
-<script src="js/viewer.js?v=76"></script>
-<script src="js/tracks.js?v=76"></script>
-<script src="js/demos.js?v=76"></script>
-<script src="js/bio.js?v=76"></script>
-<script src="js/void.js?v=76"></script>
-<script src="js/guestbook.js?v=76"></script>
-<script src="js/ui.js?v=76"></script>
-<script src="js/fonts.js?v=76"></script>
+<script src="js/assets.js?v=84"></script>
+<script src="js/gl.js?v=84"></script>
+<script src="js/head.js?v=84"></script>
+<script src="js/sfx.js?v=84"></script>
+<script src="js/shots.js?v=84"></script>
+<script src="js/viewer.js?v=84"></script>
+<script src="js/tracks.js?v=84"></script>
+<script src="js/demos.js?v=84"></script>
+<script src="js/bio.js?v=84"></script>
+<script src="js/void.js?v=84"></script>
+<script src="js/guestbook.js?v=84"></script>
+<script src="js/ui.js?v=84"></script>
+<script src="js/fonts.js?v=84"></script>
 </body>
 </html>

@@ -37,8 +37,7 @@ const NOTES = [
     <p>In 1995 Eric Persing puts out a sample CD-ROM, Distorted Reality. The same sounds end up in Silent Hill 2, then in a plugin, then in Atlanta trap, and almost nobody knows where they come from. The paper follows them through Mark Fisher's hauntology, up to Drain Gang, Yabujin and PC Music.</p></div>
     <article class="paper" aria-live="polite"></article>` },
   { t: 'statement / inspirations', s: 'statement', k: '', html: () => `
-    <div class="which" role="group" aria-label="Language"><button data-lang="en">english</button><button data-lang="it">italiano</button></div>
-    <article class="stm" aria-live="polite"></article>` }
+    <article class="stm" lang="en"></article>` }
 ];
 /* i due profili: la griglia salvata si vede subito e sempre. sopra si accende quella dal vivo solo se instagram dice davvero di essersi caricato:
    spesso rifiuta di farsi incorporare, e il browser non lo segnala */
@@ -53,7 +52,7 @@ const SEC = {
     <h3>tools</h3><p>Ableton Live · TouchDesigner · Max/MSP · DaVinci Resolve</p></div>` },
   research: { pages: NOTES, html: () => `<div class="list">${NOTES.map((n, i) => row(n.t, i, n.k)).join('')}</div>` },
   portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(`<em>${String(i + 1).padStart(2, '0')}</em>${w.t}`, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
-  demos: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
+  music: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
   links: { pages: SOCIAL, html: () => `<div class="list">${SOCIAL.map((s, i) => row(s.t, i, '→')).join('')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
   guestbook: { wide: 1, html: GB.html, mount: el => GB.mount(el, () => SFX.play(st.mode, 'ui'), l => emit(l, 0)) }
 };
@@ -160,7 +159,7 @@ function scramble(el) { // solo testi brevi, restano leggibili a fine corsa
 const TEXT = 'p,li,dt,dd,h1,h2,h3,figcaption'; let busy = 0;
 function emit(el, wait = 160) {
   if (calm) return;
-  const all = $$('.r,.ph,.cv,.ct,' + TEXT, el).filter(e => e.offsetParent && !e.closest('.r *')), now = performance.now(), from = Math.max(wait, busy - now), L = [];
+  const all = $$('.r,.ph,.cv,.ct,.card,' + TEXT, el).filter(e => e.offsetParent && !e.closest('.r *')), now = performance.now(), from = Math.max(wait, busy - now), L = [];
   for (const e of all) { if (e.querySelector('.r,.ph,.cv,' + TEXT)) continue; const b = e.getBoundingClientRect(); if (b.height < 1 || b.top >= innerHeight || b.bottom <= 0) continue;
     const lh = e.matches(TEXT) && !e.querySelector('input,textarea') ? parseFloat(getComputedStyle(e).lineHeight) || b.height : b.height; L.push([e, Math.max(1, Math.min(Math.round(b.height / lh), Math.ceil((innerHeight - b.top) / lh))), lh]); if (L.length >= 60) break; }
   const n = L.reduce((s, l) => s + l[1], 0), step = Math.min(95, Math.max(26, 900 / n)), D = 300; let i = 0;
@@ -180,7 +179,8 @@ function stamp() { clearTimeout(due); due = setTimeout(() => {
   const p = work === null ? null : SEC[open].pages[work], to = open ? '#' + open + (p ? '/' + slug(p) : '') : '', at = decodeURIComponent(location.hash), same = p && at.startsWith(`#${open}/`); document.title = open ? `${p ? p.t : open} · ${TITLE}` : TITLE;
   if (at !== to) history[swap || same ? 'replaceState' : 'pushState'](null, '', to || location.pathname + location.search); swap = false; }); }   /* da un lavoro all'altro della stessa sezione non si accumulano passi */
 function follow() {
-  if (st.hold || intro || melting || CRK.ph || nav.classList.contains('wait')) return; let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} const [k, w] = h.split('/'); swap = true; $('#film button')?.click(); if (!$('#view').hidden) VIEW.close();
+  if (st.hold || intro || melting || CRK.ph || nav.classList.contains('wait')) return; let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} const [k, w] = h.replace(/^demos(?=\/|$)/, 'music').split('/'); swap = true;   /* i vecchi indirizzi #demos valgono ancora */
+  $('#film button')?.click(); if (!$('#view').hidden) VIEW.close();
   if (!Object.hasOwn(SEC, k)) { if (open) close(); return stamp(); } if (open !== k) openSec(k); const i = w ? (SEC[k].pages || []).findIndex(p => slug(p) === w) : -1; if (i < 0) { if (c2) closeWork(); } else if (work !== i) openWork(i); stamp();
 }
 addEventListener('popstate', follow);
@@ -199,7 +199,7 @@ function openSec(k) {
     for (const n of ['touchstart', 'touchmove']) h.addEventListener(n, at, { passive: true }); for (const n of ['touchend', 'touchcancel']) h.addEventListener(n, () => { face = [0, 0]; }); }
 }
 function openWork(i) {
-  if (work === i) return leave(2); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'demos' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'research' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
+  if (work === i) return leave(2); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'music' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'research' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
   c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${num}</i></h2>` + (w.html ? w.html() : DEMOS.html(i)) + (w.html && num ? `<div class="pn">${n > 2 ? `<button data-go="${pv}">← ${P[pv].t}</button>` : '<i></i>'}<button data-go="${nx}">${P[nx].t} →</button></div>` : ''), $(`.r[data-w="${i}"]`, c1));
   c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = () => leave(2); root.dataset.open = 2; stamp(); SFX.play(st.mode, 'ui'); hint();
   c2.onclick = e => {
@@ -211,8 +211,8 @@ function openWork(i) {
     else if (b.dataset.yt) playFilm(b);
     else if (b.dataset.g) view(SHOTS[b.dataset.g].map(([f, hi, , , mb], j) => ({ lo: IMG + f, hi: hi && 'hi/' + hi, mb, alt: `${w.t}, photo ${j + 1}` })), +b.dataset.i, w.t, b);
   };
-  if (open === 'demos') { DEMOS.mount(c2, i); if (DEMOS.state === 'play' && DEMOS.cur !== i) DEMOS.play(i); } nowPlaying();
-  if (open === 'research') paper(store.lang === 'it' ? 'it' : 'en');
+  if (open === 'music') { DEMOS.mount(c2, i); if (DEMOS.state === 'play' && DEMOS.cur !== i) DEMOS.play(i); } nowPlaying();
+  if (open === 'research') paper(store.lang === 'it' && !$('.stm', c2) ? 'it' : 'en');   /* lo statement è solo in inglese */
 }
 /* se un brano suona e si va altrove, in basso a destra resta la spunta: riporta alla pagina della demo, apre soundcloud, mette in pausa, si chiude */
 const np = document.createElement('aside'); np.id = 'np'; np.hidden = true; np.setAttribute('aria-label', 'currently playing'); let npOff = false;
@@ -220,13 +220,13 @@ np.innerHTML = '<s></s><button data-np="go" class="cvn" tabindex="-1" aria-hidde
 function npTime() { if (np.hidden) return; const D = DEMOS, t = D.L[D.cur], m = D.now(); $('small', np).textContent = `${D.mm(m)} / ${D.mm(t.ms)}`; np.style.setProperty('--p', (m / t.ms).toFixed(4)); }
 setInterval(npTime, 500);
 function nowPlaying() {
-  const D = DEMOS, run = D.state === 'play' || D.state === 'load'; if (run) npOff = false; const on = D.cur >= 0 && D.state !== 'idle' && !npOff && !(open === 'demos' && work === D.cur), was = np.hidden; np.hidden = !on; np.classList.toggle('tap', D.state === 'tap'); root.classList.toggle('playing', on); if (!on) return;
+  const D = DEMOS, run = D.state === 'play' || D.state === 'load'; if (run) npOff = false; const on = D.cur >= 0 && D.state !== 'idle' && !npOff && !(open === 'music' && work === D.cur), was = np.hidden; np.hidden = !on; np.classList.toggle('tap', D.state === 'tap'); root.classList.toggle('playing', on); if (!on) return;
   const t = D.L[D.cur], put = (q, v) => { const e = $(q, np); if (e.textContent !== v) e.textContent = v; }; put('b', t.t); put('i', { play: 'currently playing', load: 'loading', pause: 'paused', tap: 'press play below', lost: 'no answer' }[D.state] || ''); put('[data-np=pp]', run ? 'pause' : D.state === 'lost' ? 'retry' : 'play'); np.classList.toggle('run', D.state === 'play');
   const im = $('img', np), u = `covers/${t.f}-s.webp`; if (im.getAttribute('src') !== u) im.src = u; $('a', np).href = t.u; npTime(); if (was && !calm) np.animate([{ transform: 'translateX(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'steps(7)' });
 }
-np.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.np; if (k !== 'go') setTimeout(() => SFX.play(st.mode, k === 'x' ? 'back' : 'ui'), 20); if (k === 'pp') return DEMOS.toggle(DEMOS.cur); if (k === 'x') { if (DEMOS.state !== 'pause') DEMOS.pause(); npOff = true; return nowPlaying(); } if (open !== 'demos') openSec('demos'); if (work !== DEMOS.cur) openWork(DEMOS.cur); $(`.r[data-w="${work}"]`, c1)?.scrollIntoView({ block: 'nearest' }); };
+np.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.np; if (k !== 'go') setTimeout(() => SFX.play(st.mode, k === 'x' ? 'back' : 'ui'), 20); if (k === 'pp') return DEMOS.toggle(DEMOS.cur); if (k === 'x') { if (DEMOS.state !== 'pause') DEMOS.pause(); npOff = true; return nowPlaying(); } if (open !== 'music') openSec('music'); if (work !== DEMOS.cur) openWork(DEMOS.cur); $(`.r[data-w="${work}"]`, c1)?.scrollIntoView({ block: 'nearest' }); };
 /* finito un brano parte il successivo: se si sta guardando quello vecchio, la pagina lo segue */
-let heard = -1; DEMOS.subs.add(() => { if (heard !== DEMOS.cur) { const was = heard; heard = DEMOS.cur; if (open === 'demos' && work === was && was !== -1) return openWork(heard); } nowPlaying(); });
+let heard = -1; DEMOS.subs.add(() => { if (heard !== DEMOS.cur) { const was = heard; heard = DEMOS.cur; if (open === 'music' && work === was && was !== -1) return openWork(heard); } nowPlaying(); });
 function playFilm(from) {
   if (DEMOS.state === 'play' || DEMOS.state === 'load') DEMOS.pause(); const { yt, l, t } = from.dataset, d = document.createElement('div'), q = l ? '&list=' + l : ''; d.id = 'film'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', t);
   d.innerHTML = `<div><iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&playsinline=1${q}" title="${t}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p><button>← back</button><span>${t}</span><a href="https://www.youtube.com/watch?v=${yt}${q}" target="_blank" rel="noopener">youtube ↗</a></p></div>`;
@@ -237,7 +237,7 @@ function playFilm(from) {
 const view = (l, i, title, from) => VIEW.open(l, i, { title, sfx: (n, ...x) => SFX.play(0, n, ...x) });
 /* il paper intero, testo identico all'originale: si carica solo quando lo si apre */
 function paper(l) {
-  store.lang = l; save(); $$('[data-lang]', c2).forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l)); const el = $('.paper,.stm', c2), stm = el.matches('.stm'), put = () => { if (el.isConnected) { el.lang = l; el.innerHTML = stm ? BIO[l].replaceAll('@@', IMG) : PAPER[l]; emit(el, 0); } };
+  if (!$('.stm', c2)) { store.lang = l; save(); } $$('[data-lang]', c2).forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l)); const el = $('.paper,.stm', c2), stm = el.matches('.stm'), put = () => { if (el.isConnected) { el.lang = l; el.innerHTML = stm ? BIO[l].replaceAll('@@', IMG) : PAPER[l]; emit(el, 0); } };
   if (stm || typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'js/paper.js?v=3'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The paper didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
 }
 /* la testa si carica una volta sola */
@@ -287,7 +287,7 @@ addEventListener('keydown', e => {
   const k0 = e.key, f = document.activeElement, k = k0 === 'Enter' && f.matches?.('nav button,.r[data-w]') ? 'ArrowRight' : k0,   /* invio apre e ci entra, come la freccia destra */
     box = c2 && c2.contains(f) ? c2 : c1 && c1.contains(f) ? c1 : nav.contains(f) ? nav : null;
   if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); lit('backspace'); if (c2) { const r = $(`.r[data-w="${work}"]`, c1); leave(2); focus(r, 0, 1); } else if (c1) { const b = $(`nav [data-k=${open}]`); leave(1); focus(b, 0, 1); } return; }
-  if (k === ' ' && open === 'demos' && c2) { e.preventDefault(); return DEMOS.toggle(work); }
+  if (k === ' ' && open === 'music' && c2) { e.preventDefault(); return DEMOS.toggle(work); }
   const enter = k0 === 'Enter' && k === 'ArrowRight'; const dir = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' }[k]; if (!dir) { if (k === 'Enter') lit('↵'); return; }
   e.preventDefault(); const at = box || c2 || c1 || nav, L = stops(at), i = L.indexOf(f); lit(enter ? '↵' : $(`kbd[data-k="${dir}"]`, keys) ? dir : dir === '←' ? 'backspace' : '↵');
   if (k === 'ArrowDown' || k === 'ArrowUp') return focus(i < 0 ? (k === 'ArrowDown' || at === nav ? L[0] : L[L.length - 1]) : L[(i + (k === 'ArrowDown' ? 1 : -1) + L.length) % L.length]);
