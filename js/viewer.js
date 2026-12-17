@@ -178,7 +178,7 @@ const VIEW = (() => {
   addEventListener('resize', () => { if (on) { size(); clampCam(); tr = null; go(); } });
 
   return {
-    get on() { return on; },
+    close, get on() { return on; },
     async open(l, i, o = {}) {
       list = l; at = i; title = o.title || ''; sfx = o.sfx || sfx; back = document.activeElement; cam = { z: 1, x: 0, y: 0 }; on = true; const me = ++seq; box.setAttribute('aria-label', title + ', photos'); box.hidden = false; document.body.classList.add('viewing');
       [...document.body.children].forEach(e => { if (e !== box && !e.inert && e.tagName !== 'SCRIPT') { e.inert = true; e._v = 1; } }); size(); box.style.backgroundColor = ''; if (!list[at].img) whole(null); if (!cardOn) { cardOn = 1; requestAnimationFrame(card); } bar(); btn('zoom').focus({ preventScroll: true }); document.activeElement.blur();

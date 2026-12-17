@@ -39,13 +39,14 @@ const GLX = (() => {
     float da=max(one(a),seam(a.xy)+fault.w),db=max(one(b),-seam(b.xy)+fault.w);
     if(da<db){loc=a;return da;}loc=b;return db;
   }
-  void main(){
+  float mezzo;
+  void scena(){
     vec2 s=(gl_FragCoord.xy-C)*K;s.y=-s.y;
     float ca=cos(cam.x),sa=sin(cam.x),ce=cos(cam.y),se=sin(cam.y);
     float zt=M==0?92.:M==1?24.+abs(fault.z):16.,zb=M==1?-62.-abs(fault.z):0.,zc=(zt+zb)*.5;
     vec3 ro=vec3(S.x*.5+ca*s.x-sa*se*s.y,S.y*.5-sa*s.x-ca*se*s.y,zc+ce*s.y);
     vec3 rd=vec3(-sa*ce,-ca*ce,-se);
-    float u=(zt+1.-ro.z)/rd.z,u1=(zb-1.-ro.z)/rd.z;o=vec4(0);
+    mezzo=ro.x+rd.x*(46.-ro.z)/rd.z;float u=(zt+1.-ro.z)/rd.z,u1=(zb-1.-ro.z)/rd.z;o=vec4(0);
     for(int i=0;i<90;i++){
       vec3 p=ro+rd*u;float d=map(p);
       if(d<.35){
@@ -66,11 +67,15 @@ const GLX = (() => {
       }
       u+=max(d*.92,.3);if(u>u1)break;
     }
-  }`;
+  }
+  /* in z va scritto di che lettera è il pixel: m, i, ·, r, à, i. dove non c'è niente, quella che gli starebbe più vicino */
+  void main(){scena();if(M==0){float x=o.y>0.?loc.x:mezzo;o.z=(1.+step(98.,x)+step(134.,x)+step(171.,x)+step(221.5,x)+step(295.,x))/8.;}}`;
 
   /* glitch: ogni logo ha il suo modo di rompersi */
   const POST = LIB + `
   uniform sampler2D s;uniform vec2 R,cell;uniform vec4 box;uniform int M;uniform float build,wear,kick,t,drip,surge,unit,over,mv,sd;uniform vec4 b0,b1;
+  uniform vec3 la,lb;
+  float turno(float z){float i=floor(z*8.+.5);return i<.5?.84:i<1.5?la.x:i<2.5?la.y:i<3.5?la.z:i<4.5?lb.x:i<5.5?lb.y:lb.z;}   /* quando tocca a questa lettera, in frazione di build */
   out vec4 o;
   vec4 S(vec2 q){return q.x<0.||q.y<0.||q.x>=R.x||q.y>=R.y?vec4(0):texelFetch(s,ivec2(q),0);}
   /* strappi: poche fasce sottili che restano ferme un attimo, sfasate di lato */
@@ -81,15 +86,15 @@ const GLX = (() => {
       float y0=box.y+box.w*(.04+.92*h2(vec2(f+11.,tk+sd))),hh=max(2.,(3.+9.*h2(vec2(f+19.,tk)))*unit);
       if(yy>=y0&&yy<y0+hh)x=(h2(vec2(f+23.,tk+floor(t*9.)*step(.7,h2(vec2(f,floor(t*9.))))))-.5)*unit*(46.+90.*kick);}
     return M==0?floor(x/cell.x)*cell.x:floor(x);}
-  /* gocce: colonne sottili attaccate al bordo delle lettere, crescono e si ritirano */
+  /* gocce: colonne sottili attaccate al bordo delle lettere, crescono e si ritirano. nel monumento le facce restano bianche piene: niente righe grigie sopra */
   vec4 drops(vec2 q,vec4 v){
     float c=floor(q.x),hc=h2(vec2(c,41.)),hg=h2(vec2(floor(c/3.),42.)),zone=smoothstep(.50,.66,vn(vec2(c*.05/unit,t*.20)))*min(drip,1.)*(M==2?1.:.6);
     float cy=fract(t*(.07+.13*hc)+hg*7.),grow=smoothstep(0.,.8,cy)*(1.-smoothstep(.94,1.,cy));
     float len=step(.18,hc)*(.22+pow(hg*.55+hc*.45,1.6))*27.*unit*drip*(.5+.5*grow)*(1.+zone*.8+surge*2.6);
-    if(v.y>.9){float b=h2(vec2(c,44.+floor(t*1.6)));if(v.x>.9)v.x*=mix(1.,b<.30?.22:b<.58?.58:1.,zone);return v;}
+    if(v.y>.9){float b=h2(vec2(c,44.+floor(t*1.6)));if(M!=0&&v.x>.9)v.x*=mix(1.,b<.30?.22:b<.58?.58:1.,zone);return v;}
     if(len>1.){float st=max(1.,len/30.);for(int i=1;i<=30;i++){float e=float(i)*st;if(e>len)break;vec4 k=S(q-vec2(0,e));
       if(k.y>.9){float f=1.-e/len;v=vec4(max(v.x,mix(.40,1.,h2(vec2(c,43.)))*(.28+.72*f)),1,0,1);return v;}}}
-    if(zone>.25&&h2(vec2(c,46.))<zone*.62){float e=floor((h2(vec2(c,45.))-.5)*56.*unit);if(S(q+vec2(e,0)).y>.9)v=vec4(max(v.x,.22+.5*h2(vec2(c,47.))),1,0,1);}
+    if(M!=0&&zone>.25&&h2(vec2(c,46.))<zone*.62){float e=floor((h2(vec2(c,45.))-.5)*56.*unit);if(S(q+vec2(e,0)).y>.9)v=vec4(max(v.x,.22+.5*h2(vec2(c,47.))),1,0,1);}
     return v;}
   /* trasloco: ogni pixel del logo parte dal suo posto al centro (b0) e va al suo posto nell'angolo (b1). 18 ondate, ognuna col suo ritardo e la sua curva.
      la scena è sempre disegnata alla misura del momento, quindi i pixel non si ingrandiscono mai */
@@ -104,19 +109,40 @@ const GLX = (() => {
       vec2 sq=box.xy+r*box.zw;vec4 k=S(sq);if(drip>.01)k=drops(sq,k);if(k.y>v.y||(k.y==v.y&&k.x>v.x))v=k;
     }
     return v;}
+  /* lettera per lettera: ogni lettera pesa. il suo sciame si addensa a mezz'aria, cade accelerando e tocca terra sul beep. lì si accende a chiazze, le righe
+     strappate si smorzano, rimbalza appena, e dall'urto parte un'onda che sposta lo sciame delle lettere ancora in volo (molto) e quelle già posate (poco) */
+  uniform vec2 C,cam;uniform float K;
+  vec2 posto(int k){float x=k==1?45.:k==2?115.:k==3?152.:k==4?200.:k==5?257.:309.;vec3 d=vec3(x-160.,20.,0);float ca=cos(cam.x),sa=sin(cam.x),se=sin(cam.y);return C+vec2(d.x*ca-d.y*sa,(d.x*sa+d.y*ca)*se)/K;}
+  vec4 nasce(vec2 q,vec2 c,float a,vec2 rnd,float tn,out float urto){
+    vec4 v=vec4(0);vec2 push=vec2(0);urto=0.;float tg=floor(t*24.);
+    for(int k=1;k<7;k++){float s=(build-turno(float(k)/8.))*2.8;if(s<0.||s>.7)continue;
+      vec2 d=(c+.5)*cell-posto(k);float D=length(d*vec2(1.,1.6)),w=(D-s*box.z*1.5)/(box.z*.055),u=exp(-w*w)*exp(-s*4.5);push+=d/max(D,1.)*u;urto+=u;}
+    for(int k=1;k<7;k++){
+      float tl=turno(float(k)/8.),s=(build-tl)*2.8;   /* secondi dall'impatto, negativi finché è in aria */
+      float bu=min(1.,.66*pow(min(build/tl,1.),1.15)+.40*smoothstep(-.34,.06,s)),p=smoothstep(a,a+.26,bu),e=(1.-p)*(1.-p);vec2 off=rnd*e;
+      float f=clamp((s+.34)/.34,0.,1.);off.y+=box.w*.15*(1.-f*f);
+      if(s>0.){float m=exp(-s*8.);off.y+=box.w*.035*m*abs(sin(s*17.));
+        float r=floor(c.y/(1.+floor(h1(float(k)+sd)*2.9)));if(h2(vec2(r,tg+float(k)*7.))<.75*m)off.x+=(h2(vec2(r,tg+float(k)*13.))-.5)*box.z*.30*m;}
+      off-=push*box.z*(s<0.?.075:.016);
+      vec4 w=S(q+floor(off/cell+.5)*cell);if(w.y<.1||int(w.z*8.+.5)!=k||h2(c+tn*3.)>.12+1.05*p)continue;
+      if(w.y>.9){float at=-.10+.25*(.65*vn(c*.22+sd+float(k)*9.)+.35*h2(c+31.)),on=step(at,s);
+        if(s<.42&&h2(floor(c/vec2(4,1))+tg*11.)<.30*exp(-max(s,0.)*7.))on=0.;   /* qualche blocco manca la presa e riprova */
+        if(on<.5)w=vec4(min(1.,.45+.45*h2(c+tn)+.3*smoothstep(-.15,0.,s)),.6,0,1);}
+      if(w.y>v.y||(w.y==v.y&&w.x>v.x))v=w;
+    }
+    if(v.y<.9&&v.y>.1)v.x=min(1.,v.x*(1.+.9*urto));
+    else if(v.y<.1&&h2(c+tn*9.+2.)<urto*.20)v=vec4(.25+.5*h2(c+tg),.6,0,1);   /* la polvere alzata dall'urto */
+    return v;}
   void main(){
     vec2 q=gl_FragCoord.xy;float g=clamp(wear+kick*.8,0.,1.2);vec4 v;
     if(build>=1.)q.x+=tear(q.y);
     if(mv>0.){o=vec4(travel(q).xy,0,1);return;}
     if(M==0){ /* monumento: le lettere affiorano da un campo di caratteri a caso e alla fine saturano */
-      vec2 c=floor(q/cell);float tn=floor(t*14.);float ch=h2(vec2(floor(c.x/2.),floor(t*2.2)));if(ch<kick*.5)q.y-=floor(h2(vec2(floor(c.x/2.),3.))*kick*5.)*cell.y;
+      vec2 c=floor(q/cell);float tn=floor(t*14.),urto=0.;float ch=h2(vec2(floor(c.x/2.),floor(t*2.2)));if(ch<kick*.5)q.y-=floor(h2(vec2(floor(c.x/2.),3.))*kick*5.)*cell.y;
       v=S(q);
       if(build<1.){
-        float a=h2(c+7.+sd)*.40+vn(c*.07+3.+sd)*.32,p=smoothstep(a,a+.26,build),e=(1.-p)*(1.-p);vec2 bl=floor(c/vec2(5,2));
-        vec2 off=(vec2(h2(bl+tn*17.),h2(bl+tn*17.+5.))-.5)*vec2(box.z*.9,box.w*.6)*mix(vec2(1.7,.35),vec2(.35,1.9),h1(sd+5.))*e;   /* a volte arrivano di lato, a volte dall'alto */
-        v=S(q+floor(off/cell)*cell);
-        if(v.y>.9&&h2(c+31.)>smoothstep(.74,1.,build))v=vec4(.45+.45*h2(c+tn),.6,0,1);   /* prima sono caratteri, poi pieni */
-        if(h2(c+tn*3.)>.12+1.05*p)v=vec4(0);
+        float a=h2(c+7.+sd)*.40+vn(c*.07+3.+sd)*.32;vec2 bl=floor(c/vec2(5,2)),rnd=(vec2(h2(bl+tn*17.),h2(bl+tn*17.+5.))-.5)*vec2(box.z*.9,box.w*.6)*mix(vec2(1.7,.35),vec2(.35,1.9),h1(sd+5.));   /* a volte arrivano di lato, a volte dall'alto */
+        v=nasce(q,c,a,rnd,tn,urto);
         vec2 bx=(gl_FragCoord.xy-box.xy)/box.zw-.5;   /* una nube dai bordi irregolari, diversa a ogni avvio */
         float amb=smoothstep(.66,.14,length(bx*vec2(1.1,.95))+(vn(c*.06+sd)-.5)*.75+(vn(c*.22+tn*.07)-.5)*.22)*smoothstep(0.,.10,build)*(1.-smoothstep(.40,.95,build));
         if(v.x<.1&&h2(c+tn*5.)<amb*.6)v=vec4(.10+.30*pow(h2(c+tn*7.),2.),.6,0,1);   /* minuti e spenti */
@@ -272,8 +298,8 @@ const GLX = (() => {
       }}
     dd+=go;vec2 c;float se=serp(dd,c);
     float reveal=smoothstep(0.,1.,sIn*1.6-h2(c)*.6);se*=reveal;
-    float inP=step(dim.x*dpr,d.x)*step(d.x,dim.y*dpr);vec4 br=bare*dpr;float inS=inP*(1.-step(br.x,d.x)*step(d.x,br.x+br.z)*step(br.y,d.y)*step(d.y,br.y+br.w));   /* in solid, dietro la testa il serpente resta pieno; il logo no */
-    se*=mix(.56,.15,inS*dim.z)*mix(.38,1.,smoothstep(110.,420.,d.x/dpr))*mix(1.,.45+1.1*h1(sk.z+9.),sh);
+    float inP=max(step(dim.x*dpr,d.x)*step(d.x,dim.y*dpr),step(dim.z*dpr,d.x)*step(d.x,dim.w*dpr));vec4 br=bare*dpr;float inS=inP*(1.-step(br.x,d.x)*step(d.x,br.x+br.z)*step(br.y,d.y)*step(d.y,br.y+br.w));   /* in solid, dietro la testa il serpente resta pieno; il logo no */
+    se*=mix(.56,.15,inS)*mix(.38,1.,smoothstep(110.,420.,d.x/dpr))*mix(1.,.45+1.1*h1(sk.z+9.),sh);
     if(zk>.01){ /* e come il logo si accende, si sdoppia in due grigi, si stira in righe, si buca e va in riempie a chiazze */
       vec2 cc;float as=(3.+floor(h1(sd+29.)*9.))*dpr*(.4+pk.w),s2=serp(dd+vec2(as,0),cc),s3=serp(dd-vec2(as,0),cc);
       se=max(se*(1.+.95*zk),max(s2*.50,s3*.32)*zk);
@@ -286,7 +312,7 @@ const GLX = (() => {
     /* logo con aberrazione: in mono sono grigi, in rosso magenta e ciano */
     float ab=floor((2.+wear*2.5+kick*12.)*dpr);
     float a=0.,lm=0.,lc=0.;vec2 ld=d+go;if(ld.x>lim.x&&ld.y>lim.y&&ld.x<lim.z&&ld.y<lim.w){a=logo(ld);lm=logo(ld+vec2(ab,0));lc=logo(ld-vec2(ab,0));}   /* il logo si cerca solo dove può stare */
-    float fade=mix(1.,.20,inP*dim.z);a*=fade;lm*=fade;lc*=fade;
+    float fade=mix(1.,.20,inP);a*=fade;lm*=fade;lc*=fade;
     vec3 mono=vec3(max(a,max(lm*.52,lc*.30))),rosso=a*mix(vec3(.86,.17,.17),vec3(1,.29,.26),smoothstep(.45,.95,a));
     rosso=max(rosso,max(lm-a,0.)*smoothstep(.45,.85,lm)*vec3(.78,0,.64)+max(lc-a,0.)*smoothstep(.45,.85,lc)*vec3(0,.70,.76));
     if(hue>.5){rosso=rosso.r*vec3(1,.74,.10);}if(hue<-.5){rosso=rosso.r*vec3(1,.26,.86);}
@@ -301,8 +327,8 @@ const GLX = (() => {
     if(h2(vec2(bg,tk+sd))<kick*.16&&h2(vec2(by,tk+5.))<.24)f=abs(ink-f);
     if(ck.x>0.){ /* le crepe: un segno per cella, nella direzione del taglio. attorno, finché dura la scossa, i caratteri saltano */
       vec2 cc=floor(d/ac),px=d-cc*ac;float gi=mod(sk.y,16.),near=floor(sk.y/16.)/15.,nw=1.-smoothstep(0.,1.6,ck.x-sk.x),al=step(sk.x,ck.x),sp=h2(cc+tf*5.);if(near>.72)f*=1.-al*.88;
-      if(near>0.&&sk.x<=ck.x+.4){float q=near*(ck.y*.75+nw*.03+.005*ck.x);if(sp<q)f=max(f*.4,vec3(G(atT,acT,14.+floor(h2(cc+tf*9.)*float(NT-14)),px)*(.25+.55*h2(cc+tf))*(1.-.6*inP*dim.z)));}
-      if(al>.5&&gi<15.)f=max(f,vec3(G(atT,acT,sp<ck.y*.5?7.:gi,px)*(.66+.24*h2(cc)+.30*max(nw,ck.y)-.25*step(h2(cc+floor(t*3.)),.05))*(1.-.6*inP*dim.z)));}
+      if(near>0.&&sk.x<=ck.x+.4){float q=near*(ck.y*.75+nw*.03+.005*ck.x);if(sp<q)f=max(f*.4,vec3(G(atT,acT,14.+floor(h2(cc+tf*9.)*float(NT-14)),px)*(.25+.55*h2(cc+tf))*(1.-.6*inP)));}
+      if(al>.5&&gi<15.)f=max(f,vec3(G(atT,acT,sp<ck.y*.5?7.:gi,px)*(.66+.24*h2(cc)+.30*max(nw,ck.y)-.25*step(h2(cc+floor(t*3.)),.05))*(1.-.6*inP)));}
     if(hold>.001)f*=step(h2(floor(d/ac)+3.),1.-hold);   /* alla soglia c'è solo il nero: il logo affiora mentre i caratteri arrivano */
     o=vec4(f,1);
   }`;
@@ -310,6 +336,8 @@ const GLX = (() => {
   /* soglia: un agglomerato di caratteri che si estende dal centro, uno per cella. al clic ognuno vola al suo posto nel logo che nasce */
   const GVS = LIB + `
   uniform sampler2D sc;uniform vec2 R,ac;uniform vec4 box;uniform float T,dpr,t,tg,go,on;uniform int cols,NA;
+  uniform vec3 la,lb;
+  float turno(float z){float i=floor(z*8.+.5);return i<.5?.84:i<1.5?la.x:i<2.5?la.y:i<3.5?la.z:i<4.5?lb.x:i<5.5?lb.y:lb.z;}   /* quando tocca a questa lettera, in frazione di build */
   flat out float g;out float l,w;
   void main(){
     float id=float(gl_VertexID);vec2 c=vec2(float(gl_VertexID%cols),float(gl_VertexID/cols)),a=(c+.5)*ac,v=(a-R*.5)/dpr;
@@ -319,10 +347,11 @@ const GLX = (() => {
     if(h2(c+floor(tg*(2.+4.*th)+th*7.)*3.)>p*1.9)return;
     g=clamp(p*float(NA)*1.1+(h2(c+floor(t*3.+th*5.))-.5)*6.,1.,float(NA)-1.);w=smoothstep(64.,14.,D+(th-.5)*26.)*on;l=mix(.16+.80*p,1.,smoothstep(105.,26.,D)*on);   /* verso il centro i caratteri si accendono e si sovrastampano, due o tre per cella: densi, mai blocchi pieni. la parola ci sta sopra in nero */
     if(go>0.){
-      float e=clamp((go-h2(c+51.)*.42)/.50,0.,1.);e=e*e*e*(e*(e*6.-15.)+10.);vec2 b=vec2(-1);
-      float face=step(h2(c+63.),.72);for(int k=0;k<24;k++){vec2 q=box.xy+box.zw*vec2(h1(id*3.+float(k)*7919.),h1(id*3.+1.+float(k)*7919.));vec4 s=texelFetch(sc,ivec2(q),0);if(s.y>.9||(s.y>.3&&(face<.5||k>19))){b=q*T;l=mix(l,s.y>.9?.95:.22,e);break;}}
+      float fine=.92,dest=0.;vec2 b=vec2(-1);
+      float face=step(h2(c+63.),.72);for(int k=0;k<24;k++){vec2 q=box.xy+box.zw*vec2(h1(id*3.+float(k)*7919.),h1(id*3.+1.+float(k)*7919.));vec4 s=texelFetch(sc,ivec2(q),0);if(s.y>.9||(s.y>.3&&(face<.5||k>19))){b=q*T;dest=s.y>.9?.95:.22;fine=min(.96,turno(s.z)*1.143);break;}}
+      float e=clamp((go-h2(c+51.)*.42*fine/.92)/(.50*fine/.92),0.,1.);e=e*e*e*(e*(e*6.-15.)+10.);if(b.x>=0.)l=mix(l,dest,e);
       if(b.x<0.)l*=1.-e;else{vec2 m=b-a;a+=m*e+vec2(-m.y,m.x)*sin(e*3.1416)*(h2(c+77.)-.5)*.55;a=(floor(a/ac)+.5)*ac;g=mix(g,float(NA)*(.45+.5*h2(c+floor(t*8.)+5.)),e);}
-      w*=1.-smoothstep(0.,.35,e);l*=1.-smoothstep(.90,1.,go);
+      w*=1.-smoothstep(0.,.35,e);l*=1.-smoothstep(.90,1.,go);l*=1.-smoothstep(fine-.01,fine+.03,go);   /* all'impatto la lettera li ha presi tutti */
     }
     gl_Position=vec4(a.x/R.x*2.-1.,1.-a.y/R.y*2.,0,1);
   }`;
@@ -506,7 +535,7 @@ const GLX = (() => {
     if (!(s.gate > 0 && P.gate)) return;
       if (!s.go) aim = false; else if (!aim) { aim = true; gl.viewport(0, 0, rw, rh); bind(0, sdfT); set(P.scene, { sdf: 0, M, C: f.C, K: f.K, cam: s.land, build: 1, t, fault: s.fault }); blit(LG.f); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); }   /* dove sarà il logo quando i caratteri arrivano */
       const cols = Math.ceil(cv.width / ac[0]); bind(0, LG.t); bind(3, A.t); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX);
-      set(P.gate, { sc: 0, at: 3, R: [cv.width, cv.height], ac, box: f.b, T: TX, dpr, t, tg: s.tg / 1000, go: s.go, on: Math.min(1, s.gate), cols, NA: A.n, ink: s.red > .5 ? [1, .23, .21] : [1, 1, 1] }); gl.drawArrays(gl.POINTS, 0, cols * Math.ceil(cv.height / ac[1]));
+      set(P.gate, { la: s.ord.slice(0, 3), lb: s.ord.slice(3), sc: 0, at: 3, R: [cv.width, cv.height], ac, box: f.b, T: TX, dpr, t, tg: s.tg / 1000, go: s.go, on: Math.min(1, s.gate), cols, NA: A.n, ink: s.red > .5 ? [1, .23, .21] : [1, 1, 1] }); gl.drawArrays(gl.POINTS, 0, cols * Math.ceil(cv.height / ac[1]));
       gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND);
   }
   /* se il telefono non ce la fa, meno pixel: due scalini al massimo, e i bordi restano netti */
@@ -532,12 +561,12 @@ const GLX = (() => {
     const boxed = (o, on) => { gl.bindFramebuffer(gl.FRAMEBUFFER, o.f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); if (on) { gl.enable(gl.SCISSOR_TEST); gl.scissor(bx[0], bx[1], Math.max(0, bx[2] - bx[0]), Math.max(0, bx[3] - bx[1])); } };
     gl.viewport(0, 0, rw, rh); boxed(SC, !M);
     bind(0, sdfT); set(P.scene, { sdf: 0, M, C: f.C, K: f.K, cam: s.cam, build: s.build, t, fault: s.fault }); blit(SC.f); gl.disable(gl.SCISSOR_TEST); boxed(PO, !full);
-    bind(0, SC.t); set(P.post, { s: 0, R: [rw, rh], cell, box: f.b, M, build: s.build, wear: s.wear, kick: s.kick, t, drip: s.drip, surge: s.surge, over: s.over, sd: s.seed || 0, mv, b0: f0.b, b1: f1.b, unit: 1 / f.K }); blit(PO.f); gl.disable(gl.SCISSOR_TEST);
+    bind(0, SC.t); set(P.post, { C: f.C, K: f.K, cam: s.cam, la: s.ord.slice(0, 3), lb: s.ord.slice(3), s: 0, R: [rw, rh], cell, box: f.b, M, build: s.build, wear: s.wear, kick: s.kick, t, drip: s.drip, surge: s.surge, over: s.over, sd: s.seed || 0, mv, b0: f0.b, b1: f1.b, unit: 1 / f.K }); blit(PO.f); gl.disable(gl.SCISSOR_TEST);
     if (!calm && !full) { if (!clean) { clean = true; wipe(); } } else if (!calm) { clean = false; bind(0, PO.t); bind(1, B0.t); bind(2, SC.t); set(P.flow, { p: 0, b: 1, sc: 2, R: [rw, rh], cell, M, drip: s.mosh, kick: s.kick, t, frame }); blit(B1.f);[B0, B1] = [B1, B0]; }
     gl.viewport(0, 0, ...cn); set(P.cell, { R: [cv.width, cv.height], ac, gk: s.gk || [1, 1, 0, 0], t, gw: s.gw || 0 }); blit(CL.f);
     gl.viewport(0, 0, cv.width, cv.height);
     bind(5, CL.t); bind(0, PO.t); bind(1, B0.t); bind(2, serT); bind(3, A.t); bind(4, AT.t); bind(6, ck[0] > 0 ? CK : NOCK);
-    set(P.comp, { ckT: 6, ck, va, cl: 5, CN: cn, lim: full ? [-1, -1, 1e5, 1e5] : bx.map((v, i) => i < 2 && !v ? -1 : v * TX), p: 0, b: 1, ser: 2, at: 3, atT: 4, R: [cv.width, cv.height], Rt: [rw, rh], cell, ac, acT, T: TX, dpr, wear: s.wear + s.over * 4, kick: s.kick, t, red: s.red, sIn: !serOn ? 0 : s.sIn >= 0 ? s.sIn : Math.min(1, (now - serOn) / 2600), M, NA: A.n, NT: AT.n, dim: s.dim, bare: s.bare || [0, 0, 0, 0], gx: s.gx, hue: s.hue, sd: s.seed || 0, hold: s.gate ? 1 - Math.max(0, Math.min(1, (s.go - .22) / .5)) : 0, pk: s.pk ? [s.pk[0] * dpr, s.pk[1] * dpr, 0, s.pw || 0] : [0, 0, 0, 0], lb: f.b.map(v => v * TX / dpr) });
+    set(P.comp, { ckT: 6, ck, va, cl: 5, CN: cn, lim: full ? [-1, -1, 1e5, 1e5] : bx.map((v, i) => i < 2 && !v ? -1 : v * TX), p: 0, b: 1, ser: 2, at: 3, atT: 4, R: [cv.width, cv.height], Rt: [rw, rh], cell, ac, acT, T: TX, dpr, wear: s.wear + s.over * 4, kick: s.kick, t, red: s.red, sIn: !serOn ? 0 : s.sIn >= 0 ? s.sIn : Math.min(1, (now - serOn) / 2600), M, NA: A.n, NT: AT.n, dim: s.dim, bare: s.bare || [0, 0, 0, 0], gx: s.gx, hue: s.hue, sd: s.seed || 0, hold: s.gate ? 1 - Math.max(0, Math.min(1, (s.go - .22) / .26)) : 0, pk: s.pk ? [s.pk[0] * dpr, s.pk[1] * dpr, 0, s.pw || 0] : [0, 0, 0, 0], lb: f.b.map(v => v * TX / dpr) });
     blit(null);
     gate(s, f, t, M);
     if (head && s.headForm > .01 && s.headRect) {
@@ -554,11 +583,11 @@ const GLX = (() => {
   }
   function fringe(xs) {
     const w = Math.min(rw, Math.ceil((Math.max(...xs) + 8) * dpr / TX)), px = new Uint8Array(w * rh * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, PO.f); gl.readPixels(0, 0, w, rh, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    return xs.map(x => { const c = Math.max(0, Math.min(w - 1, Math.round(x * dpr / TX))); for (let y = rh - 1; y >= 0; y--) for (let k = -2; k < 3; k++) if (px[(y * w + Math.max(0, Math.min(w - 1, c + k))) * 4] > 60) return y * TX / dpr; return 0; });
+    return xs.map(x => { const c = Math.max(0, Math.min(w - 1, Math.round(x * dpr / TX))); for (let y = rh - 1; y >= 0; y--) for (let k = -2; k < 3; k++) if (px[(y * w + Math.max(0, Math.min(w - 1, c + k))) * 4] > 60) { const L = []; for (let j = Math.max(0, y - Math.ceil(28 * dpr / TX)); j <= y; j++) for (let i = Math.max(0, c - 4); i <= Math.min(w - 1, c + 4); i++) { const v = px[(j * w + i) * 4], solid = px[(j * w + i) * 4 + 1] > 229; if (v > 40 && !solid) L.push(v); } return [y * TX / dpr, L.length ? L.sort((a, b) => a - b)[L.length * .9 | 0] / 255 : .6]; } return [0, .5]; });   /* dove finisce la colata, e quanto sono chiari lì i suoi caratteri più accesi */
   }
   const wipe = () => { for (const b of [B0, B1]) { gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); } };
   size();
   const fnt = () => document.fonts.load('700 12px "MS Gothic"').then(size); fnt(); document.querySelector('#fnt')?.addEventListener('load', fnt);
   let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(size, 120); });
-  return { draw, size, fringe, glass, setHead, useHead: h => { head = h; }, wipe, calm, get head() { return head; } };
+  return { draw, size, fringe, glass, setHead, useHead: h => { head = h; }, wipe, calm, get chr() { return [ac[0] / dpr, ac[1] / dpr]; }, get head() { return head; } };
 })();

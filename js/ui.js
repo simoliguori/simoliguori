@@ -2,39 +2,43 @@
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)], root = document.documentElement, R = Math.random;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, small = () => innerWidth <= 760, cl = (v, a, b) => v < a ? a : v > b ? b : v, sm = v => { v = cl(v, 0, 1); return v * v * (3 - 2 * v); };
 const local = /(^|\.)(localhost|eccerobot\.xyz)$/.test(location.hostname) || location.hostname === '127.0.0.1';
-const IMG = local ? '../assets/img/previews/' : 'img/';
+const IMG = local ? 'assets/img/previews/' : 'img/';
 let vt = null; const clk = () => vt === null ? performance.now() : vt;
 let store = {}; try { store = JSON.parse(localStorage.getItem('mirai-min') || '{}'); } catch (e) {}
 const save = () => { try { localStorage.setItem('mirai-min', JSON.stringify(store)); } catch (e) {} };
 
 /* ---------- contenuti ---------- */
 const a = (h, t) => `<a href="${h}" target="_blank" rel="noopener"><span>${t}</span></a>`;
-const IG = 'https://www.instagram.com/', YT = 'https://www.youtube.com/watch?v=6_2Ete1W8p8&list=PLfsmYX1gM9Xe6KlpNEazfUuI70T0ItmxJ';
+const IG = 'https://www.instagram.com/';
 /* foto: provino a contatto, righe giustificate senza ritagli. l'indice apre il visore */
 const sheet = (k, alt, from, to) => `<div class="sheet">${SHOTS[k].slice(from, to).map(([f, hi, w, h], i) => `<button class="ph" data-g="${k}" data-i="${from + i}" style="--r:${(w / h).toFixed(3)}" aria-label="${alt} ${from + i + 1}, open"><img src="${IMG}${f}" width="${w}" height="${h}" alt="" loading="lazy"><b>${String(from + i + 1).padStart(2, '0')}</b></button>`).join('')}<u></u></div>`;
 const spec = o => `<dl>${Object.entries(o).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+/* la locandina sta in alto, a destra della scheda */
+const top2 = (o, k, alt, i) => `<div class="tp">${spec(o)}${sheet(k, alt, i, i + 1)}</div>`;
+/* video: anteprima nella scheda, il lettore si apre sopra al sito e youtube si carica solo allora */
+const film = (id, t, l = '') => `<h3>watch</h3><button class="ph yt" data-yt="${id}" data-l="${l}" data-t="${t}" aria-label="play ${t}"><img src="https://i.ytimg.com/vi/${id}/maxresdefault.jpg" width="1280" height="720" alt="" loading="lazy"><b>▶ ${t}</b></button>`;
 const WORKS = [
-  { t: 'a ga maeba', k: 'm/v', y: '', g: 'maeba', html: () => spec({ what: 'audiovisual work, original music video', watch: a('https://youtu.be/97KSk3I0vUA', 'youtube'), shown: `prints from the video, exhibited and sold at ${a(IG + 'santafeira_fest/', 'Santa Feira')}, 2025` }) + sheet('maeba', 'a ga maeba, still', 0, 5) + `
+  { t: 'a ga maeba', k: 'm/v', y: '', g: 'maeba', html: () => spec({ what: 'audiovisual work, original music video', shown: `prints from the video, exhibited and sold at ${a(IG + 'santafeira_fest/', 'Santa Feira Festival')}, 2025` }) + film('97KSk3I0vUA', 'a ga maeba, music video') + sheet('maeba', 'a ga maeba, still', 0, 5) + `
     <p>An ambivalent emphasis on both the sonic and visual registers, the two pulling against each other only to converge on the sense of urgency dictated by accelerationism and transhumanism.</p><p>The track samples Kenji Kawai's Making of a Cyborg, the opening cue from Mamoru Oshii's Ghost in the Shell.</p>` },
-  { t: 'resonant bends', k: 'live', y: '2025', g: 'nema', html: () => spec({ what: 'realtime audio-responsive visuals, improvised', with: a(IG + 'nemaensemble/', 'nema ensemble'), where: `Spazio Arena, Avellino<br>Contemporary Speech, ${a('https://progettosonora.it', 'Progetto Sonora')}`, when: 'october 5, 2025', tools: 'touchdesigner', watch: a(YT, 'full performance') }) + sheet('nema', 'resonant bends, projection', 0, 3) + `
-    <p>A concert-project conceived by NEMA Ensemble exploring timbre as a generative force of musical form. It unfolds as a continuous perceptual journey, listening guided by evolving sonic qualities rather than themes or narratives.</p>` + sheet('nema', 'resonant bends, poster', 3, 4) },
-  { t: 'last resort', k: 'live', y: '2022', g: 'last', html: () => spec({ what: 'session guitarist', with: 'demoncandy × demoni caramella', where: `${a(IG + 'lastresortstudio/', 'Last Resort Studio')}, opening night<br>Via Carlo De Marco 30, Napoli`, when: 'november 26, 2022' }) + sheet('last', 'last resort, live', 0, 6) + `
-    <p>With the band I re-shaped the beats produced by ${a(IG + 'mr.m0nk3y/', 'Mr. Monkey')} into a rock, analog live arrangement.</p>` + sheet('last', 'last resort, poster', 6, 7) }
+  { t: 'resonant bends', k: 'live', y: '2025', g: 'nema', html: () => top2({ what: 'realtime audio-responsive visuals, improvised', with: a(IG + 'nemaensemble/', 'nema ensemble'), where: `Spazio Arena, Avellino<br>Contemporary Speech, ${a('https://progettosonora.it', 'Progetto Sonora')}`, when: 'october 5, 2025', tools: 'touchdesigner' }, 'nema', 'resonant bends, poster', 3) + film('6_2Ete1W8p8', 'resonant bends, full performance', 'PLfsmYX1gM9Xe6KlpNEazfUuI70T0ItmxJ') + sheet('nema', 'resonant bends, projection', 0, 3) + `
+    <p>A concert-project conceived by NEMA Ensemble exploring timbre as a generative force of musical form. It unfolds as a continuous perceptual journey, listening guided by evolving sonic qualities rather than themes or narratives.</p>` },
+  { t: 'last resort', k: 'live', y: '2022', g: 'last', html: () => top2({ what: 'session guitarist', with: 'demoncandy × demoni caramella', where: `${a(IG + 'lastresortstudio/', 'Last Resort Studio')}, opening night<br>Via Carlo De Marco 30, Napoli`, when: 'november 26, 2022' }, 'last', 'last resort, poster', 6) + sheet('last', 'last resort, live', 0, 6) + `
+    <p>With the band I re-shaped the beats produced by ${a(IG + 'mr.m0nk3y/', 'Mr. Monkey')} into a rock, analog live arrangement.</p>` }
 ];
 const row = (t, i, m = '') => `<button class="r" data-w="${i}" aria-expanded="false"><span>${t}</span>${m && `<i>${m}</i>`}</button>`, out = (h, t) => `<a class="r" href="${h}" target="_blank" rel="noopener"><span>${t}</span><i>↗</i></a>`;
 /* bandcamp non c'è ancora: spento, e al passaggio lo dice */
 const SOON = `<button class="r soon" aria-disabled="true" aria-label="bandcamp, soon"><span>bandcamp</span><i>soon™</i></button>`;
 const demoList = () => { let y = ''; return DEMOS.L.map((t, i) => (t.y === y ? '' : `<p class="k">${(y = t.y) === '22-24' ? '2022-24, unmixed and unmastered' : y}</p>`) + row(`<em>${String(t.n).padStart(2, '0')}</em>${t.t}`, i, DEMOS.mm(t.ms))).join(''); };
-/* sottomenu di about */
+/* ricerca: prima la tesi, poi lo statement */
 const NOTES = [
-  { t: 'statement / inspirations', html: () => `
-    <div class="which" role="group" aria-label="Language"><button data-lang="en">english</button><button data-lang="it">italiano</button></div>
-    <article class="stm" aria-live="polite"></article>` },
-  { t: 'paper', html: () => `
+  { t: 'jumping is not a crime', k: 'paper', html: () => `
     <div class="which" role="group" aria-label="Language"><button data-lang="en">english</button><button data-lang="it">italiano</button></div>
     <div class="abs"><p>Jumping is not a crime, written for my History of Electronic Music exam.</p>
     <p>In 1995 Eric Persing puts out a sample CD-ROM, Distorted Reality. The same sounds end up in Silent Hill 2, then in a plugin, then in Atlanta trap, and almost nobody knows where they come from. The paper follows them through Mark Fisher's hauntology, up to Drain Gang, Yabujin and PC Music.</p></div>
-    <article class="paper" aria-live="polite"></article>` }
+    <article class="paper" aria-live="polite"></article>` },
+  { t: 'statement / inspirations', s: 'statement', k: '', html: () => `
+    <div class="which" role="group" aria-label="Language"><button data-lang="en">english</button><button data-lang="it">italiano</button></div>
+    <article class="stm" aria-live="polite"></article>` }
 ];
 /* i due profili: la griglia salvata si vede subito e sempre. sopra si accende quella dal vivo solo se instagram dice davvero di essersi caricato:
    spesso rifiuta di farsi incorporare, e il browser non lo segnala */
@@ -42,20 +46,21 @@ const insta = (t, u, f) => ({ t, html: () => spec({ account: a(IG + u + '/', '@'
 addEventListener('message', e => { if (e.origin !== 'https://www.instagram.com') return; let m = e.data; try { if (typeof m === 'string') m = JSON.parse(m); } catch (x) { return; } if (m?.type !== 'MEASURE' || !(m.details?.height > 300)) return; const f = $$('.ig iframe').find(f => f.contentWindow === e.source); if (f) setTimeout(() => f.parentNode.classList.add('in'), 900); });
 const SOCIAL = [insta('instagram, av work', 'eccerobot', 'eccerobot'), insta('instagram, personal', 'mi.rai____', 'mi.rai')];
 const SEC = {
-  about: { wide: 1, pages: NOTES, html: () => `<div class="head" aria-label="Point cloud of my head" role="img"></div><div class="bio"><p>simone liguori, funny man likes funny beep boop music</p>
+  about: { wide: 1, html: () => `<div class="head" aria-label="Point cloud of my head" role="img"></div><div class="bio"><p>simone liguori, funny man likes funny beep boop music</p>
     <h3>identity</h3><p>Name: Simone Liguori<br>Pronouns: he / they<br>Location: Napoli, IT</p>
     <h3>skills</h3><p>multimedia · deconstructed club · electronic music<br>IDM · glitch · noise · generative visuals<br>real-time performance systems</p>
     <h3>study</h3><p>Electronic music @ Conservatorio S. Pietro a Majella</p>
-    <h3>tools</h3><p>Ableton Live · TouchDesigner · Max/MSP · DaVinci Resolve</p></div><div class="list top">${NOTES.map((n, i) => row(n.t, i, '→')).join('')}</div>` },
+    <h3>tools</h3><p>Ableton Live · TouchDesigner · Max/MSP · DaVinci Resolve</p></div>` },
+  research: { pages: NOTES, html: () => `<div class="list">${NOTES.map((n, i) => row(n.t, i, n.k)).join('')}</div>` },
   portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(`<em>${String(i + 1).padStart(2, '0')}</em>${w.t}`, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
   demos: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
   links: { pages: SOCIAL, html: () => `<div class="list">${SOCIAL.map((s, i) => row(s.t, i, '→')).join('')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
-  guestbook: { html: () => `<div class="list"><p class="k">This version doesn't take messages yet. The guestbook is open on the current site.</p>${out('https://eccerobot.xyz/', 'eccerobot.xyz')}</div>` }
+  guestbook: { wide: 1, html: GB.html, mount: el => GB.mount(el, () => SFX.play(st.mode, 'ui'), l => emit(l, 0)) }
 };
 
 /* ---------- stato del logo ---------- */
 const CAM = [[.64, .72], [.56, .70], [0, 1.571]], BUILD = [2.8, 1.9, 2.0];
-const st = { mode: 2, base: [0, 1.5], cam: [0, 1.5], build: calm ? 1 : 0, wear: 0, kick: 0, drip: 0, surge: 0, over: 0, mosh: 0, gx: [0, 0, 0, 0], hue: 0, fault: [0, 0, 0, -.6], box: [18, 18, 600, 300], red: 0, dim: [0, 0, 0, 0], mid: 0, mv: 0, from: null, to: null, sIn: -1, headRect: null, headClip: 1e5, headForm: 0, yaw: 0, pitch: 0, seed: R() * 997 | 0, gk: [1, 1, 0, 0], gw: 0, gate: 0, go: 0, tg: 0, land: [0, 0], pk: [0, 0], pw: 0 };
+const st = { ord: [0, 0, 0, 0, 0, 0], mode: 2, base: [0, 1.5], cam: [0, 1.5], build: calm ? 1 : 0, wear: 0, kick: 0, drip: 0, surge: 0, over: 0, mosh: 0, gx: [0, 0, 0, 0], hue: 0, fault: [0, 0, 0, -.6], box: [18, 18, 600, 300], red: 0, dim: [0, 0, 0, 0], mid: 0, mv: 0, from: null, to: null, sIn: -1, headRect: null, headClip: 1e5, headForm: 0, yaw: 0, pitch: 0, seed: R() * 997 | 0, gk: [1, 1, 0, 0], gw: 0, gate: 0, go: 0, tg: 0, land: [0, 0], pk: [0, 0], pw: 0 };
 let t0 = 0, dripped = false, slammed = false, melt = 0, slip = 0, slipT = 0, melting = 0, jolt = -1e9, joltK = 0;
 /* lo scatto: spostamento, inclinazione, quanto si buca, fase dei buchi, tinta. otto pose tirate a sorte a ogni colpo */
 const jolts = () => Array.from({ length: 8 }, (_, i) => [(R() - .5) * 26, (R() - .5) * .036, R() < .5 ? .24 + R() * .30 : 0, R(), R() < .34 ? (R() < .5 ? 1 : -1) : 0]); let JOLT = jolts();
@@ -64,20 +69,28 @@ const nav = $('nav'), band = $('#band'), keys = $('#keys');
 nav.innerHTML = Object.keys(SEC).map(k => `<button data-k="${k}" aria-expanded="false" aria-label="${k}">${[...k].map(c => `<span aria-hidden="true">${c}</span>`).join('')}</button>`).join('');
 const letters = $$('nav span');
 
+/* finché le voci di un elenco non sono al loro posto, niente fascia bianca: né quella che segue il cursore né quella della voce aperta */
+function settle(list, ms) { const t = performance.now() + ms; if (t <= (list._ok || 0)) return; list._ok = t; list.dataset.raw = 1; setTimeout(() => { if (list._ok === t) delete list.dataset.raw; }, ms); }
+
 /* le voci escono dal logo: ogni versione le deposita a modo suo */
 function dropMenu() {
-  nav.classList.remove('wait'); keys.classList.add('in'); if (calm) return;
-  /* cadono dall'ascii sotto il logo: restano appese alla frangia come caratteri qualsiasi, si staccano, accelerano riga per riga e atterrando diventano la loro lettera.
-     prima le voci in basso, così nessuna attraversa quelle già posate */
-  const B = letters.map(s => s.getBoundingClientRect()), Y = GLX ? GLX.fringe(B.map(b => b.left + b.width / 2)) : [], low = Math.max(40, ...Y.filter(y => y < B[0].top)), rows = nav.children.length, CHR = '/\\|:=+*#%&$<>x';
+  nav.classList.remove('wait'); keys.classList.add('in'); if (calm) return void setTimeout(() => { if (!open) follow(); });
+  /* cadono dall'ascii sotto il logo: ne hanno la misura e la luce, un po' più accesa: isolati sul nero, alla stessa opacità non si vedono. si staccano sparse, più a destra di dove finiranno, scartano di lato a caselle intere e solo atterrando diventano la loro lettera.
+     il menu si compone dall'alto in basso: le voci più basse scendono tenendosi a destra e rientrano solo alla fine, per non passare sopra quelle già posate */
+  const [cw, ch] = GLX ? GLX.chr : [5, 8], B = letters.map(s => s.getBoundingClientRect()), F = final(), edge0 = Math.max(...B.map(b => b.right)), end = Math.min(innerWidth - 12, F[0] + F[2] * .92);
+  const X = B.map(b => { const a = Math.max(b.left + 14, edge0 + 12), z = Math.max(a + 30, Math.min(end, b.left + 250)); return a + (z - a) * R(); }), Y = GLX ? GLX.fringe(X) : [], low = Math.max(40, ...Y.map(y => y[0]).filter(y => y < B[0].top)), CHR = '/|:=+*#%&$<>{}xX7ZNH@'; let last = 0;
+  nav.style.setProperty('--cw', cw + 'px'); nav.style.setProperty('--ch', ch + 'px');
   letters.forEach((s, i) => {
-    const row = [...nav.children].indexOf(s.parentNode), top = Y[i] > 0 && Y[i] < B[i].top ? Y[i] : low, H = Math.max(40, B[i].top - top), d = (rows - 1 - row) * 150 + R() * 330, hang = 180 + R() * 160, fall = 150 + 24 * Math.sqrt(H), T = hang + fall, n = Math.ceil(H / 10), real = s.textContent, K = [{ transform: `translateY(${-H}px)`, opacity: 0, offset: 0, easing: 'steps(3)' }, { transform: `translateY(${-H}px)`, opacity: .55, offset: hang / T }];
-    for (let k = 1; k <= n; k++) { const y = H * (1 - k / n), v = k < n ? Math.min(1, .55 + k / n * .5) : 1; K.push({ transform: `translateY(${-Math.round(y)}px)`, opacity: v, offset: (hang + fall * Math.sqrt(k / n)) / T, textShadow: k < n ? '0 -10px rgba(255,255,255,.35),0 -20px rgba(255,255,255,.14)' : 'none' }); }
+    const b = B[i], row = [...nav.children].indexOf(s.parentNode), ok = Y[i] && Y[i][0] > 0 && Y[i][0] < b.top, lum = ok ? cl(Y[i][1] + .25, .8, 1) : .85, x0 = Math.floor(X[i] / cw) * cw - b.left, y0 = Math.floor((ok ? Y[i][0] : low) / ch) * ch - b.top, x1 = (b.width - cw) / 2, y1 = (b.height - ch) / 2, H = Math.max(40, y1 - y0);
+    const d = row * 190 + R() * 150, hang = 180 + R() * 90, fall = 150 + 24 * Math.sqrt(H), T = hang + fall, n = Math.ceil(H / ch), bend = 1.2 + row * .45 + R() * 1.2, at = (x, y) => `translate(${x}px,${y}px)`, glyph = () => { s.dataset.g = CHR[R() * CHR.length | 0]; };
+    const K = [{ transform: at(x0, y0), opacity: 0, offset: 0, easing: 'steps(3)' }, { transform: at(x0, y0), opacity: lum, offset: hang / T }]; let jit = 0;
+    for (let k = 1; k <= n; k++) { const p = k / n; if (R() < .3) jit = (R() - .5) * 7 * (1 - p); const x = k < n ? x0 + Math.round(((x1 - x0) * Math.pow(p, bend)) / cw + jit) * cw : x1; K.push({ transform: at(x, k < n ? y0 + k * ch : y1), opacity: lum, offset: (hang + fall * Math.sqrt(p)) / T, textShadow: k < n ? `0 -${ch}px rgba(255,255,255,.5),0 -${ch * 2}px rgba(255,255,255,.22)` : 'none' }); }
     for (const k of K.slice(1)) k.easing = 'steps(1,end)';
-    s.animate(K, { delay: d, duration: T, fill: 'backwards' }); s.textContent = CHR[R() * CHR.length | 0];
-    const id = setInterval(() => { s.textContent = CHR[R() * CHR.length | 0]; }, 70); setTimeout(() => { clearInterval(id); s.textContent = real; }, d + T - 10);
+    glyph(); s.classList.add('drop'); s.animate(K, { delay: d, duration: T, fill: 'both', pseudoElement: '::after' });
+    const id = setInterval(glyph, 70); setTimeout(() => { clearInterval(id); s.classList.remove('drop'); s.getAnimations({ subtree: true }).forEach(a => a.effect.pseudoElement && a.cancel()); }, d + T); last = Math.max(last, d + T);
     if (i % 3 === 0) setTimeout(() => SFX.play(st.mode, 'tick'), d + T);
   });
+  settle(nav, last + 60); setTimeout(() => { if (!open) follow(); }, last + 80);   /* chi arriva da un indirizzo preciso vede aprirsi quello che cercava appena il menu è a posto */
 }
 
 /* ---------- boot: il logo si costruisce al centro con la sua animazione, da solo. poi si scioglie in pixel che vanno a ricomporlo nell'angolo
@@ -99,7 +112,9 @@ const final = () => { const s = small(), m = st.mode, bw = s ? innerWidth - 32 :
 function play(m) {
   if (intro) endIntro(); st.seed = R() * 997 | 0; soft = false; ws = BUILD[m] + .5; st.mode = m; st.base = CAM[m]; st.build = calm ? 1 : 0; st.wear = calm ? .25 : 0; st.kick = 0; st.drip = calm ? .7 : 0; st.surge = 0; st.over = 0; jolt = -1e9; t0 = clk(); dripped = slammed = false; GLX && GLX.wipe();
   mark(m);
-  if (!calm) SFX.play(m, 'build', BUILD[m]); else dropMenu();
+  /* i sei beep della costruzione, in frazione di BUILD. ogni lettera (m, i, ·, r, à, i) prende il suo, in un ordine diverso a ogni avvio */
+  { const T = [.4276, .538, .6024, .6576, .7496, .837]; do { for (let i = 5; i > 0; i--) { const j = R() * (i + 1) | 0; [T[i], T[j]] = [T[j], T[i]]; } } while (T.every((x, i) => !i || x > T[i - 1])); st.ord = T; }
+  if (!calm) SFX.play(m, 'build', BUILD[m], st.ord); else dropMenu();
 }
 function burst(k = 1, snd = 'burst') { if (calm) return;
   /* lo sfondo riparte a ondeggiare da un punto diverso: passo e verso sui due assi, due fasi */
@@ -107,16 +122,27 @@ function burst(k = 1, snd = 'burst') { if (calm) return;
   st.kick = Math.max(st.kick, k); jolt = clk(); joltK = k; if (st.mode === 1) { slip = (R() - .5) * 44 * k; slipT = clk() + 420 + R() * 900; } if (st.mode === 0) st.over = Math.max(st.over, k * .6); SFX.play(st.mode, snd, k); SFX.play(st.mode, 'jolt', k > .7 ? 8 : 4); }
 
 /* ---------- uovo: solo per chi conosce il codice ---------- */
-function toEgg() { close(); melting = clk(); burst(1); nav.classList.add('wait'); setTimeout(() => { location.href = local ? '../egg/' : 'https://eccerobot.xyz/egg/'; }, calm ? 0 : 1500); }
+function toEgg() { close(); melting = clk(); burst(1); nav.classList.add('wait'); setTimeout(() => { location.href = local ? 'egg/' : 'https://eccerobot.xyz/egg/'; }, calm ? 0 : 1500); }
 const KON = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a'.split(' '); let kon = 0;
 
 /* ---------- colonne ---------- */
 let open = null, work = null, c1 = null, c2 = null;
 const N = 34;
-function reveal(el, back) { // ogni logo apre le colonne con la sua logica
+/* la colonna nasce dalla riga scelta: dal bordo della sua fascia una barra bianca, un po' guasta, si allunga in verticale. poi la colonna si apre da lì */
+const BARMS = 210;
+function bar(row, el, back) {
+  const r = row.getBoundingClientRect(), e = el.getBoundingClientRect(), b = document.createElement('div'), H = innerHeight, F = 15, S = 22, P = 14, W = 7, K = [], T = back ? SHUT + LAG : BARMS + 70; b.className = 'bar'; b.style.left = e.left - P + 'px';
+  for (let f = 0; f <= F; f++) { const q = f / F, u = back ? 1 - Math.max(0, (q - .55) / .45) ** 2 : 1 - (1 - q) ** 2, a = r.top * (1 - u), z = r.bottom + (H - r.bottom) * u, A = [], B = [];
+    for (let i = 0; i < S; i++) { const y0 = a + (z - a) * i / S, y1 = a + (z - a) * (i + 1) / S, j = R() < .26 ? Math.round((R() - .4) * 18) : 0, l = P + Math.max(-P, j), w = l + (R() < .12 ? 2 : W); A.push(`${w}px ${y0}px`, `${w}px ${y1}px`); B.unshift(`${l}px ${y1}px`, `${l}px ${y0}px`); }
+    K.push({ clipPath: `polygon(${[...A, ...B].join(',')})`, easing: 'steps(1,end)' }); }
+  document.body.append(b); b.animate(K, { duration: T, fill: 'both' }).finished.then(() => b.remove(), () => b.remove());
+  /* in chiusura la stessa barra parte dal lato opposto e torna indietro sul bordo che si ritira, fino a rientrare nella riga */
+  if (back) b.animate([{ transform: `translateX(${e.width - W}px)` }, { transform: 'none' }], { duration: SHUT, fill: 'both' });
+}
+function reveal(el, back, row) { // ogni logo apre le colonne con la sua logica
   if (calm) return Promise.resolve();
-  const m = st.mode, o = { duration: back ? 220 : m === 2 ? 760 : 420, fill: 'both', direction: back ? 'reverse' : 'normal' }; let k;
-  if (m === 0) { k = [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }]; o.easing = 'steps(11)'; }
+  const m = st.mode, o = { duration: back ? SHUT : m === 2 ? 760 : 420, fill: 'both', direction: back ? 'reverse' : 'normal' }; let k;
+  if (m === 0) { k = [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }]; o.easing = back ? 'linear' : 'cubic-bezier(.25,.6,.35,1)'; if (row) { bar(row, el); el._at = performance.now(); o.delay = BARMS; o.duration = 340; } }
   if (m === 1) { k = [{ clipPath: 'polygon(0 0,0 0,0 46%,0 54%,100% 46%,100% 46%,100% 100%,100% 100%)' }, { clipPath: 'polygon(0 0,88% 0,74% 46%,0 54%,0 54%,100% 46%,100% 100%,16% 100%)', offset: .7 }, { clipPath: 'polygon(0 0,100% 0,100% 46%,0 54%,0 54%,100% 46%,100% 100%,0 100%)' }]; o.easing = 'cubic-bezier(.7,0,.2,1)'; }
   if (m === 2) {
     const h = Array.from({ length: N }, () => R()), P = f => 'polygon(0% 0%,' + h.map((v, i) => `${i / N * 100}% ${f(v)}%,${(i + 1) / N * 100}% ${f(v)}%`).join(',') + ',100% 0%)';
@@ -129,44 +155,64 @@ function scramble(el) { // solo testi brevi, restano leggibili a fine corsa
   const n = [...el.childNodes].find(c => c.nodeType === 3 && c.data.trim()); if (!n || calm) return; const s = n.data; let i = 0; el.setAttribute('aria-label', s);
   const id = setInterval(() => { i += Math.max(1, s.length / 12); n.data = s.slice(0, i) + [...s.slice(i, i + 6)].map(c => c === ' ' ? ' ' : GL[R() * GL.length | 0]).join(''); if (i >= s.length) { n.data = s; el.removeAttribute('aria-label'); clearInterval(id); } }, 32);
 }
-function emit(el) {
+/* ogni testo del sito nasce allo stesso modo: riga per riga dall'alto, ogni riga a blocchetti da sinistra, col suo granello di suono.
+   un paragrafo non è un blocco solo: si scopre una riga alla volta, con una sagoma a scala */
+const TEXT = 'p,li,dt,dd,h1,h2,h3,figcaption'; let busy = 0;
+function emit(el, wait = 160) {
   if (calm) return;
-  /* dall'alto in basso, sempre con lo stesso passo riconoscibile: le liste corte vanno più piano di quelle lunghe. ogni riga che nasce ha il suo granello di suono */
-  const L = $$('.r,p,figure,.ph,.cv,.ct,dt,dd,h3,h1,h2,li', el).filter(e => e.offsetParent && e.getBoundingClientRect().top < innerHeight).slice(0, 60), n = Math.min(L.length, 27), step = Math.min(95, 800 / n);
-  L.forEach((e, i) => {
-    const d = 160 + Math.min(i, 26) * step, m = st.mode, f = m === 0 ? [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }] : m === 1 ? [{ transform: `translateX(${i % 2 ? 70 : -70}px)`, clipPath: i % 2 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { transform: 'none', clipPath: 'inset(0 0 0 0)' }] : [{ transform: 'translateY(-34px) scaleY(3.4)', clipPath: 'inset(0 0 100% 0)', transformOrigin: 'top' }, { transform: 'none', clipPath: 'inset(0 0 0 0)', transformOrigin: 'top' }];
-    if (i < n) setTimeout(() => { if (el.isConnected && !el.inert) SFX.play(0, 'row', i / Math.max(1, n - 1), i, i === n - 1); }, d);
-    e.animate(f, { duration: m === 0 ? 300 : 420, delay: d, fill: 'backwards', easing: m === 0 ? 'steps(8)' : 'cubic-bezier(.2,.8,.2,1)' });
-    if (e.matches('.r')) setTimeout(() => scramble($('span', e)), d);
-  });
+  const all = $$('.r,.ph,.cv,.ct,' + TEXT, el).filter(e => e.offsetParent && !e.closest('.r *')), now = performance.now(), from = Math.max(wait, busy - now), L = [];
+  for (const e of all) { if (e.querySelector('.r,.ph,.cv,' + TEXT)) continue; const b = e.getBoundingClientRect(); if (b.height < 1 || b.top >= innerHeight || b.bottom <= 0) continue;
+    const lh = e.matches(TEXT) && !e.querySelector('input,textarea') ? parseFloat(getComputedStyle(e).lineHeight) || b.height : b.height; L.push([e, Math.max(1, Math.min(Math.round(b.height / lh), Math.ceil((innerHeight - b.top) / lh))), lh]); if (L.length >= 60) break; }
+  const n = L.reduce((s, l) => s + l[1], 0), step = Math.min(95, Math.max(26, 900 / n)), D = 300; let i = 0;
+  for (const [e, m, lh] of L) {
+    const d = from + i * step;
+    for (let j = 0; j < m; j++, i++) if (i < 34) { const q = i; setTimeout(() => { if (e.isConnected && !e.closest('[inert]')) SFX.play(0, 'row', q / Math.max(1, Math.min(n, 34) - 1), q, q === Math.min(n, 34) - 1); }, from + q * step); }
+    if (m === 1) e.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: D, delay: d, fill: 'backwards', easing: 'steps(8)' });
+    else { const T = (m - 1) * step + D, F = Math.ceil(T / 37.5), K = []; for (let f = 0; f <= F; f++) { const P = ['0 0']; for (let j = 0; j < m; j++) { const x = cl(Math.floor((f / F * T - j * step) / D * 8 + .001) / 8, 0, 1) * 100; P.push(`${x}% ${j * lh}px`, `${x}% ${j === m - 1 ? '100%' : (j + 1) * lh + 'px'}`); } P.push('0 100%'); K.push({ clipPath: `polygon(${P.join(',')})`, easing: 'steps(1,end)' }); } e.animate(K, { duration: T, delay: d, fill: 'backwards' }); }
+    if (e.matches('.r')) { setTimeout(() => scramble($('span', e)), d); settle(e.closest('.col'), d + 450); }
+  }
+  busy = now + from + n * step;
 }
-const kill = el => { if (!el) return; el.inert = true; reveal(el, true).then(() => el.remove()); };
-function closeWork() { if (c2) root.dataset.open = 1; setTimeout(nowPlaying); setTimeout(hint); kill(c2); c2 = work = null; if (c1) $$('.r[data-w]', c1).forEach(b => b.setAttribute('aria-expanded', false)); }
-function close() { closeWork(); setTimeout(hint); kill(c1); c1 = open = null; delete root.dataset.open; $$('nav button').forEach(b => b.setAttribute('aria-expanded', false)); }
-function mk(cls, html) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; document.body.insertBefore(d, band); reveal(d); emit(d); return d; }
+/* indirizzi: #portfolio, #portfolio/resonant-bends. ogni sezione e ogni lavoro ha il suo, e il tasto indietro del browser torna sui propri passi */
+const slug = p => p.s || p.t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || String(p.n);
+let due = 0, swap = false; const TITLE = document.title;
+function stamp() { clearTimeout(due); due = setTimeout(() => {
+  const p = work === null ? null : SEC[open].pages[work], to = open ? '#' + open + (p ? '/' + slug(p) : '') : '', at = decodeURIComponent(location.hash), same = p && at.startsWith(`#${open}/`); document.title = open ? `${p ? p.t : open} · ${TITLE}` : TITLE;
+  if (at !== to) history[swap || same ? 'replaceState' : 'pushState'](null, '', to || location.pathname + location.search); swap = false; }); }   /* da un lavoro all'altro della stessa sezione non si accumulano passi */
+function follow() {
+  if (st.hold || intro || melting || CRK.ph || nav.classList.contains('wait')) return; let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} const [k, w] = h.split('/'); swap = true; $('#film button')?.click(); if (!$('#view').hidden) VIEW.close();
+  if (!Object.hasOwn(SEC, k)) { if (open) close(); return stamp(); } if (open !== k) openSec(k); const i = w ? (SEC[k].pages || []).findIndex(p => slug(p) === w) : -1; if (i < 0) { if (c2) closeWork(); } else if (work !== i) openWork(i); stamp();
+}
+addEventListener('popstate', follow);
+const kill = (el, row) => { if (!el) return; { const b = el.getBoundingClientRect(); if (!calm) GONE.push({ i: el.matches('.c2') ? 1 : 0, l: b.left, w: b.width, u: open01(el), t: performance.now() }); if (!calm && row && open01(el) === 1) bar(row, el, true); } el.inert = true; reveal(el, true).then(() => el.remove()); };
+function closeWork() { stamp(); if (c2) root.dataset.open = 1; setTimeout(nowPlaying); setTimeout(hint); kill(c2, c1 && $(`.r[data-w="${work}"]`, c1)); c2 = work = null; if (c1) $$('.r[data-w]', c1).forEach(b => b.setAttribute('aria-expanded', false)); }
+function close() { closeWork(); setTimeout(hint); kill(c1, $(`nav [data-k=${open}]`)); c1 = open = null; delete root.dataset.open; $$('nav button').forEach(b => b.setAttribute('aria-expanded', false)); }
+function mk(cls, html, row) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; document.body.insertBefore(d, band); busy = 0; reveal(d, false, row); emit(d, 120 + BARMS); return d; }
 /* uscire si sente: solo quando è chi guarda a tornare indietro, non quando si passa da una voce all'altra */
 const leave = n => { n === 2 ? closeWork() : close(); SFX.play(st.mode, 'back'); };
 function openSec(k) {
   if (open === k) return leave(1); close(); open = k; $(`nav [data-k=${k}]`).setAttribute('aria-expanded', true);
-  c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← mi·rài</button>` + SEC[k].html()); c1.setAttribute('aria-label', k); $('.back', c1).onclick = () => leave(1); root.dataset.open = 1; SFX.play(st.mode, 'ui');
+  c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← home</button>` + SEC[k].html(), $(`nav [data-k=${k}]`)); c1.setAttribute('aria-label', k); $('.back', c1).onclick = () => leave(1); root.dataset.open = 1; stamp(); SFX.play(st.mode, 'ui');
   $$('.r[data-w]', c1).forEach(b => b.onclick = () => openWork(+b.dataset.w)); hint();
+  SEC[k].mount?.(c1);
   if (k === 'about') { loadHead(); const h = $('.head', c1); const at = e => { const b = h.getBoundingClientRect(), p = e.touches[0]; face = [cl((p.clientX - b.left) / b.width * 2 - 1, -1, 1), cl((p.clientY - b.top) / b.height * 2 - 1, -1, 1)]; };
     for (const n of ['touchstart', 'touchmove']) h.addEventListener(n, at, { passive: true }); for (const n of ['touchend', 'touchcancel']) h.addEventListener(n, () => { face = [0, 0]; }); }
 }
 function openWork(i) {
-  if (work === i) return leave(2); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'demos' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'about' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
-  c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${num}</i></h2>` + (w.html ? w.html() : DEMOS.html(i)) + (w.html && num ? `<div class="pn">${n > 2 ? `<button data-go="${pv}">← ${P[pv].t}</button>` : '<i></i>'}<button data-go="${nx}">${P[nx].t} →</button></div>` : ''));
-  c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = () => leave(2); root.dataset.open = 2; SFX.play(st.mode, 'ui'); hint();
+  if (work === i) return leave(2); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'demos' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'research' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
+  c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${num}</i></h2>` + (w.html ? w.html() : DEMOS.html(i)) + (w.html && num ? `<div class="pn">${n > 2 ? `<button data-go="${pv}">← ${P[pv].t}</button>` : '<i></i>'}<button data-go="${nx}">${P[nx].t} →</button></div>` : ''), $(`.r[data-w="${i}"]`, c1));
+  c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = () => leave(2); root.dataset.open = 2; stamp(); SFX.play(st.mode, 'ui'); hint();
   c2.onclick = e => {
     const b = e.target.closest('button,a[href^="#"]'); if (!b) return;
     if (b.dataset.go) { e.preventDefault(); openWork(+b.dataset.go); $(`.r[data-w="${work}"]`, c1)?.focus({ preventScroll: true }); }
     else if (b.dataset.lang) { paper(b.dataset.lang); SFX.play(st.mode, 'ui'); }
     else if (b.matches('a')) { e.preventDefault(); const q = c2.querySelector('#' + CSS.escape(b.getAttribute('href').slice(1))); q && q.scrollIntoView({ block: 'center' }); }
     else if (b.dataset.src) { const L = $$('.ph', c2); view(L.map(x => ({ lo: 'paper/' + x.dataset.src, alt: $('img', x).alt, cap: $('img', x).alt })), L.indexOf(b), 'jumping is not a crime', b); }
+    else if (b.dataset.yt) playFilm(b);
     else if (b.dataset.g) view(SHOTS[b.dataset.g].map(([f, hi, , , mb], j) => ({ lo: IMG + f, hi: hi && 'hi/' + hi, mb, alt: `${w.t}, photo ${j + 1}` })), +b.dataset.i, w.t, b);
   };
   if (open === 'demos') { DEMOS.mount(c2, i); if (DEMOS.state === 'play' && DEMOS.cur !== i) DEMOS.play(i); } nowPlaying();
-  if (open === 'about') paper(store.lang === 'it' ? 'it' : 'en');
+  if (open === 'research') paper(store.lang === 'it' ? 'it' : 'en');
 }
 /* se un brano suona e si va altrove, in basso a destra resta la spunta: riporta alla pagina della demo, apre soundcloud, mette in pausa, si chiude */
 const np = document.createElement('aside'); np.id = 'np'; np.hidden = true; np.setAttribute('aria-label', 'currently playing'); let npOff = false;
@@ -181,11 +227,18 @@ function nowPlaying() {
 np.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.np; if (k !== 'go') setTimeout(() => SFX.play(st.mode, k === 'x' ? 'back' : 'ui'), 20); if (k === 'pp') return DEMOS.toggle(DEMOS.cur); if (k === 'x') { if (DEMOS.state !== 'pause') DEMOS.pause(); npOff = true; return nowPlaying(); } if (open !== 'demos') openSec('demos'); if (work !== DEMOS.cur) openWork(DEMOS.cur); $(`.r[data-w="${work}"]`, c1)?.scrollIntoView({ block: 'nearest' }); };
 /* finito un brano parte il successivo: se si sta guardando quello vecchio, la pagina lo segue */
 let heard = -1; DEMOS.subs.add(() => { if (heard !== DEMOS.cur) { const was = heard; heard = DEMOS.cur; if (open === 'demos' && work === was && was !== -1) return openWork(heard); } nowPlaying(); });
+function playFilm(from) {
+  if (DEMOS.state === 'play' || DEMOS.state === 'load') DEMOS.pause(); const { yt, l, t } = from.dataset, d = document.createElement('div'), q = l ? '&list=' + l : ''; d.id = 'film'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', t);
+  d.innerHTML = `<div><iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&playsinline=1${q}" title="${t}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p><button>← back</button><span>${t}</span><a href="https://www.youtube.com/watch?v=${yt}${q}" target="_blank" rel="noopener">youtube ↗</a></p></div>`;
+  const shut = () => { removeEventListener('keydown', key, true); d.remove(); SFX.play(st.mode, 'back'); from.isConnected && from.focus({ preventScroll: true }); };
+  const key = e => { if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); shut(); } e.stopImmediatePropagation(); };   /* finché il video è aperto la tastiera non muove il sito sotto */
+  d.onclick = e => { if (e.target === d || e.target.closest('button')) shut(); }; addEventListener('keydown', key, true); document.body.append(d); $('button', d).focus({ preventScroll: true }); reveal(d); SFX.play(st.mode, 'ui');
+}
 const view = (l, i, title, from) => VIEW.open(l, i, { title, sfx: (n, ...x) => SFX.play(0, n, ...x) });
 /* il paper intero, testo identico all'originale: si carica solo quando lo si apre */
 function paper(l) {
-  store.lang = l; save(); $$('[data-lang]', c2).forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l)); const el = $('.paper,.stm', c2), stm = el.matches('.stm'), put = () => { if (el.isConnected) { el.lang = l; el.innerHTML = stm ? BIO[l].replaceAll('@@', IMG) : PAPER[l]; if (!calm) el.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 420, easing: 'steps(14)' }); } };
-  if (stm || typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'paper.js'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The paper didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
+  store.lang = l; save(); $$('[data-lang]', c2).forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l)); const el = $('.paper,.stm', c2), stm = el.matches('.stm'), put = () => { if (el.isConnected) { el.lang = l; el.innerHTML = stm ? BIO[l].replaceAll('@@', IMG) : PAPER[l]; emit(el, 0); } };
+  if (stm || typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'js/paper.js?v=3'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The paper didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
 }
 /* la testa si carica una volta sola */
 const HEAD = [2.2, 2.78, .50, 128, .007];   /* riquadro e grana */
@@ -202,29 +255,35 @@ for (const v of ['#hit', '#gl']) $(v).onclick = e => { if (intro || melting || C
 
 /* fascia: la stessa sotto il mouse e sotto le freccette, da bordo a bordo */
 const lay = r => { const b = r.getBoundingClientRect(); band.style.left = b.left + 'px'; band.style.top = b.top + 'px'; band.style.height = b.height + 'px'; };
-function mark2(r, mute) { if (!r) { band.classList.remove('on'); band._r = null; return; } if (band._r === r && band.classList.contains('on')) return lay(r); band._r = r; band.style.transition = 'none'; band.classList.remove('on'); lay(r); void band.offsetWidth; band.style.transition = ''; band.classList.add('on'); if (!mute) SFX.play(st.mode, 'tick'); }
+function mark2(r, mute) {
+  const w = r && r.closest('nav,.col')?._ok - performance.now(); if (w > 0 && band._w === r) return; clearTimeout(band._t); band._w = null;
+  if (w > 0) { band.classList.remove('on'); band._r = null; band._w = r; band._t = setTimeout(() => { band._w = null; if (r.isConnected && !r.closest('[inert]')) mark2(r, mute); }, w + 10); return; }   /* aspetta che le lettere siano arrivate */
+  if (!r) { band.classList.remove('on'); band._r = null; return; } if (band._r === r && band.classList.contains('on')) return lay(r); band._r = r; band.style.transition = 'none'; band.classList.remove('on'); lay(r); void band.offsetWidth; band.style.transition = ''; band.classList.add('on'); if (!mute) SFX.play(st.mode, 'tick'); }
 const BAR = 'nav button,.r:not(.soon)'; let over = null;
 if (matchMedia('(hover:hover)').matches) addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const r = e.target.closest(BAR); mark2(r); const o = r ? null : e.target.closest('button:not(#enter),a,.wv'); if (o && o !== over) SFX.play(st.mode, 'tick'); over = o; });
 addEventListener('focusin', e => { const f = e.target; if (f.matches(BAR) && f.matches(':focus-visible')) mark2(f, 1); else if (!f.matches(BAR)) mark2(null); });
-addEventListener('pointerdown', e => { if (band._r && !band._r.contains(e.target)) mark2(null); }, true);
+addEventListener('pointerdown', e => { const r = band._r || band._w; if (r && !r.contains(e.target)) mark2(null); }, true);
 addEventListener('scroll', () => { if (band._r) band._r.isConnected ? lay(band._r) : mark2(null); }, { capture: true, passive: true });
 addEventListener('click', e => { const l = e.target.closest?.('a[target=_blank]'), p = e.target.closest?.('.pp,.vz'); if (l) SFX.play(st.mode, 'ui'); if (p) setTimeout(() => SFX.play(st.mode, 'ui'), 20); }, true);
 
 /* tastiera: su e giù dentro la colonna, invio o destra apre, backspace o sinistra torna. le stesse istruzioni stanno scritte a sinistra */
 const BK = ['backspace', 'back'], OP = [['↑↓', 'move'], ['↵', 'open'], BK], HINT = { 0: OP, 1: OP, 2: OP, 3: [['←→', 'photo'], ['↵', 'view'], BK] };
 const level = () => c2 ? (document.activeElement?.matches?.('.sheet .ph') ? 3 : 2) : c1 ? 1 : 0;
-/* frecce disegnate a pixel interi: la stessa punta da cinque per tutte, invio largo quanto la coppia su e giù, indietro a metà tra i due */
+/* frecce disegnate a pixel interi: la stessa punta da cinque per tutte, invio e indietro larghi uguali, centrati sotto la coppia su e giù */
 const PX = (() => { const svg = (w, h, P) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" shape-rendering="crispEdges"><path d="${P.map(([x, y, a, b]) => `M${x} ${y}h${a}v${b}h${-a}z`).join('')}"/></svg>`;
   return { '↑': svg(5, 11, [[2, 0, 1, 11], [1, 1, 3, 1], [0, 2, 1, 1], [4, 2, 1, 1]]), '↓': svg(5, 11, [[2, 0, 1, 11], [1, 9, 3, 1], [0, 8, 1, 1], [4, 8, 1, 1]]), '←': svg(9, 5, [[0, 2, 9, 1], [1, 1, 1, 3], [2, 0, 1, 1], [2, 4, 1, 1]]), '→': svg(9, 5, [[0, 2, 9, 1], [7, 1, 1, 3], [6, 0, 1, 1], [6, 4, 1, 1]]),
-    backspace: svg(17, 5, [[0, 2, 17, 1], [1, 1, 1, 3], [2, 0, 1, 1], [2, 4, 1, 1]]), '↵': svg(21, 7, [[0, 4, 21, 1], [20, 0, 1, 4], [1, 3, 1, 3], [2, 2, 1, 1], [2, 6, 1, 1]]) }; })();
+    backspace: svg(17, 5, [[0, 2, 17, 1], [1, 1, 1, 3], [2, 0, 1, 1], [2, 4, 1, 1]]), '↵': svg(17, 9, [[0, 6, 17, 1], [16, 0, 1, 6], [1, 5, 1, 3], [2, 4, 1, 1], [2, 8, 1, 1]]) }; })();
 let lv = -1; function hint() { const l = level(); if (l === lv) return; lv = l; keys.innerHTML = HINT[l].map(([k, t]) => `<span><b>${(k === 'backspace' ? [k] : [...k]).map(c => `<kbd data-k="${c}">${PX[c] || c}</kbd>`).join('')}</b><i>${t}</i></span>`).join(''); }
 hint(); addEventListener('focusin', hint);
+/* se la finestra ha un'altezza con la virgola le icone cadrebbero a metà tra due righe di pixel: si riportano sulla griglia */
+const snap = () => { keys.style.translate = ''; const d = devicePixelRatio, y = keys.getBoundingClientRect().top * d; keys.style.translate = `0 ${(Math.round(y) - y) / d}px`; }; snap(); addEventListener('resize', snap);
 const lit = k => { const b = $(`kbd[data-k="${k}"]`, keys); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); } };
-const stops = el => el === nav ? $$('button', nav) : $$('button:not(.back),a', el).filter(x => x.offsetParent);
+const stops = el => el === nav ? $$('button', nav) : $$('button:not(.back),a,input:not(.hp),textarea', el).filter(x => x.offsetParent);
 const focus = (x, p, mute) => { if (!x) return; x.focus({ preventScroll: !!p }); if (!p) x.scrollIntoView({ block: 'nearest' }); if (x.matches(BAR)) mark2(x, 1); if (!mute) SFX.play(st.mode, 'tick'); };
+const f0 = e => e.target.matches?.('input,textarea') && e.key !== 'Escape';   /* mentre si scrive i tasti sono di chi scrive: solo esc esce */
 addEventListener('keydown', e => {
   kon = e.key === KON[kon] ? kon + 1 : e.key === KON[0] ? (kon === 2 ? 2 : 1) : 0; if (kon === KON.length) return toEgg();
-  if (st.hold || intro || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (f0(e)) return; if (st.hold || intro || e.metaKey || e.ctrlKey || e.altKey) return;
   const k0 = e.key, f = document.activeElement, k = k0 === 'Enter' && f.matches?.('nav button,.r[data-w]') ? 'ArrowRight' : k0,   /* invio apre e ci entra, come la freccia destra */
     box = c2 && c2.contains(f) ? c2 : c1 && c1.contains(f) ? c1 : nav.contains(f) ? nav : null;
   if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); lit('backspace'); if (c2) { const r = $(`.r[data-w="${work}"]`, c1); leave(2); focus(r, 0, 1); } else if (c1) { const b = $(`nav [data-k=${open}]`); leave(1); focus(b, 0, 1); } return; }
@@ -235,7 +294,7 @@ addEventListener('keydown', e => {
   const ph = f.matches?.('.ph') && box === c2;
   if (k === 'ArrowRight') {
     if (ph) return focus(L[i + 1]?.matches('.ph') ? L[i + 1] : null);
-    if (at === nav) { if (i < 0) return focus(L[0]); if (f.dataset.k !== open) f.click(); return focus(stops(c1).find(x => x.matches('.r'))); }
+    if (at === nav) { if (i < 0) return focus(L[0]); if (f.dataset.k !== open) f.click(); return focus(stops(c1).find(x => x.matches('.r')) || stops(c1)[0]); }
     if (at === c1) { if (i < 0) return focus(L.find(x => x.matches('.r'))); if (f.dataset.w === undefined) return; if (+f.dataset.w !== work) f.click(); return focus(stops(c2)[0], 1); }
   } else {
     if (ph && L[i - 1]?.matches('.ph')) return focus(L[i - 1]);
@@ -251,21 +310,23 @@ for (const ev of ['pointerup', 'click', 'keydown']) addEventListener(ev, () => S
    in home ogni scorrimento verso il basso è un colpo sul bordo dello schermo: una scarica, e la crepa sale. le crepe restano. al decimo il vetro cede e si cade dal messaggio segreto.
    su, esc o la scritta in alto riportano indietro: le schegge risalgono e si richiudono */
 const CRK = { n: 0, v: 0, j: 0, last: 0, ev: 0, abs: 0, seed: R() * 250 | 0, ph: '', t: 0, off: 0, sp: 0, lum: 0, up: 0, heat: 0, mend: 0 }; let drops = [];
-const still = () => !st.hold && !intro && !melting && !open && GLX && !CRK.ph && !nav.classList.contains('wait') && !gate.isConnected;
+const still = () => !st.hold && !intro && !melting && $('#view').hidden && !$('#film') && GLX && !CRK.ph && !nav.classList.contains('wait') && !gate.isConnected;
+/* coi menu aperti prima scorre la colonna sotto il dito: quando sotto non c'è più niente, i colpi vanno al vetro */
+const room = x => { for (; x && x !== document.body && x.nodeType === 1; x = x.parentElement) if (x.scrollHeight - x.clientHeight - x.scrollTop > 2 && /auto|scroll/.test(getComputedStyle(x).overflowY)) return true; return false; };
 function crack() {
-  if (!still() || clk() - CRK.last < 260) return; CRK.last = clk(); CRK.mend = 0; if (CRK.n >= 9 || CRK.seen) return shatter();   /* chi ha già finito il messaggio scende con un gesto solo */ CRK.n++; CRK.j = 1; st.gw = Math.max(st.gw, .05 * CRK.n); st.gk = [R() + .5, R() + .5, R() * 6.28, R() * 6.28]; SFX.play(0, 'crack', CRK.n); if (CRK.n === 5) VOID.load(local ? '../assets/' : 'https://eccerobot.xyz/assets/');
+  if (!still() || clk() - CRK.last < 260) return; CRK.last = clk(); CRK.mend = 0; if (CRK.n >= 9 || CRK.seen) return shatter();   /* chi ha già finito il messaggio scende con un gesto solo */ CRK.n++; CRK.j = 1; st.gw = Math.max(st.gw, .05 * CRK.n); st.gk = [R() + .5, R() + .5, R() * 6.28, R() * 6.28]; SFX.play(0, 'crack', CRK.n); if (CRK.n === 5) VOID.load(local ? 'assets/' : 'https://eccerobot.xyz/assets/');
   /* le voci del menu sentono il colpo quando la crepa arriva alla loro altezza */
   if (!calm) letters.forEach(s => { const b = s.getBoundingClientRect(), k = CRK.n / 10 - (1 - b.top / innerHeight) * .95; if (k < 0) return; const x = (R() - .5) * 18, y = (R() - .3) * 10; s.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${-x * .5}px,0)`, opacity: .3 }, { transform: `translate(${x * .3}px,${y * .4}px)`, opacity: 1 }, { transform: 'none' }], { duration: 260 + R() * 420, easing: 'steps(2)' }); });
 }
 function shatter() {
-  CRK.n = 10; CRK.v = Math.max(CRK.v, 9); CRK.j = 1; CRK.ph = 'fall'; CRK.t = clk(); CRK.off = 0; CRK.up = 0; if (DEMOS.state === 'play' || DEMOS.state === 'load') DEMOS.pause(); root.classList.add('fell'); mark2(null); SFX.play(0, 'shatter'); if (!CRK.seen) SFX.droneOn(5); nav.inert = true;
+  CRK.n = 10; CRK.v = Math.max(CRK.v, 9); CRK.j = 1; CRK.ph = 'fall'; CRK.t = clk(); CRK.off = 0; CRK.up = 0; if (DEMOS.state === 'play' || DEMOS.state === 'load') DEMOS.pause(); if (open) { document.activeElement?.blur(); close(); } root.classList.add('fell'); mark2(null); SFX.play(0, 'shatter'); if (!CRK.seen) SFX.droneOn(5); nav.inert = true;
   drops = calm ? [] : letters.map(s => s.animate([{ transform: 'none' }, { transform: `translate(${(R() - .5) * 80}px,${innerHeight * 1.1}px) rotate(${(R() - .5) * 160}deg)` }], { duration: 620 + R() * 380, delay: R() * 260, easing: 'cubic-bezier(.6,0,1,.6)', fill: 'both' }));
 }
 /* su, un piano alla volta: controller, messaggio, sito */
 function rise() { if (CRK.ph !== 'pad') return climb(); if (VOID.busy) return; CRK.ph = 'void'; CRK.wait = 1; SFX.play(0, 'scan', .5, -1); VOID.unpad(); }
 function climb() { if (CRK.ph !== 'void' && CRK.ph !== 'pad' || VOID.busy) return; CRK.low = CRK.ph === 'pad' ? 0 : 1; if (VOID.done || CRK.ph === 'pad') CRK.seen = 1; CRK.ph = 'up'; CRK.t = clk(); VOID.close(); SFX.droneOff(1.6); SFX.play(0, 'rebuild', 2.1); drops.forEach(a => { a.playbackRate = -1; a.play(); a.pause(); }); }
 /* finito il messaggio, ancora giù: il controller, e da lì /egg */
-function pad() { if (CRK.ph !== 'void' || !VOID.done || !VOID.end) return; CRK.ph = 'pad'; CRK.t = clk(); SFX.play(0, 'scan', .5, 1); VOID.pad(rise, () => { location.href = local ? '../egg/' : 'https://eccerobot.xyz/egg/'; }); }
+function pad() { if (CRK.ph !== 'void' || !VOID.done || !VOID.end) return; CRK.ph = 'pad'; CRK.t = clk(); SFX.play(0, 'scan', .5, 1); VOID.pad(rise, () => { location.href = local ? 'egg/' : 'https://eccerobot.xyz/egg/'; }); }
 addEventListener('pageshow', e => { if (e.persisted && (CRK.ph || melting)) location.reload(); });
 const T_OUT = calm ? .01 : 1.75, T_LAND = () => calm ? .3 : CRK.seen ? 3.3 : 4.9;
 function glassTick(now, dt) { /* rende vero se lo schermo è già tutto vuoto */
@@ -282,15 +343,25 @@ function glassTick(now, dt) { /* rende vero se lo schermo è già tutto vuoto */
 }
 addEventListener('wheel', e => {
   const y = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), n = clk(), gap = n - CRK.ev, a = Math.abs(y), kick = gap > 140 || a >= 90 && gap > 24 || a > CRK.abs * 1.4; CRK.ev = n; CRK.abs = a; if (e.ctrlKey) return;   /* l'inerzia del trackpad non conta: solo i gesti */
-  if (y > 3 && kick) VOID.on ? pad() : crack(); if (VOID.on) { CRK.up = y < 0 && (VOID.done || CRK.ph === 'pad') && $('#void').scrollTop <= 0 ? CRK.up - y : 0; if (gap > 140) CRK.wait = 0; if (CRK.wait) CRK.up = 0; if (CRK.up > 260) { CRK.up = 0; rise(); } }
+  if (y > 3 && kick) VOID.on ? pad() : room(e.target) || crack(); if (VOID.on) { CRK.up = y < 0 && (VOID.done || CRK.ph === 'pad') && $('#void').scrollTop <= 0 ? CRK.up - y : 0; if (gap > 140) CRK.wait = 0; if (CRK.wait) CRK.up = 0; if (CRK.up > 260) { CRK.up = 0; rise(); } }
 }, { passive: true });
-{ let y0 = 0, done = true, top = 0, end = false; addEventListener('touchstart', e => { y0 = e.touches[0].clientY; done = e.touches.length > 1; { const b = VOID.on && CRK.ph !== 'pad' && $('#void'); top = b && b.scrollHeight - b.clientHeight > 160 ? b.scrollTop : 0; }   /* se il testo sborda appena, si risale da ovunque */ end = VOID.end; }, { passive: true }); addEventListener('touchmove', e => { if (done) return; const d = e.touches[0].clientY - y0; if (VOID.on) { if (d > 110 && top <= 0 && (VOID.done || CRK.ph === 'pad')) { done = true; rise(); } else if (d < -42 && end) { done = true; pad(); } } else if (d < -42) { done = true; crack(); } }, { passive: true }); }
-addEventListener('keydown', e => { if (CRK.ph) { if (['Escape', 'Backspace', 'PageUp'].includes(e.key)) { rise(); e.preventDefault(); } if (CRK.ph === 'pad') VOID.key(e); else if (['ArrowDown', 'PageDown', ' '].includes(e.key) && VOID.end) { e.preventDefault(); pad(); } if (!VOID.on) e.preventDefault(); e.stopImmediatePropagation(); } else if (e.key === 'PageDown') { e.preventDefault(); crack(); } }, true);
+{ let y0 = 0, done = true, top = 0, end = false, rm = false; addEventListener('touchstart', e => { y0 = e.touches[0].clientY; done = e.touches.length > 1; { const b = VOID.on && CRK.ph !== 'pad' && $('#void'); top = b && b.scrollHeight - b.clientHeight > 160 ? b.scrollTop : 0; }   /* se il testo sborda appena, si risale da ovunque */ end = VOID.end; rm = !VOID.on && (room(e.target) || e.target.matches('input,textarea,.wv')); }, { passive: true }); addEventListener('touchmove', e => { if (done) return; const d = e.touches[0].clientY - y0; if (VOID.on) { if (d > 110 && top <= 0 && (VOID.done || CRK.ph === 'pad')) { done = true; rise(); } else if (d < -42 && end) { done = true; pad(); } } else if (d < -42) { done = true; if (!rm) crack(); } }, { passive: true }); }
+addEventListener('keydown', e => { if (CRK.ph) { if (['Escape', 'Backspace', 'PageUp'].includes(e.key)) { rise(); e.preventDefault(); } if (CRK.ph === 'pad') VOID.key(e); else if (['ArrowDown', 'PageDown', ' '].includes(e.key) && VOID.end) { e.preventDefault(); pad(); } if (!VOID.on) e.preventDefault(); e.stopImmediatePropagation(); } else if (e.key === 'PageDown' && !room(c2) && !room(c1) && !f0(e)) { e.preventDefault(); crack(); } }, true);
 
 /* ---------- ciclo ---------- */
+/* il nero dietro le colonne si apre come il bianco, da sinistra, fluido, ma gli corre davanti. in chiusura fa il contrario: si ritrae un passo dietro al testo che sparisce */
+const DARK = 190, SHUT = 220, LAG = 40, GONE = [], open01 = el => el._at ? 1 - (1 - cl((performance.now() - el._at - BARMS) / DARK, 0, 1)) ** 2 : 1;
+const wide = (l, w, u) => u > 0 ? [l, l + w * u] : [0, 0];
+const sliding = () => GONE.length > 0 || [c1, c2].some(c => c && c._at && performance.now() - c._at < BARMS + DARK + 60);   /* mentre una colonna si muove si disegna a ogni fotogramma dello schermo, non a 60 */
+function dark() {
+  const now = performance.now(), Z = [[0, 0], [0, 0]], put = (i, r) => { if (r[1] > Z[i][1]) Z[i] = r; };
+  for (const [i, c] of [[0, c1], [1, c2]]) if (c) { const b = c.getBoundingClientRect(); put(i, wide(b.left, b.width, open01(c))); }
+  for (let n = GONE.length; n--;) { const g = GONE[n], u = 1 - Math.max(0, now - g.t - LAG) / SHUT; if (u <= 0) GONE.splice(n, 1); else put(g.i, wide(g.l, g.w, Math.min(g.u, u))); }
+  return [...Z[0], ...Z[1]];
+}
 let last = 0, lt = 0, shrink = 0;
 function tick(now) {
-  if (vt === null) requestAnimationFrame(tick); if (now - last < 12) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (vt === null) requestAnimationFrame(tick); if (now - last < 12 && !sliding()) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (glassTick(now, dt)) return GLX.draw(st, now);
   const t = (now - t0) / 1000, B = BUILD[st.mode], m = st.mode;
   if (!gate.isConnected || intro || st.hold) ; else gate.remove();
@@ -324,7 +395,7 @@ function tick(now) {
   /* con una colonna aperta il logo si ritira a sinistra */
   const s = small(); shrink += ((open && !s ? 1 : 0) - shrink) * (calm ? 1 : Math.min(1, dt * 7));
   if (intro && !calm) introStep(t); else st.box = final();
-  const p = c1 && c1.getBoundingClientRect(); st.dim = p ? [p.left, c2 ? Math.max(p.right, c2.getBoundingClientRect().right) : p.right, 1, 0] : [0, 0, 0, 0];
+  const p = c1 && c1.getBoundingClientRect(); st.dim = dark();   
   if (open === 'about' && c1 && !(small() && c2)) {
     const h = $('.head', c1).getBoundingClientRect(); st.headRect = [h.left, h.top, h.width, h.height]; { const q = /^inset\(\S+ ([\d.]+)%/.exec(getComputedStyle(c1).clipPath); st.headClip = q ? p.right - p.width * q[1] / 100 : 1e5; }
     if (GLX && GLX.head && st.headForm < 1) { if (!st.headForm && !calm) SFX.play(0, 'face', 1.6); } if (GLX && GLX.head) st.headForm = calm ? 1 : Math.min(1, st.headForm + dt * .62);
@@ -353,12 +424,13 @@ async function start() {
   const m = 0;   /* monumento. 1 faglia e 2 colatura sono scartati: restano solo nel motore */
   if (calm) { await preload(); gate.remove(); play(m); return requestAnimationFrame(tick); }
   let held = true; st.hold = 1; st.mode = 0; st.base = CAM[0]; mark(m); requestAnimationFrame(tick);
-  const go = async () => { if (!held) return; held = false; gate.classList.add('go'); await SFX.ready(); st.hold = 0; GLX.wipe(); beginIntro(m); { const n = clk() + 2300; st.tg = st.tg || clk(); st.gate = 1; st.land = [st.base[0] + Math.sin(n / 2600) * .13 + mx * .05, st.base[1] + Math.sin(n / 3700) * .06 + my * .04]; } };
+  const go = async () => { if (!held) return; held = false; gate.classList.add('go'); await SFX.ready(); st.hold = 0; launch(); };
+  const launch = () => { GLX.wipe(); beginIntro(m); { const n = clk() + 2300; st.tg = st.tg || clk(); st.gate = 1; st.land = [st.base[0] + Math.sin(n / 2600) * .13 + mx * .05, st.base[1] + Math.sin(n / 3700) * .06 + my * .04]; } };
   SFX.prepare(); await preload();
   gate.onclick = () => { if (held) return go(); if (intro) gate.remove(); if (intro) { t0 = Math.min(t0, clk() - cutAt() * 1000); slammed = true; } };   /* secondo tocco: salta */
   addEventListener('keydown', e => { if (held && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(); } });
   gate.classList.add('ready'); gate.focus({ preventScroll: true });
   if (!SFX.on) go();
 }
-if (!GLX) preload().then(() => { gate.remove(); nav.classList.remove('wait'); keys.classList.add('in'); }); else start();
+if (!GLX) preload().then(() => { gate.remove(); nav.classList.remove('wait'); keys.classList.add('in'); follow(); }); else start();
 }
