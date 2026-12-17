@@ -321,6 +321,7 @@ const GLX = (() => {
     vec3 lg=mix(mono,rosso,red);
     float sl=mod(floor(d.y/dpr),3.)<1.?mix(.9,.72,red):1.;lg*=sl;
     vec3 sc=mix(vec3(se),se*vec3(1.05,.20,.18),red),ink=mix(vec3(1),vec3(1,.23,.21),red);
+    if(M==0)sc*=1.-smoothstep(.45,.75,a);   /* il serpente passa dietro alle lettere: sulle facce piene non si vede */
     vec3 f=abs(sc-lg);
     /* strisce sottili in negativo durante il glitch */
     float by=floor(d.y/(3.*dpr)),bg=floor(d.y/(41.*dpr));
