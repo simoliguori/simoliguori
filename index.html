@@ -87,7 +87,7 @@ dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;margin-bo
 /* paper */
 .abs{color:var(--soft)}.paper{border-top:1px solid;margin-top:16px;padding-top:14px;line-height:1.72}.paper h1{font-size:inherit;margin-bottom:8px}.paper h2{font-size:inherit;margin:26px 0 10px;max-width:60ch}
 .paper em{font-style:italic}.paper strong{font-weight:700}.paper blockquote{color:var(--soft)}.paper aside{border-left:1px solid;padding-left:12px}.paper aside h3{margin-top:0}.paper aside p:last-child{margin:0}.paper sup a{text-decoration:none}.paper li{overflow-wrap:anywhere}
-.c2 .paper p,.c2 .paper blockquote,.c2 .paper aside,.c2 .paper h2,.c2 .paper ol{max-width:none}.paper h2{text-wrap:balance}.paper{display:flow-root}.paper figure{width:min(calc(var(--w)*.86),48%);clear:both}.paper figure.fr{float:right;margin:4px 0 10px 18px}.paper figure.fl{float:left;margin:4px 18px 10px 0}.paper blockquote,.paper aside{display:flow-root}.paper figcaption{color:var(--soft);margin-top:4px;line-height:1.45}.paper ol{clear:both;border-top:1px solid;padding-top:10px;margin-top:24px;counter-reset:n}.paper ol li{counter-increment:n}.paper ol li p::before{content:counter(n) "  "}
+.c2 .paper p,.c2 .paper blockquote,.c2 .paper aside,.c2 .paper h2,.c2 .paper ul,.c2 .paper ol{max-width:none}.paper h2{text-wrap:balance}.paper{display:flow-root}.paper figure{width:min(calc(var(--w)*.86),48%);clear:both}.paper figure.fr{float:right;margin:4px 0 10px 18px}.paper figure.fl{float:left;margin:4px 18px 10px 0}.paper blockquote,.paper aside{display:flow-root}.paper figcaption{color:var(--soft);margin-top:4px;line-height:1.45}.paper ol{clear:both;border-top:1px solid;padding-top:10px;margin-top:24px;counter-reset:n}.paper ol li{counter-increment:n}.paper ol li p::before{content:counter(n) "  "}
 .bio{padding:0 0 40px 14px;white-space:nowrap}.bio p{margin-bottom:10px}.bio h3{color:inherit;opacity:var(--dim);margin:12px 0 2px}
 .stm{display:flow-root;line-height:1.72}.stm em{font-style:italic}.stm p{text-wrap:pretty}.stm blockquote{color:var(--soft);border-left:1px solid;padding-left:12px}.stm .tr{display:block;margin-top:8px}
 .card{display:flex;gap:12px;align-items:end;margin:4px 0 16px}.card img{width:92px;flex:none}.card span{display:grid}.card i{font-style:normal;color:var(--soft)}.card i:nth-child(2){color:var(--ink);text-decoration:underline;text-underline-offset:3px}.card:hover i:nth-child(2){background:var(--ink);color:#000;text-decoration:none}
@@ -205,18 +205,18 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 <div id="load" class="ld" role="progressbar" aria-label="loading" aria-valuemin="0" aria-valuemax="100"><b>loading</b><i><u></u></i><small>00%</small></div>
 <script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&(e.message||(e.target||{}).tagName==='SCRIPT')){l.className='ld bad';l.querySelector('b').textContent='signal lost';l.querySelector('small').textContent='reload the page'}},true)</script>
 <button id="enter" aria-label="click to enter, with sound"><span><svg viewBox="0 0 28 9" width="56" height="18" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h3v1h-3zM0 4h2v1h-2zM3 4h2v1h-2zM0 5h2v1h-2zM0 6h2v1h-2zM0 7h2v1h-2zM3 7h2v1h-2zM1 8h3v1h-3zM7 0h2v1h-2zM7 1h2v1h-2zM7 2h2v1h-2zM7 3h2v1h-2zM7 4h2v1h-2zM7 5h2v1h-2zM7 6h2v1h-2zM7 7h2v1h-2zM7 8h2v1h-2zM11 0h2v1h-2zM11 1h2v1h-2zM11 3h2v1h-2zM11 4h2v1h-2zM11 5h2v1h-2zM11 6h2v1h-2zM11 7h2v1h-2zM11 8h2v1h-2zM16 3h3v1h-3zM15 4h2v1h-2zM18 4h2v1h-2zM15 5h2v1h-2zM15 6h2v1h-2zM15 7h2v1h-2zM18 7h2v1h-2zM16 8h3v1h-3zM22 0h2v1h-2zM22 1h2v1h-2zM22 2h2v1h-2zM22 3h2v1h-2zM26 3h2v1h-2zM22 4h2v1h-2zM25 4h2v1h-2zM22 5h4v1h-4zM22 6h4v1h-4zM22 7h2v1h-2zM25 7h2v1h-2zM22 8h2v1h-2zM26 8h2v1h-2z"/></svg></span></button>
-<script src="js/assets.js?v=85"></script>
-<script src="js/gl.js?v=85"></script>
-<script src="js/head.js?v=85"></script>
-<script src="js/sfx.js?v=85"></script>
-<script src="js/shots.js?v=85"></script>
-<script src="js/viewer.js?v=85"></script>
-<script src="js/tracks.js?v=85"></script>
-<script src="js/demos.js?v=85"></script>
-<script src="js/bio.js?v=85"></script>
-<script src="js/void.js?v=85"></script>
-<script src="js/guestbook.js?v=85"></script>
-<script src="js/ui.js?v=85"></script>
-<script src="js/fonts.js?v=85"></script>
+<script src="js/assets.js?v=86"></script>
+<script src="js/gl.js?v=86"></script>
+<script src="js/head.js?v=86"></script>
+<script src="js/sfx.js?v=86"></script>
+<script src="js/shots.js?v=86"></script>
+<script src="js/viewer.js?v=86"></script>
+<script src="js/tracks.js?v=86"></script>
+<script src="js/demos.js?v=86"></script>
+<script src="js/bio.js?v=86"></script>
+<script src="js/void.js?v=86"></script>
+<script src="js/guestbook.js?v=86"></script>
+<script src="js/ui.js?v=86"></script>
+<script src="js/fonts.js?v=86"></script>
 </body>
 </html>
