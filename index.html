@@ -60,7 +60,7 @@ nav[data-raw] button[aria-expanded=true]::before,.col[data-raw] .r[aria-expanded
 .back{display:none}
 .r>i,.ti i{position:relative;margin-left:auto;padding-left:10px;font-style:normal;opacity:var(--dim);white-space:nowrap}.r[aria-expanded=true]>i{color:var(--ink);opacity:1}
 .r em{font-style:normal;opacity:var(--dim);margin-right:10px}
-nav button::after{content:"→";position:relative;margin-left:auto;opacity:0}nav button:hover::after,nav button:focus-visible::after{opacity:1}nav button[aria-expanded=true]::after{content:"←";color:#000;opacity:1}
+nav button::after{content:"→";position:relative;margin-left:auto;opacity:0}nav button:focus-visible::after{opacity:1}@media (hover:hover){nav button:hover::after{opacity:1}}.fell nav button::after{visibility:hidden}   /* sul telefono l'hover resta appeso all'ultima voce toccata: quando le lettere cadono, la freccia non deve restare lì da sola */nav button[aria-expanded=true]::after{content:"←";color:#000;opacity:1}
 .c2 p,.c2 ul,.c2 ol,.c2 blockquote,.c2 aside{margin-bottom:12px;max-width:64ch}
 .c2 ul,.c2 ol{list-style:none}
 .c2 p a,.c2 dd a,.c2 li a,.lk{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
