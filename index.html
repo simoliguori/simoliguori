@@ -176,10 +176,14 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
 @media (max-width:760px){
   #np .nb>*{min-height:32px;display:flex;align-items:center}#np [data-np=x]{width:36px;height:32px;margin:-6px -8px -6px 0}
   :root{--fs:14px;--nav:100vw;--row:44px;--x:16px}.dot{--fs:16px}
-  html{--top:47vh}html[data-logo="0"]{--top:36vh}nav{--row:30px;mix-blend-mode:normal}#band:not(.on){display:none}nav button[aria-expanded=true]::before{transform:scaleX(1)}
+  html{--top:47vh}html[data-logo="0"]{--top:36vh}nav{--row:36px;mix-blend-mode:normal}
+  /* voci dei sottomenu centrate: il titolo sta nella colonna di mezzo, durata o freccia restano sul bordo destro; se il titolo è lungo le colonne vuote cedono spazio */
+  .list .r{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);padding:2px 14px;text-align:center}.list .r>span{grid-column:2}.list .r>i{grid-column:3;justify-self:end;margin-left:0}.dm .r>span{justify-content:center}.k{text-align:center}#band:not(.on){display:none}nav button[aria-expanded=true]::before{transform:scaleX(1)}
   .which button{min-height:40px}#keys{display:none}
   .c1,.c1.wide,[data-open="2"] .c1.wide{left:0;width:100vw;z-index:4}
-  [data-open] nav,[data-open="2"] .c1{visibility:hidden}
+  [data-open] nav:not(.keep),[data-open="2"] .c1{visibility:hidden}nav.keep{pointer-events:none}
+  /* la voce toccata si accende di bianco e resta lì sotto finché la colonna non ha finito di coprire lo schermo */
+  nav button::before{transform-origin:left;transition:transform .15s steps(6)}nav button[aria-expanded=false]::before{transition:none}
   .c2{left:0;width:100vw;z-index:5;padding-top:0}
   .list,.list.top{padding-top:0}
   .back{display:flex;align-items:center;height:48px;position:relative}.c1 .back{padding:0 14px}

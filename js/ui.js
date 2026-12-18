@@ -187,12 +187,12 @@ addEventListener('popstate', follow);
 const kill = (el, row) => { if (!el) return; { const b = el.getBoundingClientRect(); if (!calm) GONE.push({ i: el.matches('.c2') ? 1 : 0, l: b.left, w: b.width, u: open01(el), t: performance.now() }); if (!calm && row && open01(el) === 1) bar(row, el, true); } el.inert = true; reveal(el, true).then(() => el.remove()); };
 function closeWork() { stamp(); if (c2) root.dataset.open = 1; setTimeout(nowPlaying); setTimeout(hint); kill(c2, c1 && $(`.r[data-w="${work}"]`, c1)); c2 = work = null; if (c1) $$('.r[data-w]', c1).forEach(b => b.setAttribute('aria-expanded', false)); }
 function close() { closeWork(); setTimeout(hint); kill(c1, $(`nav [data-k=${open}]`)); c1 = open = null; delete root.dataset.open; $$('nav button').forEach(b => b.setAttribute('aria-expanded', false)); }
-function mk(cls, html, row) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; document.body.insertBefore(d, band); busy = 0; reveal(d, false, row); emit(d, 120 + BARMS); return d; }
+function mk(cls, html, row) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; document.body.insertBefore(d, band); busy = 0; d._rv = reveal(d, false, row); emit(d, 120 + BARMS); return d; }
 /* uscire si sente: solo quando è chi guarda a tornare indietro, non quando si passa da una voce all'altra */
 const leave = n => { n === 2 ? closeWork() : close(); SFX.play(st.mode, 'back'); };
 function openSec(k) {
   if (open === k) return leave(1); close(); open = k; $(`nav [data-k=${k}]`).setAttribute('aria-expanded', true);
-  c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← home</button>` + SEC[k].html(), $(`nav [data-k=${k}]`)); c1.setAttribute('aria-label', k); $('.back', c1).onclick = () => leave(1); root.dataset.open = 1; stamp(); SFX.play(st.mode, 'ui');
+  c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← home</button>` + SEC[k].html(), $(`nav [data-k=${k}]`)); c1.setAttribute('aria-label', k); if (small()) { const c = c1; nav.classList.add('keep'); c._rv.then(() => { if (c1 === c || !open) nav.classList.remove('keep'); }); } $('.back', c1).onclick = () => leave(1); root.dataset.open = 1; stamp(); SFX.play(st.mode, 'ui');
   $$('.r[data-w]', c1).forEach(b => b.onclick = () => openWork(+b.dataset.w)); hint();
   SEC[k].mount?.(c1);
   if (k === 'about') { loadHead(); const h = $('.head', c1); const at = e => { const b = h.getBoundingClientRect(), p = e.touches[0]; face = [cl((p.clientX - b.left) / b.width * 2 - 1, -1, 1), cl((p.clientY - b.top) / b.height * 2 - 1, -1, 1)]; };
