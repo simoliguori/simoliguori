@@ -181,11 +181,13 @@ kbd{font:inherit;color:var(--ink)}kbd.hit,.hit kbd{background:var(--ink);color:#
   .list .r{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);padding:2px 14px;text-align:center}.list .r>span{grid-column:2}.list .r>i{grid-column:3;justify-self:end;margin-left:0}.dm .r>span{justify-content:center}.k{text-align:center}#band:not(.on){display:none}nav button[aria-expanded=true]::before{transform:scaleX(1)}
   .which button{min-height:40px}#keys{display:none}
   .c1,.c1.wide,[data-open="2"] .c1.wide{left:0;width:100vw;z-index:4}
-  [data-open] nav:not(.keep),[data-open="2"] .c1{visibility:hidden}nav.keep{pointer-events:none}
+  [data-open] nav:not(.keep),[data-open="2"] .c1:not(.keep){visibility:hidden}nav.keep,.c1.keep{pointer-events:none}
   /* la voce toccata si accende di bianco e resta lì sotto finché la colonna non ha finito di coprire lo schermo */
-  nav button::before{transform-origin:left;transition:transform .15s steps(6)}nav button[aria-expanded=false]::before{transition:none}
+  nav button::before,.list .r::before{transform-origin:left;transition:transform .12s steps(5)}nav button[aria-expanded=false]::before,.list .r[aria-expanded=false]::before{transition:none}
+  /* l'elenco sta a metà schermo, come il menu da cui nasce; se è più lungo dello schermo parte dall'alto e scorre. il margine sotto pareggia la riga di "← home" */
+  .c1:not(.wide){display:flex;flex-direction:column}.c1:not(.wide)>.list{margin:auto 0;padding-bottom:48px}
   .c2{left:0;width:100vw;z-index:5;padding-top:0}
-  .list,.list.top{padding-top:0}
+  .list,.list.top,.list.dm{padding-top:0}
   .back{display:flex;align-items:center;height:48px;position:relative}.c1 .back{padding:0 14px}
   .gb{padding-top:0}.gb input,.gb textarea{font-size:16px}.ga{min-height:44px;min-width:44px}   /* sotto i 16px il telefono ingrandisce la pagina da solo */
   .head{height:52vh}.bio{font-size:min(1em,calc((100vw - 30px)/29))}   /* la riga più lunga entra intera anche sul telefono */

@@ -130,19 +130,21 @@ const N = 34;
 /* la colonna nasce dalla riga scelta: dal bordo della sua fascia una barra bianca, un po' guasta, si allunga in verticale. poi la colonna si apre da lì */
 const BARMS = 210;
 function bar(row, el, back) {
-  const r = row.getBoundingClientRect(), e = el.getBoundingClientRect(), b = document.createElement('div'), H = innerHeight, F = 15, S = 22, P = 14, W = 7, K = [], T = back ? SHUT + LAG : BARMS + 70; b.className = 'bar'; b.style.left = e.left - P + 'px';
+  const r = row.getBoundingClientRect(), e = el.getBoundingClientRect(), b = document.createElement('div'), H = innerHeight, F = 15, S = 22, P = 14, W = 7, K = [], T = back ? SHUT + LAG : BARMS + 70, fl = el._fl, X = x => fl ? 40 - x : x; b.className = 'bar'; b.style.left = (fl ? e.right - 40 + P : e.left - P) + 'px';
   for (let f = 0; f <= F; f++) { const q = f / F, u = back ? 1 - Math.max(0, (q - .55) / .45) ** 2 : 1 - (1 - q) ** 2, a = r.top * (1 - u), z = r.bottom + (H - r.bottom) * u, A = [], B = [];
-    for (let i = 0; i < S; i++) { const y0 = a + (z - a) * i / S, y1 = a + (z - a) * (i + 1) / S, j = R() < .26 ? Math.round((R() - .4) * 18) : 0, l = P + Math.max(-P, j), w = l + (R() < .12 ? 2 : W); A.push(`${w}px ${y0}px`, `${w}px ${y1}px`); B.unshift(`${l}px ${y1}px`, `${l}px ${y0}px`); }
+    for (let i = 0; i < S; i++) { const y0 = a + (z - a) * i / S, y1 = a + (z - a) * (i + 1) / S, j = R() < .26 ? Math.round((R() - .4) * 18) : 0, l = P + Math.max(-P, j), w = l + (R() < .12 ? 2 : W); A.push(`${X(w)}px ${y0}px`, `${X(w)}px ${y1}px`); B.unshift(`${X(l)}px ${y1}px`, `${X(l)}px ${y0}px`); }
     K.push({ clipPath: `polygon(${[...A, ...B].join(',')})`, easing: 'steps(1,end)' }); }
   document.body.append(b); b.animate(K, { duration: T, fill: 'both' }).finished.then(() => b.remove(), () => b.remove());
+  /* sul telefono tutto è specchiato: il menu è largo quanto lo schermo, il suo bordo è quello destro, e la colonna rientra da lì */
   /* in chiusura la stessa barra parte dal lato opposto e torna indietro sul bordo che si ritira, fino a rientrare nella riga */
-  if (back) b.animate([{ transform: `translateX(${e.width - W}px)` }, { transform: 'none' }], { duration: SHUT, fill: 'both' });
+  if (back) b.animate([{ transform: `translateX(${(fl ? -1 : 1) * (e.width - W)}px)` }, { transform: 'none' }], { duration: SHUT, fill: 'both' });
 }
 function reveal(el, back, row) { // ogni logo apre le colonne con la sua logica
   if (calm) return Promise.resolve();
   const m = st.mode, o = { duration: back ? SHUT : m === 2 ? 760 : 420, fill: 'both', direction: back ? 'reverse' : 'normal' }; let k;
   if (m === 0) { k = [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }]; o.easing = back ? 'linear' : 'cubic-bezier(.25,.6,.35,1)'; if (row) { bar(row, el); el._at = performance.now(); o.delay = BARMS; o.duration = 340; } }
   if (m === 1) { k = [{ clipPath: 'polygon(0 0,0 0,0 46%,0 54%,100% 46%,100% 46%,100% 100%,100% 100%)' }, { clipPath: 'polygon(0 0,88% 0,74% 46%,0 54%,0 54%,100% 46%,100% 100%,16% 100%)', offset: .7 }, { clipPath: 'polygon(0 0,100% 0,100% 46%,0 54%,0 54%,100% 46%,100% 100%,0 100%)' }]; o.easing = 'cubic-bezier(.7,0,.2,1)'; }
+  if (el._fl && m < 2) k.forEach(f => { f.clipPath = f.clipPath.replace('inset(0 100% 0 0)', 'inset(0 0 0 100%)').replace(/polygon\((.*)\)/, (_, q) => 'polygon(' + q.split(',').map(v => { const [x, y] = v.trim().split(' '); return `${100 - parseFloat(x)}% ${y}`; }).join(',') + ')'); });   /* sul telefono si apre da destra e si ritira verso destra */
   if (m === 2) {
     const h = Array.from({ length: N }, () => R()), P = f => 'polygon(0% 0%,' + h.map((v, i) => `${i / N * 100}% ${f(v)}%,${(i + 1) / N * 100}% ${f(v)}%`).join(',') + ',100% 0%)';
     k = [{ clipPath: P(() => 0) }, { clipPath: P(v => 8 + v * v * 78), offset: .45 }, { clipPath: P(() => 100) }]; o.easing = 'cubic-bezier(.4,0,.6,1)';
@@ -184,24 +186,34 @@ function follow() {
   if (!Object.hasOwn(SEC, k)) { if (open) close(); return stamp(); } if (open !== k) openSec(k); const i = w ? (SEC[k].pages || []).findIndex(p => slug(p) === w) : -1; if (i < 0) { if (c2) closeWork(); } else if (work !== i) openWork(i); stamp();
 }
 addEventListener('popstate', follow);
-const kill = (el, row) => { if (!el) return; { const b = el.getBoundingClientRect(); if (!calm) GONE.push({ i: el.matches('.c2') ? 1 : 0, l: b.left, w: b.width, u: open01(el), t: performance.now() }); if (!calm && row && open01(el) === 1) bar(row, el, true); } el.inert = true; reveal(el, true).then(() => el.remove()); };
-function closeWork() { stamp(); if (c2) root.dataset.open = 1; setTimeout(nowPlaying); setTimeout(hint); kill(c2, c1 && $(`.r[data-w="${work}"]`, c1)); c2 = work = null; if (c1) $$('.r[data-w]', c1).forEach(b => b.setAttribute('aria-expanded', false)); }
-function close() { closeWork(); setTimeout(hint); kill(c1, $(`nav [data-k=${open}]`)); c1 = open = null; delete root.dataset.open; $$('nav button').forEach(b => b.setAttribute('aria-expanded', false)); }
-function mk(cls, html, row) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; document.body.insertBefore(d, band); busy = 0; d._rv = reveal(d, false, row); emit(d, 120 + BARMS); return d; }
+const kill = (el, row) => { if (!el) return; { const b = el.getBoundingClientRect(); if (!calm) GONE.push({ i: el.matches('.c2') ? 1 : 0, l: b.left, w: b.width, u: open01(el), t: performance.now(), fl: el._fl }); if (!calm && row && open01(el) === 1) bar(row, el, true); } el.inert = true; reveal(el, true).then(() => el.remove()); };
+function closeWork() { if (c1) { hold(c1); if (c2) back(c1); } stamp(); if (c2) root.dataset.open = 1; setTimeout(nowPlaying); setTimeout(hint); kill(c2, c1 && $(`.r[data-w="${work}"]`, c1)); c2 = work = null; if (c1) $$('.r[data-w]', c1).forEach(b => b.setAttribute('aria-expanded', false)); }
+function close() { hold(nav); if (c1) back(nav); closeWork(); setTimeout(hint); kill(c1, $(`nav [data-k=${open}]`)); c1 = open = null; delete root.dataset.open; $$('nav button').forEach(b => b.setAttribute('aria-expanded', false)); }
+/* sul telefono quello che si lascia resta sotto, con la sua voce accesa, finché la colonna nuova non ha coperto lo schermo.
+   col logo della barra la colonna entra da destra e quello che c'era sotto si accorcia insieme a lei, spinto fuori dal suo bordo */
+function under(el, c) {
+  if (!small()) return; hold(el); el.classList.add('keep'); el._tk = c;
+  if (!calm && st.mode === 0 && c._at) el._push = el.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }], { duration: 340, delay: BARMS, easing: 'cubic-bezier(.25,.6,.35,1)', fill: 'both' });
+  c._rv.then(() => { if (el._tk === c) hold(el); });
+}
+/* tornando indietro il contrario: la colonna si ritira verso destra e quello che c'era sotto ricompare dietro al suo bordo */
+function back(el) { if (small() && !calm && st.mode === 0) el._back = el.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: SHUT, easing: 'linear' }); }
+function hold(el) { el._tk = null; el.classList.remove('keep'); el._push?.cancel(); el._back?.cancel(); el._push = el._back = null; }
+function mk(cls, html, row) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; d._fl = small(); document.body.insertBefore(d, band); busy = 0; d._rv = reveal(d, false, row); emit(d, 120 + BARMS); return d; }
 /* uscire si sente: solo quando è chi guarda a tornare indietro, non quando si passa da una voce all'altra */
 const leave = n => { n === 2 ? closeWork() : close(); SFX.play(st.mode, 'back'); };
 function openSec(k) {
   if (open === k) return leave(1); close(); open = k; $(`nav [data-k=${k}]`).setAttribute('aria-expanded', true);
-  c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← home</button>` + SEC[k].html(), $(`nav [data-k=${k}]`)); c1.setAttribute('aria-label', k); if (small()) { const c = c1; nav.classList.add('keep'); c._rv.then(() => { if (c1 === c || !open) nav.classList.remove('keep'); }); } $('.back', c1).onclick = () => leave(1); root.dataset.open = 1; stamp(); SFX.play(st.mode, 'ui');
+  c1 = mk('c1' + (SEC[k].wide ? ' wide' : ''), `<button class="back">← home</button>` + SEC[k].html(), $(`nav [data-k=${k}]`)); c1.setAttribute('aria-label', k); under(nav, c1); $('.back', c1).onclick = () => leave(1); root.dataset.open = 1; stamp(); SFX.play(st.mode, 'ui');
   $$('.r[data-w]', c1).forEach(b => b.onclick = () => openWork(+b.dataset.w)); hint();
   SEC[k].mount?.(c1);
   if (k === 'about') { loadHead(); const h = $('.head', c1); const at = e => { const b = h.getBoundingClientRect(), p = e.touches[0]; face = [cl((p.clientX - b.left) / b.width * 2 - 1, -1, 1), cl((p.clientY - b.top) / b.height * 2 - 1, -1, 1)]; };
     for (const n of ['touchstart', 'touchmove']) h.addEventListener(n, at, { passive: true }); for (const n of ['touchend', 'touchcancel']) h.addEventListener(n, () => { face = [0, 0]; }); }
 }
 function openWork(i) {
-  if (work === i) return leave(2); closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'music' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'research' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
+  if (work === i) return leave(2); const fresh = !c2; closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'music' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'research' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
   c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${num}</i></h2>` + (w.html ? w.html() : DEMOS.html(i)) + (w.html && num ? `<div class="pn">${n > 2 ? `<button data-go="${pv}">← ${P[pv].t}</button>` : '<i></i>'}<button data-go="${nx}">${P[nx].t} →</button></div>` : ''), $(`.r[data-w="${i}"]`, c1));
-  c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = () => leave(2); root.dataset.open = 2; stamp(); SFX.play(st.mode, 'ui'); hint();
+  if (fresh) under(c1, c2); c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = () => leave(2); root.dataset.open = 2; stamp(); SFX.play(st.mode, 'ui'); hint();
   c2.onclick = e => {
     const b = e.target.closest('button,a[href^="#"]'); if (!b) return;
     if (b.dataset.go) { e.preventDefault(); openWork(+b.dataset.go); $(`.r[data-w="${work}"]`, c1)?.focus({ preventScroll: true }); }
@@ -351,12 +363,12 @@ addEventListener('keydown', e => { if (CRK.ph) { if (['Escape', 'Backspace', 'Pa
 /* ---------- ciclo ---------- */
 /* il nero dietro le colonne si apre come il bianco, da sinistra, fluido, ma gli corre davanti. in chiusura fa il contrario: si ritrae un passo dietro al testo che sparisce */
 const DARK = 190, SHUT = 220, LAG = 40, GONE = [], open01 = el => el._at ? 1 - (1 - cl((performance.now() - el._at - BARMS) / DARK, 0, 1)) ** 2 : 1;
-const wide = (l, w, u) => u > 0 ? [l, l + w * u] : [0, 0];
+const wide = (l, w, u, fl) => u > 0 ? (fl ? [l + w * (1 - u), l + w] : [l, l + w * u]) : [0, 0];
 const sliding = () => GONE.length > 0 || [c1, c2].some(c => c && c._at && performance.now() - c._at < BARMS + DARK + 60);   /* mentre una colonna si muove si disegna a ogni fotogramma dello schermo, non a 60 */
 function dark() {
-  const now = performance.now(), Z = [[0, 0], [0, 0]], put = (i, r) => { if (r[1] > Z[i][1]) Z[i] = r; };
-  for (const [i, c] of [[0, c1], [1, c2]]) if (c) { const b = c.getBoundingClientRect(); put(i, wide(b.left, b.width, open01(c))); }
-  for (let n = GONE.length; n--;) { const g = GONE[n], u = 1 - Math.max(0, now - g.t - LAG) / SHUT; if (u <= 0) GONE.splice(n, 1); else put(g.i, wide(g.l, g.w, Math.min(g.u, u))); }
+  const now = performance.now(), Z = [[0, 0], [0, 0]], put = (i, r) => { if (r[1] - r[0] > Z[i][1] - Z[i][0]) Z[i] = r; };
+  for (const [i, c] of [[0, c1], [1, c2]]) if (c) { const b = c.getBoundingClientRect(); put(i, wide(b.left, b.width, open01(c), c._fl)); }
+  for (let n = GONE.length; n--;) { const g = GONE[n], u = 1 - Math.max(0, now - g.t - LAG) / SHUT; if (u <= 0) GONE.splice(n, 1); else put(g.i, wide(g.l, g.w, Math.min(g.u, u), g.fl)); }
   return [...Z[0], ...Z[1]];
 }
 let last = 0, lt = 0, shrink = 0;
