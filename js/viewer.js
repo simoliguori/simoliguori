@@ -1,17 +1,17 @@
 /* Visore delle foto. Una foto che si apre nasce come il logo: prima caratteri spenti, poi una riga luminosa scende e li trasforma in immagine,
-   a barre slittate e con i colori fuori registro. La stessa riga scopre l'alta risoluzione, dopo il caricamento. Il passaggio da un'inquadratura all'altra non è uno zoom: il quadro viene riscandito riga per riga,
+   a barre slittate e con i colori fuori registro. Si apre sempre l'alta risoluzione, dopo una piccola barra di caricamento; la leggera serve solo se l'altra non arriva. Il passaggio da un'inquadratura all'altra non è uno zoom: il quadro viene riscandito riga per riga,
    ogni riga aggancia la nuova inquadratura quando vuole lei e nel mezzo slitta, si stira o ripete quella sopra.
    Canvas 2D e non WebGL: così funziona anche dove le immagini non sono leggibili come texture.
-   VIEW.open(lista, indice, {title, from, sfx}) con lista = [{lo, hi, mb, alt, cap}] */
+   VIEW.open(lista, indice, {title, from, sfx}) con lista = [{lo, hi, w, h, mb, alt, cap}] */
 const VIEW = (() => {
   const R = Math.random, cl = (v, a, b) => v < a ? a : v > b ? b : v, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const box = document.createElement('div'); box.id = 'view'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
   box.innerHTML = `<div class="stage"><canvas role="img"></canvas><div class="holo"><u></u></div></div><div class="ld" hidden><b>loading</b><i><u></u></i><small></small></div><p class="vt" aria-live="polite"></p><div class="vb">
     <button data-v="prev" aria-label="previous photo"><kbd>←</kbd></button><span class="vn"></span><button data-v="next" aria-label="next photo"><kbd>→</kbd></button>
-    <button data-v="zoom" aria-pressed="false"><kbd>↵</kbd><i>zoom</i></button><button data-v="hi" aria-pressed="false"><kbd>h</kbd><i>high res</i></button><button data-v="close"><kbd>back</kbd></button></div>`;
+    <button data-v="zoom" aria-pressed="false"><kbd>↵</kbd><i>zoom</i></button><button data-v="close"><kbd>back</kbd></button></div>`;
   document.body.append(box);
   const stage = box.firstChild, cv = stage.firstChild, holo = stage.lastChild, ld = box.children[1], g = cv.getContext('2d', { alpha: false }), $ = q => box.querySelector(q), btn = k => $(`[data-v=${k}]`);
-  let W = 1, H = 1, D = 1, list = [], at = 0, on = false, hi = false, back = null, sfx = () => {}, title = '', tr = null, raf = 0, seq = 0;
+  let W = 1, H = 1, D = 1, list = [], at = 0, on = false, wait = false, back = null, sfx = () => {}, title = '', tr = null, raf = 0, seq = 0;
   let cam = { z: 1, x: 0, y: 0 };                       /* z = 1 intera, x e y = centro spostato in pixel css */
   const size = () => { D = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; };
 
@@ -28,14 +28,26 @@ const VIEW = (() => {
         const u = URL.createObjectURL(new Blob(parts, { type: 'image/jpeg' })); try { img = await load(u); } finally { URL.revokeObjectURL(u); }
       } catch (e) { img = await load(p.hi); }
       return p.big = p.img = img;
-    })().catch(e => { p._hi = null; p.bad = true; throw e; }).finally(() => { p.pc = undefined; }));
+    })().catch(e => { p._hi = null; throw e; }).finally(() => { p.pc = undefined; }));
   }
+
+  /* la foto migliore che c'è, con la barra finché arriva; false se nel frattempo si è chiuso o cambiato foto */
+  async function ready(p, me) {
+    const T0 = performance.now(), stay = () => on && me === seq; wait = true;
+    if (p.hi && !p.big) { p.pc = p.pc || 0; busy(p); }
+    try { if (p.hi) { const had = !!p.big; try { await high(p); } catch (e) { await low(p); } if (!had) await new Promise(r => setTimeout(r, Math.max(0, 400 - (performance.now() - T0)))); } else await low(p); }
+    catch (e) { if (stay()) { busy(null); $('.vt').textContent = title + ' / photo not available'; } return false; }
+    if (!stay()) return false; wait = false; busy(null); bar(); return true;
+  }
+  /* le vicine si preparano dopo, così le frecce rispondono subito */
+  const near = () => { if (navigator.connection?.saveData) return; for (const d of [1, -1]) { const p = list[(at + d + list.length) % list.length]; (p.hi ? high(p) : low(p)).catch(() => {}); } };
 
   /* ---------- inquadrature: rettangolo dell'immagine sullo schermo ---------- */
   const pad = () => W < 761 ? [0, 44, 0, 64] : [18, 44, 18, 56];
-  function fit(p) { const [l, t, r, b] = pad(), w = p.w || p.img.naturalWidth, h = p.h || p.img.naturalHeight, k = Math.min((W - l - r) / w, (H - t - b) / h, p.hi ? 9 : 1.5 * (p.img ? p.img.naturalWidth : w) / w); return { x: l, y: t + (H - t - b - h * k) / 2, w: w * k, h: h * k }; }
-  function rect(p) { const f = fit(p); if (W < 761) f.x = (W - f.w) / 2; const cx = f.x + f.w / 2 + cam.x, cy = f.y + f.h / 2 + cam.y; return { x: cx - f.w * cam.z / 2, y: cy - f.h * cam.z / 2, w: f.w * cam.z, h: f.h * cam.z }; }
-  function clampCam() { const f = fit(list[at]), mx = Math.max(0, (f.w * cam.z - W * .7) / 2), my = Math.max(0, (f.h * cam.z - H * .7) / 2); if (cam.z <= 1.01) cam.x = cam.y = 0; else { cam.x = cl(cam.x, -mx - f.w * .12, mx + (W - f.w) / 2); cam.y = cl(cam.y, -my, my); } }
+  function fit(p) { /* al centro dello schermo; su computer all'85% dello spazio, sul telefono a tutta larghezza */
+    const [l, t, r, b] = pad(), w = p.w || p.img.naturalWidth, h = p.h || p.img.naturalHeight, s = W < 761 ? 1 : .85, k = Math.min((W - l - r) * s / w, (H - t - b) * s / h, p.hi ? 9 : 1.5 * (p.img ? p.img.naturalWidth : w) / w); return { x: (W - w * k) / 2, y: W < 761 ? t + (H - t - b - h * k) / 2 : (H - h * k) / 2, w: w * k, h: h * k }; }
+  function rect(p) { const f = fit(p), cx = f.x + f.w / 2 + cam.x, cy = f.y + f.h / 2 + cam.y; return { x: cx - f.w * cam.z / 2, y: cy - f.h * cam.z / 2, w: f.w * cam.z, h: f.h * cam.z }; }
+  function clampCam() { const f = fit(list[at]), mx = Math.max(0, (f.w * cam.z - W * .7) / 2), my = Math.max(0, (f.h * cam.z - H * .7) / 2); if (cam.z <= 1.01) cam.x = cam.y = 0; else { cam.x = cl(cam.x, -mx - f.w * .12, mx + f.w * .12); cam.y = cl(cam.y, -my, my); } }
 
   /* ---------- disegno ---------- */
   function whole(img, r) { g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); if (img) g.drawImage(img, r.x * D, r.y * D, r.w * D, r.h * D); }
@@ -47,7 +59,7 @@ const VIEW = (() => {
     else g.drawImage(img, 0, sy * k, img.naturalWidth, Math.max(1, h * k), (r.x + dx) * D, y * D, r.w * D, h * D);
   }
   function paint(now) {
-    const p = list[at]; if (!tr) return whole(p.img, rect(p));
+    const p = list[at]; if (!tr) return whole(wait ? null : p.img, rect(p));
     const { a, b, kind, amp } = tr, u = cl((now - tr.t) / tr.d, 0, 1), tk = Math.floor(now / 42), hs = n => { const v = Math.sin(n * 127.1 + tr.s) * 43758.5453; return v - Math.floor(v); };
     g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
     const env = Math.sin(Math.PI * Math.min(1, u * 1.04)), h = 3, sweep = kind === 'fine';
@@ -122,33 +134,22 @@ const VIEW = (() => {
 
   /* ---------- comandi ---------- */
   function bar() {
-    const p = list[at], z = cam.z > 1.01, h = btn('hi'); if (!ld.hidden) busy(p.pc !== undefined ? p : null); $('.vn').textContent = `${String(at + 1).padStart(2, '0')}/${String(list.length).padStart(2, '0')}`; $('.vt').textContent = title + (p.cap ? ' / ' + p.cap : ''); cv.setAttribute('aria-label', p.alt || title);
-    btn('zoom').setAttribute('aria-pressed', z); btn('zoom').lastChild.textContent = z ? 'zoom out' : 'zoom'; h.hidden = !p.hi; btn('prev').disabled = btn('next').disabled = list.length < 2; btn('close').setAttribute('aria-label', z ? 'zoom out' : 'close');
-    h.lastChild.textContent = p.pc !== undefined ? `loading ${String(p.pc).padStart(2, '0')}%` : p.bad ? 'high res failed, retry' : p.big || !p.hi ? 'high res' : `high res ${p.mb.toFixed(1)} MB`; h.setAttribute('aria-pressed', !!p.big && hi);
-  }
-  async function fine() {                               /* carica l'alta risoluzione della foto corrente e la scandisce sopra */
-    const p = list[at], me = seq; if (!p.hi) return bar(); p.bad = false; p.pc = p.big ? undefined : 0; bar();
-    const T0 = performance.now(), had = !!p.big;
-    try {
-      const a = { img: await low(p), r: null }, stay = () => on && me === seq; if (!had && stay()) { tr = null; go(); busy(p); } await high(p);
-      if (!had) await new Promise(r => setTimeout(r, Math.max(0, 500 - (performance.now() - T0)))); if (!stay()) return; busy(null); a.r = rect(p); a.img = p.low || a.img; sfx('fine', .8); pass(a, 'fine', 1050, 1);
-    } catch (e) { if (me === seq) busy(null); } bar();
+    const p = list[at], z = cam.z > 1.01; if (!ld.hidden && p.pc !== undefined) busy(p); $('.vn').textContent = `${String(at + 1).padStart(2, '0')}/${String(list.length).padStart(2, '0')}`; $('.vt').textContent = title + (p.cap ? ' / ' + p.cap : ''); cv.setAttribute('aria-label', p.alt || title);
+    btn('zoom').setAttribute('aria-pressed', z); btn('zoom').lastChild.textContent = z ? 'zoom out' : 'zoom'; btn('prev').disabled = btn('next').disabled = list.length < 2; btn('close').setAttribute('aria-label', z ? 'zoom out' : 'close');
   }
   async function show(i, kind) {
-    busy(null); const a = snap(), me = ++seq, n = list.length; at = (i + n) % n; cam = { z: 1, x: 0, y: 0 }; const p = list[at]; bar();
-    try { p.low = await low(p); } catch (e) { $('.vt').textContent = title + ' / photo not available'; return; } if (!on || me !== seq) return;
-    sfx('scan', .42, .8, kind); pass(a, 'cut', 480, 1); bar(); for (const d of [1, -1]) low(list[(at + d + n) % n]).catch(() => {}); if (hi && !p.big) fine();
+    busy(null); const a = snap(), me = ++seq, n = list.length; if (wait) a.img = null; at = (i + n) % n; cam = { z: 1, x: 0, y: 0 }; const p = list[at]; bar();
+    if (!await ready(p, me)) return; sfx('scan', .42, .8, kind); pass(a, 'cut', 480, 1); near();
   }
   function zoom(x, y, k) { /* k assente: alterna. il punto toccato resta fermo */
-    const p = list[at]; if (!p.img) return; const a = snap(), was = cam.z, z = k || (was > 1.01 ? 1 : 2.6), r = a.r; x = x ?? r.x + r.w / 2; y = y ?? r.y + r.h / 2;
-    const ux = (x - r.x) / r.w, uy = (y - r.y) / r.h; cam.z = cl(z, 1, 8); const f = fit(p), X = W < 761 ? (W - f.w) / 2 : f.x; if (cam.z > 1.01) { cam.x = x - (ux - .5) * f.w * cam.z - (X + f.w / 2); cam.y = y - (uy - .5) * f.h * cam.z - (f.y + f.h / 2); } clampCam();
+    const p = list[at]; if (!p.img || wait) return; const a = snap(), was = cam.z, z = k || (was > 1.01 ? 1 : 2.6), r = a.r; x = x ?? r.x + r.w / 2; y = y ?? r.y + r.h / 2;
+    const ux = (x - r.x) / r.w, uy = (y - r.y) / r.h; cam.z = cl(z, 1, 8); const f = fit(p); if (cam.z > 1.01) { cam.x = x - (ux - .5) * f.w * cam.z - (f.x + f.w / 2); cam.y = y - (uy - .5) * f.h * cam.z - (f.y + f.h / 2); } clampCam();
     if (!k || Math.abs(Math.log(cam.z / was)) > .25) { sfx('scan', .5, 1, cam.z > was ? 1 : -1); pass(a, 'cut', 560, 1.15); } else { tr = null; go(); } bar();
   }
   function close() { if (!on) return; on = false; seq++; tr = null; busy(null); box.hidden = true; document.body.classList.remove('viewing'); [...document.body.children].forEach(e => { if (e._v) { e.inert = false; e._v = 0; } }); sfx('tick'); back && back.focus && back.focus({ preventScroll: true }); }
   function act(k) {
     const z = cam.z > 1.01;
     if (k === 'prev') show(at - 1, -1); if (k === 'next') show(at + 1, 1); if (k === 'zoom') zoom(); if (k === 'close') z ? zoom(null, null) : close();
-    if (k === 'hi') { const p = list[at]; hi = !(hi && p.big); if (hi) { if (p.big) { const a = snap(); p.img = p.big; a.img = p.low; sfx('fine', .8); pass(a, 'fine', 1050, 1); bar(); } else if (p.pc === undefined) fine(); } else { const a = snap(); p.img = p.low; pass(a, 'cut', 300, .4); bar(); } }
   }
   box.querySelector('.vb').onclick = e => { const b = e.target.closest('button'); if (b) act(b.dataset.v); };
   const press = k => { const b = btn(k); if (!b) return; b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); };
@@ -157,7 +158,7 @@ const VIEW = (() => {
     if (!on || e.metaKey || e.ctrlKey || e.altKey) return; const z = cam.z > 1.01, k = e.key, st = 90; let d = null;
     if (z && k.startsWith('Arrow')) { cam.x += k === 'ArrowLeft' ? st : k === 'ArrowRight' ? -st : 0; cam.y += k === 'ArrowUp' ? st : k === 'ArrowDown' ? -st : 0; clampCam(); tr = null; go(); d = 'pan'; }
     else if (k === 'ArrowLeft' || k === 'ArrowUp') d = 'prev'; else if (k === 'ArrowRight' || k === 'ArrowDown') d = 'next';
-    else if ((k === 'Enter' || k === ' ') && !(document.activeElement?.dataset?.v)) d = 'zoom'; else if (k === 'z' || k === '+' || k === '-') d = 'zoom'; else if (k === 'h' || k === 'H') d = 'hi'; else if (k === 'Escape' || k === 'Backspace') d = 'close';
+    else if ((k === 'Enter' || k === ' ') && !(document.activeElement?.dataset?.v)) d = 'zoom'; else if (k === 'z' || k === '+' || k === '-') d = 'zoom'; else if (k === 'Escape' || k === 'Backspace') d = 'close';
     e.stopImmediatePropagation(); if (d) { e.preventDefault(); if (d !== 'pan') { press(d); act(d); } }
   }, true);
   /* puntatore: tocco = zoom lì, trascina = sposta, striscia = cambia foto, due dita o rotella = zoom libero */
@@ -181,9 +182,9 @@ const VIEW = (() => {
     close, get on() { return on; },
     async open(l, i, o = {}) {
       list = l; at = i; title = o.title || ''; sfx = o.sfx || sfx; back = document.activeElement; cam = { z: 1, x: 0, y: 0 }; on = true; const me = ++seq; box.setAttribute('aria-label', title + ', photos'); box.hidden = false; document.body.classList.add('viewing');
-      [...document.body.children].forEach(e => { if (e !== box && !e.inert && e.tagName !== 'SCRIPT') { e.inert = true; e._v = 1; } }); size(); box.style.backgroundColor = ''; if (!list[at].img) whole(null); if (!cardOn) { cardOn = 1; requestAnimationFrame(card); } bar(); btn('zoom').focus({ preventScroll: true }); document.activeElement.blur();
-      const p = list[at]; try { p.low = await low(p); } catch (e) { $('.vt').textContent = title + ' / photo not available'; return; } if (!on || me !== seq) return;
-      bar(); if (calm) { whole(p.img, rect(p)); if (hi) fine(); return; } whole(null); sfx('spawn', .95); pass(snap(), 'spawn', 950, 1); if (hi) setTimeout(() => { if (on && me === seq) fine(); }, 980);
+      [...document.body.children].forEach(e => { if (e !== box && !e.inert && e.tagName !== 'SCRIPT') { e.inert = true; e._v = 1; } }); size(); box.style.backgroundColor = ''; whole(null); if (!cardOn) { cardOn = 1; requestAnimationFrame(card); } bar(); btn('zoom').focus({ preventScroll: true }); document.activeElement.blur();
+      if (!await ready(list[at], me)) return;
+      if (calm) whole(list[at].img, rect(list[at])); else { whole(null); sfx('spawn', .95); pass(snap(), 'spawn', 950, 1); } near();
     }
   };
 })();

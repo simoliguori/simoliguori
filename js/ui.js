@@ -221,7 +221,7 @@ function openWork(i) {
     else if (b.matches('a')) { e.preventDefault(); const q = c2.querySelector('#' + CSS.escape(b.getAttribute('href').slice(1))); q && q.scrollIntoView({ block: 'center' }); }
     else if (b.dataset.src) { const L = $$('.ph', c2); view(L.map(x => ({ lo: 'paper/' + x.dataset.src, alt: $('img', x).alt, cap: $('img', x).alt })), L.indexOf(b), 'jumping is not a crime', b); }
     else if (b.dataset.yt) playFilm(b);
-    else if (b.dataset.g) view(SHOTS[b.dataset.g].map(([f, hi, , , mb], j) => ({ lo: IMG + f, hi: hi && 'hi/' + hi, mb, alt: `${w.t}, photo ${j + 1}` })), +b.dataset.i, w.t, b);
+    else if (b.dataset.g) view(SHOTS[b.dataset.g].map(([f, hi, pw, ph, mb], j) => ({ lo: IMG + f, hi: hi && 'hi/' + hi, w: pw, h: ph, mb, alt: `${w.t}, photo ${j + 1}` })), +b.dataset.i, w.t, b);
   };
   if (open === 'music') { DEMOS.mount(c2, i); if (DEMOS.state === 'play' && DEMOS.cur !== i) DEMOS.play(i); } nowPlaying();
   if (open === 'research') paper(store.lang === 'it' && !$('.stm', c2) ? 'it' : 'en');   /* lo statement è solo in inglese */
