@@ -125,7 +125,7 @@ function toEgg() { close(); melting = clk(); burst(1); nav.classList.add('wait')
 const KON = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a'.split(' '); let kon = 0;
 
 /* ---------- colonne ---------- */
-let open = null, work = null, c1 = null, c2 = null;
+let open = null, work = null, c1 = null, c2 = null, faded = null;   /* faded: la colonna di about che si sta ritirando, con la testa ancora dentro */
 const N = 34;
 /* la colonna nasce dalla riga scelta: dal bordo della sua fascia una barra bianca, un po' guasta, si allunga in verticale. poi la colonna si apre da lì */
 const BARMS = 210;
@@ -186,7 +186,7 @@ function follow() {
   if (!Object.hasOwn(SEC, k)) { if (open) close(); return stamp(); } if (open !== k) openSec(k); const i = w ? (SEC[k].pages || []).findIndex(p => slug(p) === w) : -1; if (i < 0) { if (c2) closeWork(); } else if (work !== i) openWork(i); stamp();
 }
 addEventListener('popstate', follow);
-const kill = (el, row) => { if (!el) return; { const b = el.getBoundingClientRect(); if (!calm) GONE.push({ i: el.matches('.c2') ? 1 : 0, l: b.left, w: b.width, u: open01(el), t: performance.now(), fl: el._fl }); if (!calm && row && open01(el) === 1) bar(row, el, true); } el.inert = true; reveal(el, true).then(() => el.remove()); };
+const kill = (el, row) => { if (!el) return; { const b = el.getBoundingClientRect(); if (!calm) GONE.push({ i: el.matches('.c2') ? 1 : 0, l: b.left, w: b.width, u: open01(el), t: performance.now(), fl: el._fl }); if (!calm && row && open01(el) === 1) bar(row, el, true); } el.inert = true; if ($('.head', el)) faded = el; reveal(el, true).then(() => { el.remove(); if (faded === el) faded = null; }); };
 function closeWork() { if (c1) { hold(c1); if (c2) back(c1); } stamp(); if (c2) root.dataset.open = 1; setTimeout(nowPlaying); setTimeout(hint); kill(c2, c1 && $(`.r[data-w="${work}"]`, c1)); c2 = work = null; if (c1) $$('.r[data-w]', c1).forEach(b => b.setAttribute('aria-expanded', false)); }
 function close() { hold(nav); if (c1) back(nav); closeWork(); setTimeout(hint); kill(c1, $(`nav [data-k=${open}]`)); c1 = open = null; delete root.dataset.open; $$('nav button').forEach(b => b.setAttribute('aria-expanded', false)); }
 /* sul telefono quello che si lascia resta sotto, con la sua voce accesa, finché la colonna nuova non ha coperto lo schermo.
@@ -361,6 +361,14 @@ addEventListener('wheel', e => {
 addEventListener('keydown', e => { if (CRK.ph) { if (['Escape', 'Backspace', 'PageUp'].includes(e.key)) { rise(); e.preventDefault(); } if (CRK.ph === 'pad') VOID.key(e); else if (['ArrowDown', 'PageDown', ' '].includes(e.key) && VOID.end) { e.preventDefault(); pad(); } if (!VOID.on) e.preventDefault(); e.stopImmediatePropagation(); } else if (e.key === 'PageDown' && !room(c2) && !room(c1) && !f0(e)) { e.preventDefault(); crack(); } }, true);
 
 /* ---------- ciclo ---------- */
+/* la testa sta sulla tela dietro la pagina: si vede solo nel tratto di colonna già scoperto, che entri da sinistra o da destra.
+   con le aperture a bande o a tenda resta nascosta finché la colonna non è intera, e si forma solo allora */
+function seen(el, b) {
+  const c = getComputedStyle(el).clipPath; if (!c || c === 'none') return [-1e5, 1e5];
+  const m = /^inset\(([^)]*)\)/.exec(c); if (!m) return [0, 0];
+  const v = m[1].trim().split(/\s+/), T = [v[0], v[1] ?? v[0], v[2] ?? v[0], v[3] ?? v[1] ?? v[0]], px = q => q.endsWith('%') ? b.width * parseFloat(q) / 100 : parseFloat(q) || 0;
+  return [b.left + px(T[3]), b.right - px(T[1])];
+}
 /* il nero dietro le colonne si apre come il bianco, da sinistra, fluido, ma gli corre davanti. in chiusura fa il contrario: si ritrae un passo dietro al testo che sparisce */
 const DARK = 190, SHUT = 220, LAG = 40, GONE = [], open01 = el => el._at ? 1 - (1 - cl((performance.now() - el._at - BARMS) / DARK, 0, 1)) ** 2 : 1;
 const wide = (l, w, u, fl) => u > 0 ? (fl ? [l + w * (1 - u), l + w] : [l, l + w * u]) : [0, 0];
@@ -407,10 +415,10 @@ function tick(now) {
   /* con una colonna aperta il logo si ritira a sinistra */
   const s = small(); shrink += ((open && !s ? 1 : 0) - shrink) * (calm ? 1 : Math.min(1, dt * 7));
   if (intro && !calm) introStep(t); else st.box = final();
-  const p = c1 && c1.getBoundingClientRect(); st.dim = dark();   
-  if (open === 'about' && c1 && !(small() && c2)) {
-    const h = $('.head', c1).getBoundingClientRect(); st.headRect = [h.left, h.top, h.width, h.height]; { const q = /^inset\(\S+ ([\d.]+)%/.exec(getComputedStyle(c1).clipPath); st.headClip = q ? p.right - p.width * q[1] / 100 : 1e5; }
-    if (GLX && GLX.head && st.headForm < 1) { if (!st.headForm && !calm) SFX.play(0, 'face', 1.6); } if (GLX && GLX.head) st.headForm = calm ? 1 : Math.min(1, st.headForm + dt * .62);
+  st.dim = dark(); const ac = open === 'about' && c1 ? c1 : faded, p = ac && ac.getBoundingClientRect();
+  if (ac && !(small() && c2)) {
+    const h = $('.head', ac).getBoundingClientRect(); st.headRect = [h.left, h.top, h.width, h.height]; st.headClip = seen(ac, p); const shown = st.headClip[1] - st.headClip[0] > 2;
+    if (GLX && GLX.head && st.headForm < 1 && shown) { if (!st.headForm && !calm) SFX.play(0, 'face', 1.6); } if (GLX && GLX.head && shown) st.headForm = calm ? 1 : Math.min(1, st.headForm + dt * .62);
     const ty = Math.min(.42, .36 + face[0] * .07 + (calm ? 0 : Math.sin(now / 2900) * .035)); st.yaw += (ty - st.yaw) * Math.min(1, dt * 5); st.pitch += (face[1] * .07 - st.pitch) * Math.min(1, dt * 5);
   } else st.headRect = null;   /* la testa si forma una volta sola: poi resta fatta */
   if (GLX) GLX.draw(st, now);

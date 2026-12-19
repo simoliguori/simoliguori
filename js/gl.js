@@ -571,9 +571,9 @@ const GLX = (() => {
     blit(null);
     gate(s, f, t, M);
     if (head && s.headForm > .01 && s.headRect) {
-      const [x, y, w, h] = s.headRect, vis = Math.min(w, s.headClip - x); if (vis < 2 || h < 2) return;   /* mentre la colonna si apre, la testa si scopre con lei */
+      const [x, y, w, h] = s.headRect, [cL, cR] = s.headClip || [-1e5, 1e5], x0 = Math.max(x, cL), vis = Math.min(x + w, cR) - x0; if (vis < 2 || h < 2) return;   /* mentre la colonna si apre, la testa si scopre con lei */
       const u = Math.min(w / head.box[0], h / head.box[1]), X = cv.width, Y = cv.height;
-      gl.enable(gl.SCISSOR_TEST); gl.scissor(x * dpr, Y - (y + h) * dpr, vis * dpr, h * dpr);
+      gl.enable(gl.SCISSOR_TEST); gl.scissor(x0 * dpr, Y - (y + h) * dpr, vis * dpr, h * dpr);
       gl.enable(gl.DEPTH_TEST); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindVertexArray(head.v);
       const o = { view: [(x + w / 2) / vw * 2 - 1, 1 - (y + h * head.box[2]) / vh * 2, u / vw * 2, u / vh * 2], yaw: s.yaw, pit: s.pitch, form: s.headForm, size: Math.max(head.box[3] ? 1.15 : 1.5, u / (head.box[3] || 100)) * dpr, bias: s.solid ? .06 : head.box[5] || (head.box[3] ? .032 : .02), dens: 1.34 * Math.sqrt(240467 / Math.min(320000, Math.max(120000, head.n))), t, kick: s.kick, solid: s.solid ? 1 : 0, grain: head.box[4] || .022, M, ink: s.red > .5 ? [1, .23, .21] : [1, 1, 1] };
       const hn = head.n * [1, .9, .5][lean] | 0; o.size *= [1, 1.16, 1.5][lean];
