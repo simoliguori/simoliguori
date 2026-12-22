@@ -1,28 +1,23 @@
-# eccerobot.xyz (mi·rài)
+# eccerobot.xyz (mi·rài) — portfolio
 
-Sito statico su GitHub Pages: niente build, niente dipendenze. Un push su `main` va online.
+Sito statico senza build né dipendenze. GitHub Pages pubblica su eccerobot.xyz (`CNAME`): ciò che arriva online è visibile subito, quindi chiedi conferma prima del push.
 
-## Lavorare
-- Server: `python -m http.server 8091` dalla radice, poi http://localhost:8091/
-- Prima `git fetch`: su `main` pubblicano più sessioni.
-- Simone prova in locale e dà l'ok prima di ogni pubblicazione.
-- Sintassi: `node --check js/<file>.js`
-- A ogni pubblicazione alzare `?v=N` su tutti gli script in `index.html`. `testa.js` e `paper.js` hanno una versione propria, in `js/head.js` e `js/ui.js`.
+## Provare in locale
+```bash
+python -m http.server 8080   # dalla root, poi http://localhost:8080
+```
+Usa `localhost` o `127.0.0.1`: `js/ui.js` riconosce solo questi e il dominio vero, altrove cambia i percorsi delle immagini.
 
-## Struttura
-- `index.html` + `js/`: la home. `ui.js` menu, colonne e intro, `gl.js` motore WebGL2, `sfx.js` suoni, `void.js` messaggio segreto, `viewer.js` foto, `demos.js` music
-- `covers/` `hi/` `ig/` `paper/` `font/`: dati della home. Anteprime delle foto in `assets/img/previews/`
-- `old.html` (/old) e `old-old.html`: versioni precedenti. `new/` rimanda solo alla home
-- `egg/`: easter egg dal codice Konami. Leggere prima `assets/egg/CLAUDE.md`
-- `zalgo/`: pezzo React a sé
+## Dove sta cosa
+- `index.html` — home: markup e CSS. La logica è in `js/`.
+- `js/gl.js` motore WebGL2 · `js/ui.js` menu, colonne e pagine · `js/viewer.js` visore foto · `js/demos.js` player SoundCloud · `js/sfx.js` suoni · `js/void.js` messaggio segreto · `js/guestbook.js` guestbook (Supabase)
+- `js/bio.js` testi della bio, inglese e italiano · `js/tracks.js` brani
+- `egg/index.html` — easter egg. Prima di toccarlo leggi `assets/egg/CLAUDE.md`.
+- `old.html`, `old-old.html`, `egg-old.html` — versioni archiviate, da non aggiornare. `new/` è solo un redirect alla home.
 
-## Insidie
-- `js/testa.js` pesa 3,7 MB: non aprirlo intero. Anche `assets.js`, `shots.js` e `paper.js` sono generati.
-- La tesi sta in `assets/docs/jumping-is-not-a-crime*.html` e in `js/paper.js`: tenerli allineati, in italiano e in inglese.
-- `zalgo/index.html` è precompilato da JSX e il sorgente non è nel repo.
-- MS Gothic non si può distribuire: fuori da Windows arriva DotGothic16, ridotto ai caratteri usati. Controllare i caratteri nuovi.
-- Guestbook su Supabase: la chiave anon è pubblica. Non togliere `supabase-keepalive.yml`, evita la pausa del progetto.
-
-## Regole
-- Comprimere prima del commit: immagini ≤1280px JPEG q72 progressive, musica mp3 128k stereo, voce 48k mono. Eccezione: `hi/`, alta risoluzione.
-- Non aggiungere effetti, suoni o motivi grafici non chiesti.
+## Trappole
+- **Cache**: dopo una modifica a un file in `js/`, alza `?v=N` su tutti gli script di `index.html`. `testa.js` e `paper.js` si caricano dopo e hanno un `?v` proprio, in `js/head.js` e `js/ui.js`.
+- **File generati**, da non modificare a mano: `js/assets.js`, `js/shots.js`, `js/paper.js`. `js/testa.js` pesa 3,7 MB: non leggerlo intero.
+- **Font**: MS Gothic non si può distribuire. Fuori da Windows si usa DotGothic16, quindi controlla entrambi.
+- **Guestbook**: la chiave Supabase nel codice è pubblica. Il workflow giornaliero `supabase-keepalive.yml` evita la sospensione del progetto: non toglierlo.
+- Rispetta `prefers-reduced-motion` (variabile `calm`) nelle nuove animazioni.
