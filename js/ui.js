@@ -11,16 +11,16 @@ const save = () => { try { localStorage.setItem('mirai-min', JSON.stringify(stor
 const a = (h, t) => `<a href="${h}" target="_blank" rel="noopener"><span>${t}</span></a>`;
 const IG = 'https://www.instagram.com/';
 /* foto: provino a contatto, righe giustificate senza ritagli. l'indice apre il visore */
-const sheet = (k, alt, from, to) => `<div class="sheet">${SHOTS[k].slice(from, to).map(([f, hi, w, h], i) => `<button class="ph" data-g="${k}" data-i="${from + i}" style="--r:${(w / h).toFixed(3)}" aria-label="${alt} ${from + i + 1}, open"><img src="${IMG}${f}" width="${w}" height="${h}" alt="" loading="lazy"><b>${String(from + i + 1).padStart(2, '0')}</b></button>`).join('')}<u></u></div>`;
+const sheet = (k, alt, from, to) => `<div class="sheet">${SHOTS[k].slice(from, to).map(([f, hi, w, h], i) => `<button class="ph" data-g="${k}" data-i="${from + i}" style="--r:${(w / h).toFixed(3)}" aria-label="${alt} ${from + i + 1}, open"><img src="${IMG}${f}" width="${w}" height="${h}" alt="" loading="lazy"></button>`).join('')}<u></u></div>`;
 const spec = o => `<dl>${Object.entries(o).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
 /* la locandina sta in alto, a destra della scheda */
 const top2 = (o, k, alt, i) => `<div class="tp">${spec(o)}${sheet(k, alt, i, i + 1)}</div>`;
-/* video: anteprima nella scheda, il lettore si apre sopra al sito e youtube si carica solo allora */
-const film = (id, t, l = '') => `<h3>watch</h3><button class="ph yt" data-yt="${id}" data-l="${l}" data-t="${t}" aria-label="play ${t}"><img src="https://i.ytimg.com/vi/${id}/maxresdefault.jpg" width="1280" height="720" alt="" loading="lazy"><b>▶ ${t}</b></button>`;
+/* video: anteprima nella scheda, il lettore si apre sopra al sito e youtube si carica solo allora. f = quale fotogramma: la copertina di resonant bends porta il titolo di un altro brano della serata */
+const film = (id, t, l = '', f = 'maxresdefault') => `<h3>watch</h3><button class="ph yt" data-yt="${id}" data-l="${l}" data-t="${t}" aria-label="play ${t}"><img src="https://i.ytimg.com/vi/${id}/${f}.jpg" width="1280" height="720" alt="" loading="lazy"><b>▶ ${t}</b></button>`;
 const WORKS = [
   { t: 'a ga maeba', k: 'm/v', y: '', g: 'maeba', html: () => spec({ what: 'audiovisual work, original music video', shown: `prints from the video, exhibited and sold at ${a(IG + 'santafeira_fest/', 'Santa Feira Festival')}, 2025` }) + film('97KSk3I0vUA', 'a ga maeba, music video') + sheet('maeba', 'a ga maeba, still', 0, 5) + `
     <p>An ambivalent emphasis on both the sonic and visual registers, the two pulling against each other only to converge on the sense of urgency dictated by accelerationism and transhumanism.</p><p>The track samples Kenji Kawai's Making of a Cyborg, the opening cue from Mamoru Oshii's Ghost in the Shell.</p>` },
-  { t: 'resonant bends', k: 'live', y: '2025', g: 'nema', html: () => top2({ what: 'realtime audio-responsive visuals, improvised', with: a(IG + 'nemaensemble/', 'nema ensemble'), where: `Spazio Arena, Avellino<br>Contemporary Speech, ${a('https://progettosonora.it', 'Progetto Sonora')}`, when: 'october 5, 2025', tools: 'touchdesigner' }, 'nema', 'resonant bends, poster', 3) + film('6_2Ete1W8p8', 'resonant bends, full performance', 'PLfsmYX1gM9Xe6KlpNEazfUuI70T0ItmxJ') + sheet('nema', 'resonant bends, projection', 0, 3) + `
+  { t: 'resonant bends', k: 'live', y: '2025', g: 'nema', html: () => top2({ what: 'realtime audio-responsive visuals, improvised', with: a(IG + 'nemaensemble/', 'nema ensemble'), where: `Spazio Arena, Avellino<br>Contemporary Speech, ${a('https://progettosonora.it', 'Progetto Sonora')}`, when: 'october 5, 2025', tools: 'touchdesigner' }, 'nema', 'resonant bends, poster', 3) + film('6_2Ete1W8p8', 'resonant bends, full performance', 'PLfsmYX1gM9Xe6KlpNEazfUuI70T0ItmxJ', 'maxres3') + sheet('nema', 'resonant bends, projection', 0, 3) + `
     <p>A concert-project conceived by NEMA Ensemble exploring timbre as a generative force of musical form. It unfolds as a continuous perceptual journey, listening guided by evolving sonic qualities rather than themes or narratives.</p>` },
   { t: 'last resort', k: 'live', y: '2022', g: 'last', html: () => top2({ what: 'session guitarist', with: 'demoncandy × demoni caramella', where: `${a(IG + 'lastresortstudio/', 'Last Resort Studio')}, opening night<br>Via Carlo De Marco 30, Napoli`, when: 'november 26, 2022' }, 'last', 'last resort, poster', 6) + sheet('last', 'last resort, live', 0, 6) + `
     <p>With the band I re-shaped the beats produced by ${a(IG + 'mr.m0nk3y/', 'Mr. Monkey')} into a rock, analog live arrangement.</p>` }
@@ -33,7 +33,7 @@ const demoList = () => { let y = ''; return DEMOS.L.map((t, i) => (t.y === y ? '
 const NOTES = [
   { t: 'jumping is not a crime', k: 'thesis', html: () => `
     <div class="which" role="group" aria-label="Language"><button data-lang="en">english</button><button data-lang="it">italiano</button></div>
-    <div class="abs"><p>Jumping is not a crime, written for my History of Electronic Music exam.</p>
+    <div class="abs"><p>Written for my History of Electronic Music exam.</p>
     <p>In 1995 Eric Persing puts out a sample CD-ROM, Distorted Reality. The same sounds end up in Silent Hill 2, then in a plugin, then in Atlanta trap, and almost nobody knows where they come from. The thesis follows them through Mark Fisher's hauntology, up to Drain Gang, Yabujin and PC Music.</p></div>
     <article class="paper" aria-live="polite"></article>` },
   { t: 'statement / inspirations', s: 'statement', k: '', html: () => `
@@ -51,7 +51,7 @@ const SEC = {
     <h3>study</h3><p>Electronic music @ Conservatorio S. Pietro a Majella</p>
     <h3>tools</h3><p>Ableton Live · TouchDesigner · Max/MSP · DaVinci Resolve</p></div>` },
   research: { pages: NOTES, html: () => `<div class="list">${NOTES.map((n, i) => row(n.t, i, n.k)).join('')}</div>` },
-  portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(`<em>${String(i + 1).padStart(2, '0')}</em>${w.t}`, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
+  portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(w.t, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
   music: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
   links: { pages: SOCIAL, html: () => `<div class="list">${SOCIAL.map((s, i) => row(s.t, i, '→')).join('')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
   guestbook: { wide: 1, html: GB.html, mount: el => GB.mount(el, () => SFX.play(st.mode, 'ui'), l => emit(l, 0)) }
@@ -186,7 +186,7 @@ function follow() {
   if (!Object.hasOwn(SEC, k)) { if (open) close(); return stamp(); } if (open !== k) openSec(k); const i = w ? (SEC[k].pages || []).findIndex(p => slug(p) === w) : -1; if (i < 0) { if (c2) closeWork(); } else if (work !== i) openWork(i); stamp();
 }
 addEventListener('popstate', follow);
-const kill = (el, row) => { if (!el) return; { const b = el.getBoundingClientRect(); if (!calm) GONE.push({ i: el.matches('.c2') ? 1 : 0, l: b.left, w: b.width, u: open01(el), t: performance.now(), fl: el._fl }); if (!calm && row && open01(el) === 1) bar(row, el, true); } el.inert = true; if ($('.head', el)) faded = el; reveal(el, true).then(() => { el.remove(); if (faded === el) faded = null; }); };
+const kill = (el, row) => { if (!el) return; { const b = el.getBoundingClientRect(); if (!calm) GONE.push({ i: el.matches('.c2') ? 1 : 0, l: b.left, w: b.width, u: open01(el), t: performance.now(), fl: el._fl }); if (!calm && row && open01(el) === 1) bar(row, el, true); } el.inert = true; if ($('.head', el)) faded = el; reveal(el, true).then(() => { el.remove(); relay(); if (faded === el) faded = null; }); };
 function closeWork() { if (c1) { hold(c1); if (c2) back(c1); } stamp(); if (c2) root.dataset.open = 1; setTimeout(nowPlaying); setTimeout(hint); kill(c2, c1 && $(`.r[data-w="${work}"]`, c1)); c2 = work = null; if (c1) $$('.r[data-w]', c1).forEach(b => b.setAttribute('aria-expanded', false)); }
 function close() { hold(nav); if (c1) back(nav); closeWork(); setTimeout(hint); kill(c1, $(`nav [data-k=${open}]`)); c1 = open = null; delete root.dataset.open; $$('nav button').forEach(b => b.setAttribute('aria-expanded', false)); }
 /* sul telefono quello che si lascia resta sotto, con la sua voce accesa, finché la colonna nuova non ha coperto lo schermo.
@@ -199,7 +199,7 @@ function under(el, c) {
 /* tornando indietro il contrario: la colonna si ritira verso destra e quello che c'era sotto ricompare dietro al suo bordo */
 function back(el) { if (small() && !calm && st.mode === 0) el._back = el.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: SHUT, easing: 'linear' }); }
 function hold(el) { el._tk = null; el.classList.remove('keep'); el._push?.cancel(); el._back?.cancel(); el._push = el._back = null; }
-function mk(cls, html, row) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; d._fl = small(); document.body.insertBefore(d, band); busy = 0; d._rv = reveal(d, false, row); emit(d, 120 + BARMS); return d; }
+function mk(cls, html, row) { const d = document.createElement('section'); d.className = 'col ' + cls; d.innerHTML = html; d._fl = small(); document.body.insertBefore(d, band); busy = 0; relay(); d._rv = reveal(d, false, row); emit(d, 120 + BARMS); return d; }
 /* uscire si sente: solo quando è chi guarda a tornare indietro, non quando si passa da una voce all'altra */
 const leave = n => { n === 2 ? closeWork() : close(); SFX.play(st.mode, 'back'); };
 function openSec(k) {
@@ -212,7 +212,7 @@ function openSec(k) {
 }
 function openWork(i) {
   if (work === i) return leave(2); const fresh = !c2; closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'music' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'research' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
-  c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${num}</i></h2>` + (w.html ? w.html() : DEMOS.html(i)) + (w.html && num ? `<div class="pn">${n > 2 ? `<button data-go="${pv}">← ${P[pv].t}</button>` : '<i></i>'}<button data-go="${nx}">${P[nx].t} →</button></div>` : ''), $(`.r[data-w="${i}"]`, c1));
+  c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${open === 'portfolio' ? '' : num}</i></h2>` + (w.html ? w.html() : DEMOS.html(i)) + (w.html && num ? `<div class="pn">${n > 2 ? `<button data-go="${pv}">← ${P[pv].t}</button>` : '<i></i>'}<button data-go="${nx}">${P[nx].t} →</button></div>` : ''), $(`.r[data-w="${i}"]`, c1));
   if (fresh) under(c1, c2); c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = () => leave(2); root.dataset.open = 2; stamp(); SFX.play(st.mode, 'ui'); hint();
   c2.onclick = e => {
     const b = e.target.closest('button,a[href^="#"]'); if (!b) return;
@@ -250,7 +250,7 @@ const view = (l, i, title, from) => VIEW.open(l, i, { title, sfx: (n, ...x) => S
 /* il paper intero, testo identico all'originale: si carica solo quando lo si apre */
 function paper(l) {
   if (!$('.stm', c2)) { store.lang = l; save(); } $$('[data-lang]', c2).forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l)); const el = $('.paper,.stm', c2), stm = el.matches('.stm'), put = () => { if (el.isConnected) { el.lang = l; el.innerHTML = stm ? BIO[l].replaceAll('@@', IMG) : PAPER[l]; emit(el, 0); } };
-  if (stm || typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'js/paper.js?v=3'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The thesis didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
+  if (stm || typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'js/paper.js?v=4'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The thesis didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
 }
 /* la testa si carica una volta sola */
 const HEAD = [2.2, 2.78, .50, 128, .007];   /* riquadro e grana */
@@ -265,8 +265,11 @@ addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my =
 /* click nel vuoto, ovunque sullo sfondo: l'unico modo di farlo glitchare */
 for (const v of ['#hit', '#gl']) $(v).onclick = e => { if (intro || melting || CRK.ph) return; burst(1); if (!calm) { st.pk = [e.clientX, e.clientY]; st.pw = .85 + R() * .4; } melt = clk() + 1900; st.surge = 1; setTimeout(() => SFX.play(st.mode, 'drip'), 620); };
 
-/* fascia: la stessa sotto il mouse e sotto le freccette, da bordo a bordo */
-const lay = r => { const b = r.getBoundingClientRect(); band.style.left = b.left + 'px'; band.style.top = b.top + 'px'; band.style.height = b.height + 'px'; };
+/* fascia: la stessa sotto il mouse e sotto le freccette. va fino in fondo allo schermo se a destra è libero, altrimenti si ferma dove comincia la colonna aperta: da lì continuano le voci di quella */
+const lay = r => { const b = r.getBoundingClientRect(); band.style.left = b.left + 'px'; band.style.top = b.top + 'px'; band.style.height = b.height + 'px';
+  const n = small() ? null : $(r.closest('nav') ? '.c1' : '.c2'); band.style.right = n ? innerWidth - n.getBoundingClientRect().left + 'px' : '';
+  band.style.visibility = n && r.getAttribute('aria-expanded') === 'true' ? 'hidden' : ''; };   /* la voce aperta è già accesa: due inversioni si annullerebbero */
+const relay = () => { if (band._r && band._r.isConnected) lay(band._r); };   /* una colonna si è aperta o ha finito di chiudersi */
 function mark2(r, mute) {
   const w = r && r.closest('nav,.col')?._ok - performance.now(); if (w > 0 && band._w === r) return; clearTimeout(band._t); band._w = null;
   if (w > 0) { band.classList.remove('on'); band._r = null; band._w = r; band._t = setTimeout(() => { band._w = null; if (r.isConnected && !r.closest('[inert]')) mark2(r, mute); }, w + 10); return; }   /* aspetta che le lettere siano arrivate */

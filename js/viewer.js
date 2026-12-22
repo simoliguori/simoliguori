@@ -7,7 +7,7 @@ const VIEW = (() => {
   const R = Math.random, cl = (v, a, b) => v < a ? a : v > b ? b : v, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const box = document.createElement('div'); box.id = 'view'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
   box.innerHTML = `<div class="stage"><canvas role="img"></canvas><div class="holo"><u></u></div></div><div class="ld" hidden><b>loading</b><i><u></u></i><small></small></div><p class="vt" aria-live="polite"></p><div class="vb">
-    <button data-v="prev" aria-label="previous photo"><kbd>←</kbd></button><span class="vn"></span><button data-v="next" aria-label="next photo"><kbd>→</kbd></button>
+    <button data-v="prev" aria-label="previous photo"><kbd>←</kbd></button><button data-v="next" aria-label="next photo"><kbd>→</kbd></button>
     <button data-v="zoom" aria-pressed="false"><kbd>↵</kbd><i>zoom</i></button><button data-v="close"><kbd>back</kbd></button></div>`;
   document.body.append(box);
   const stage = box.firstChild, cv = stage.firstChild, holo = stage.lastChild, ld = box.children[1], g = cv.getContext('2d', { alpha: false }), $ = q => box.querySelector(q), btn = k => $(`[data-v=${k}]`);
@@ -134,7 +134,7 @@ const VIEW = (() => {
 
   /* ---------- comandi ---------- */
   function bar() {
-    const p = list[at], z = cam.z > 1.01; if (!ld.hidden && p.pc !== undefined) busy(p); $('.vn').textContent = `${String(at + 1).padStart(2, '0')}/${String(list.length).padStart(2, '0')}`; $('.vt').textContent = title + (p.cap ? ' / ' + p.cap : ''); cv.setAttribute('aria-label', p.alt || title);
+    const p = list[at], z = cam.z > 1.01; if (!ld.hidden && p.pc !== undefined) busy(p); $('.vt').textContent = title + (p.cap ? ' / ' + p.cap : ''); cv.setAttribute('aria-label', p.alt || title);
     btn('zoom').setAttribute('aria-pressed', z); btn('zoom').lastChild.textContent = z ? 'zoom out' : 'zoom'; btn('prev').disabled = btn('next').disabled = list.length < 2; btn('close').setAttribute('aria-label', z ? 'zoom out' : 'close');
   }
   async function show(i, kind) {
