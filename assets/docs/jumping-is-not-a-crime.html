@@ -410,6 +410,33 @@ li { margin: 0.25em 0; }
   word-break: break-all;
 }
 
+/* ---- video youtube: didascalia = scheda tutta cliccabile, nel testo e in nota = riquadro con la freccia ---- */
+a[href*="youtu.be"] {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 6px;
+  line-height: 1.5;
+  background: var(--bg-soft);
+  border: 1px solid var(--table-border);
+  border-radius: 5px;
+}
+a[href*="youtu.be"] em { color: inherit; }
+a[href*="youtu.be"]::after { content: "\00a0↗"; }
+a[href*="youtu.be"]:hover { border-color: var(--link); }
+.image-captions-caption:has(a[href*="youtu.be"]) {
+  position: relative;
+  margin-top: 6px;
+  padding: 8px 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--table-border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.image-captions-caption:has(a[href*="youtu.be"])::after { content: "youtube ↗"; display: block; margin-top: 4px; color: var(--link); }
+.image-captions-caption a[href*="youtu.be"] { display: inline; padding: 0; background: none; border: 0; }
+.image-captions-caption a[href*="youtu.be"]::after { content: ""; position: absolute; inset: 0; }
+.image-captions-caption:has(a[href*="youtu.be"]:hover) { border-color: var(--link); }
+
 /* ---- footnotes ---- */
 .footnote {
   font-size: 0.85em;

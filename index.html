@@ -99,6 +99,12 @@ dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:3px 12px;margin-bo
 .paper .emb em{font-style:normal;color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.paper .emb i{opacity:var(--dim)}
 .paper .emb:hover,.paper .emb:focus-visible{border-color:var(--ink)}.paper .emb:hover b,.paper .emb:focus-visible b{background:var(--ink);color:#000}
 @media (max-width:760px){.paper .emb{grid-template-columns:minmax(0,1fr);font-size:14px}.paper .emb img{height:auto}.paper .emb b{white-space:normal}}
+/* video youtube nella tesi: didascalia = scheda tutta cliccabile, nel testo e in nota = riquadro con la freccia */
+.paper a[href*="youtu.be"]{border:1px solid rgba(255,255,255,.28);padding:0 5px;text-decoration:none;display:inline-block;max-width:100%;line-height:1.5}.paper a[href*="youtu.be"]::after{content:"\00a0↗"}
+.paper a[href*="youtu.be"]:hover,.paper a[href*="youtu.be"]:focus-visible{border-color:var(--ink)}
+.paper figcaption:has(a[href*="youtu.be"]){position:relative;border:1px solid rgba(255,255,255,.28);background:#000;padding:8px 10px;overflow-wrap:anywhere}.paper figcaption:has(a[href*="youtu.be"])::after{content:"youtube ↗";display:block;margin-top:4px;color:var(--ink)}
+.paper figcaption a[href*="youtu.be"]{display:inline;border:0;padding:0;color:var(--ink)}.paper figcaption a[href*="youtu.be"]::after{content:"";position:absolute;inset:0}
+.paper figcaption:has(a[href*="youtu.be"]:hover),.paper figcaption:has(a[href*="youtu.be"]:focus-visible){border-color:var(--ink)}.paper figcaption a[href*="youtu.be"]:hover,.paper figcaption a[href*="youtu.be"]:focus-visible{background:var(--ink);color:#000}
 /* i testi lunghi si leggono a 14px, il resto resta piccolo */
 @media (min-width:761px){.abs,.paper,.stm{font-size:14px}}
 
