@@ -250,7 +250,7 @@ const view = (l, i, title, from) => VIEW.open(l, i, { title, sfx: (n, ...x) => S
 /* il paper intero, testo identico all'originale: si carica solo quando lo si apre */
 function paper(l) {
   if (!$('.stm', c2)) { store.lang = l; save(); } $$('[data-lang]', c2).forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l)); const el = $('.paper,.stm', c2), stm = el.matches('.stm'), put = () => { if (el.isConnected) { el.lang = l; el.innerHTML = stm ? BIO[l].replaceAll('@@', IMG) : PAPER[l]; emit(el, 0); } };
-  if (stm || typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'js/paper.js?v=4'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The thesis didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
+  if (stm || typeof PAPER !== 'undefined') return put(); el.textContent = 'loading'; const s = document.createElement('script'); s.src = 'js/paper.js?v=5'; s.onload = put; s.onerror = () => { s.remove(); el.innerHTML = `<p>The thesis didn't load. ${a('https://eccerobot.xyz/assets/docs/jumping-is-not-a-crime' + (l === 'en' ? '-en' : '') + '.html', 'Read it here')}</p>`; }; document.head.append(s);
 }
 /* la testa si carica una volta sola */
 const HEAD = [2.2, 2.78, .50, 128, .007];   /* riquadro e grana */
