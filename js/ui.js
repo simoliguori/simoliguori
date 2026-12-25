@@ -54,7 +54,7 @@ const SEC = {
   portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(w.t, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
   music: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
   links: { pages: SOCIAL, html: () => `<div class="list">${SOCIAL.map((s, i) => row(s.t, i, '→')).join('')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
-  guestbook: { wide: 1, html: GB.html, mount: el => GB.mount(el, () => SFX.play(st.mode, 'ui'), l => emit(l, 0)) }
+  guestbook: { wide: 1, html: GB.html, mount: el => GB.mount(el, () => SFX.play(st.mode, 'ui'), l => emit(l, 0), born) }
 };
 
 /* ---------- stato del logo ---------- */
@@ -173,6 +173,11 @@ function emit(el, wait = 160) {
     if (e.matches('.r')) { setTimeout(() => scramble($('span', e)), d); settle(e.closest('.col'), d + 450); }
   }
   busy = now + from + n * step;
+}
+/* un messaggio appena pubblicato: gli altri scendono a fargli posto, lui si apre come una colonna e poi il testo si scopre riga per riga */
+function born(a) {
+  if (calm) return; const h = a.offsetHeight; a._fl = small(); busy = 0; reveal(a); emit(a, 200);
+  a.style.overflow = 'hidden'; a.animate([{ height: 0, paddingTop: 0, paddingBottom: 0 }, { height: h + 'px' }], { duration: 340, easing: 'cubic-bezier(.25,.6,.35,1)' }).finished.catch(() => {}).then(() => { a.style.overflow = ''; });
 }
 /* indirizzi: #portfolio, #portfolio/resonant-bends. ogni sezione e ogni lavoro ha il suo, e il tasto indietro del browser torna sui propri passi */
 const slug = p => p.s || p.t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || String(p.n);
