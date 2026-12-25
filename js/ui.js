@@ -54,7 +54,7 @@ const SEC = {
   portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(w.t, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
   music: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
   links: { pages: SOCIAL, html: () => `<div class="list">${SOCIAL.map((s, i) => row(s.t, i, '→')).join('')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
-  guestbook: { wide: 1, html: GB.html, mount: el => GB.mount(el, () => SFX.play(st.mode, 'ui'), l => emit(l, 0), born) }
+  guestbook: { wide: 1, html: GB.html, mount: el => GB.mount(el, () => SFX.play(st.mode, 'ui'), l => emit(l, 0), NOTE) }
 };
 
 /* ---------- stato del logo ---------- */
@@ -159,26 +159,42 @@ function scramble(el) { // solo testi brevi, restano leggibili a fine corsa
 /* ogni testo del sito nasce allo stesso modo: riga per riga dall'alto, ogni riga a blocchetti da sinistra, col suo granello di suono.
    un paragrafo non è un blocco solo: si scopre una riga alla volta, con una sagoma a scala */
 const TEXT = 'p,li,dt,dd,h1,h2,h3,figcaption'; let busy = 0;
-function emit(el, wait = 160) {
+const ROWMS = 300, pace = n => Math.min(95, Math.max(26, 900 / n));
+/* la sagoma a scala di m righe alte lh. inv: il contrario, quello che resta da coprire */
+function stairs(m, lh, step, inv) {
+  const T = (m - 1) * step + ROWMS, F = Math.ceil(T / 37.5), K = [], e = inv ? '100%' : '0';
+  for (let f = 0; f <= F; f++) { const P = [e + ' 0']; for (let j = 0; j < m; j++) { const x = cl(Math.floor((f / F * T - j * step) / ROWMS * 8 + .001) / 8, 0, 1) * 100; P.push(`${x}% ${j * lh}px`, `${x}% ${j === m - 1 ? '100%' : (j + 1) * lh + 'px'}`); } P.push(e + ' 100%'); K.push({ clipPath: `polygon(${P.join(',')})`, easing: 'steps(1,end)' }); }
+  return K;
+}
+function emit(el, wait = 160, only) {
   if (calm) return;
-  const all = $$('.r,.ph,.cv,.ct,.card,' + TEXT, el).filter(e => e.offsetParent && !e.closest('.r *')), now = performance.now(), from = Math.max(wait, busy - now), L = [];
+  const all = (only || $$('.r,.ph,.cv,.ct,.card,' + TEXT, el)).filter(e => e.offsetParent && !e.closest('.r *')), now = performance.now(), from = Math.max(wait, busy - now), L = [];
   for (const e of all) { if (e.querySelector('.r,.ph,.cv,' + TEXT)) continue; const b = e.getBoundingClientRect(); if (b.height < 1 || b.top >= innerHeight || b.bottom <= 0) continue;
     const lh = e.matches(TEXT) && !e.querySelector('input,textarea') ? parseFloat(getComputedStyle(e).lineHeight) || b.height : b.height; L.push([e, Math.max(1, Math.min(Math.round(b.height / lh), Math.ceil((innerHeight - b.top) / lh))), lh]); if (L.length >= 60) break; }
-  const n = L.reduce((s, l) => s + l[1], 0), step = Math.min(95, Math.max(26, 900 / n)), D = 300; let i = 0;
+  const n = L.reduce((s, l) => s + l[1], 0), step = pace(n), D = ROWMS; let i = 0;
   for (const [e, m, lh] of L) {
     const d = from + i * step;
     for (let j = 0; j < m; j++, i++) if (i < 34) { const q = i; setTimeout(() => { if (e.isConnected && !e.closest('[inert]')) SFX.play(0, 'row', q / Math.max(1, Math.min(n, 34) - 1), q, q === Math.min(n, 34) - 1); }, from + q * step); }
     if (m === 1) e.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: D, delay: d, fill: 'backwards', easing: 'steps(8)' });
-    else { const T = (m - 1) * step + D, F = Math.ceil(T / 37.5), K = []; for (let f = 0; f <= F; f++) { const P = ['0 0']; for (let j = 0; j < m; j++) { const x = cl(Math.floor((f / F * T - j * step) / D * 8 + .001) / 8, 0, 1) * 100; P.push(`${x}% ${j * lh}px`, `${x}% ${j === m - 1 ? '100%' : (j + 1) * lh + 'px'}`); } P.push('0 100%'); K.push({ clipPath: `polygon(${P.join(',')})`, easing: 'steps(1,end)' }); } e.animate(K, { duration: T, delay: d, fill: 'backwards' }); }
+    else e.animate(stairs(m, lh, step), { duration: (m - 1) * step + D, delay: d, fill: 'backwards' });
     if (e.matches('.r')) { setTimeout(() => scramble($('span', e)), d); settle(e.closest('.col'), d + 450); }
   }
   busy = now + from + n * step;
 }
-/* un messaggio appena pubblicato: gli altri scendono a fargli posto, lui si apre come una colonna e poi il testo si scopre riga per riga */
-function born(a) {
-  if (calm) return; const h = a.offsetHeight; a._fl = small(); busy = 0; reveal(a); emit(a, 200);
-  a.style.overflow = 'hidden'; a.animate([{ height: 0, paddingTop: 0, paddingBottom: 0 }, { height: h + 'px' }], { duration: 340, easing: 'cubic-bezier(.25,.6,.35,1)' }).finished.catch(() => {}).then(() => { a.style.overflow = ''; });
-}
+/* guestbook. un messaggio appena pubblicato: gli altri scendono a fargli posto, lui si apre come una colonna e poi il testo si scopre riga per riga */
+const tall = (a, h0, h1, ms = 340) => { const P = h => h ? {} : { paddingTop: 0, paddingBottom: 0, borderTopWidth: 0 }; a.style.overflow = 'hidden'; return a.animate([{ height: h0 + 'px', ...P(h0) }, { height: h1 + 'px', ...P(h1) }], { duration: ms, easing: 'cubic-bezier(.25,.6,.35,1)', fill: h1 ? 'none' : 'forwards' }).finished.catch(() => {}).then(() => { a.style.overflow = ''; }); };
+const NOTE = {
+  born(a) { if (calm) return; a._fl = small(); busy = 0; tall(a, 0, a.offsetHeight); reveal(a); emit(a, 200); },
+  /* cancellato: si richiude come una colonna, poi gli altri risalgono */
+  async gone(a) { a.inert = true; if (!calm) { a._fl = small(); await reveal(a, true); await tall(a, a.offsetHeight, 0, 260); } a.remove(); },
+  /* modificato: il testo nuovo si scrive sopra il vecchio, che sparisce dietro allo stesso bordo. h0: quanto era alto il messaggio prima del cambio */
+  over(a, t, was, h0) {
+    if (calm) return; const o = t.cloneNode(); o.textContent = was; o.setAttribute('aria-hidden', 'true'); a.style.position = 'relative'; a.append(o); o.style.cssText = `position:absolute;left:0;right:0;top:${t.offsetTop}px`;
+    const h1 = a.offsetHeight; t.style.minHeight = o.offsetHeight + 'px';   /* se il nuovo è più corto, i tasti aspettano che il vecchio sia coperto e poi risalgono */
+    const lh = parseFloat(getComputedStyle(t).lineHeight), rows = e => Math.max(1, Math.round(e.offsetHeight / lh)), step = pace(rows(t)), m = rows(o), h = a.offsetHeight; tall(a, h0, h); busy = 0; emit(t, 0, [t]);
+    o.animate(stairs(m, lh, step, true), { duration: (m - 1) * step + ROWMS, fill: 'both' }).finished.catch(() => {}).then(() => { o.remove(); t.style.minHeight = ''; if (h > h1 && a.isConnected && !a.inert && !t.firstElementChild) tall(a, h, h1, 200); });
+  }
+};
 /* indirizzi: #portfolio, #portfolio/resonant-bends. ogni sezione e ogni lavoro ha il suo, e il tasto indietro del browser torna sui propri passi */
 const slug = p => p.s || p.t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || String(p.n);
 let due = 0, swap = false; const TITLE = document.title;
