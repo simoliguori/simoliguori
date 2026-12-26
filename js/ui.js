@@ -53,7 +53,7 @@ const SEC = {
   research: { pages: NOTES, html: () => `<div class="list">${NOTES.map((n, i) => row(n.t, i, n.k)).join('')}</div>` },
   portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(w.t, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
   music: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
-  links: { pages: SOCIAL, html: () => `<div class="list">${SOCIAL.map((s, i) => row(s.t, i, '→')).join('')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
+  links: { pages: SOCIAL, html: () => `<div class="list">${SOCIAL.map((s, i) => row(s.t, i, '→')).join('')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${out('https://www.youtube.com/@eccerobot-xyz', 'youtube')}${SOON}</div>` },
   guestbook: { wide: 1, html: GB.html, mount: el => GB.mount(el, () => SFX.play(st.mode, 'ui'), l => emit(l, 0), NOTE) }
 };
 
