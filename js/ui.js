@@ -59,12 +59,12 @@ const SEC = {
   commissions: { wide: 1, html: () => `<div class="com"><p>open for work, remote or in Napoli.</p>
     <h3>what i do</h3><dl>
     <dt>live visuals</dt><dd>realtime and audio-reactive, for concerts, dj sets and festivals. played live, or delivered as loops or a touchdesigner project.<br><a href="#portfolio/resonant-bends">→ resonant bends</a></dd>
-    <dt>music videos</dt><dd>experimental videos and visualizers, built around your track.<br><a href="#portfolio/a-ga-maeba">→ a ga maeba</a></dd>
+    <dt>music videos</dt><dd>experimental videos and visualizers, built around your track.<br><a href="${IG}eccerobot/" target="_blank" rel="noopener">@eccerobot ↗</a></dd>
     <dt>sound design</dt><dd>for video, performances and installations.<br><a href="#music">→ music</a></dd>
     <dt>web design</dt><dd>for musicians, ensembles and artists, designed around your work.</dd></dl>
     <h3>how it works</h3><p>1. you tell me what you have in mind<br>2. i reply with a quote and a timeline<br>3. half of the payment upfront, then i start<br>4. i send a first sketch, we agree on the direction<br>5. i finish the work, you pay the other half</p>
     <h3>what to send me</h3><p>what it is, date or deadline, place, budget, references. the track, if there is one.</p>
-    <h3>contact me</h3></div><div class="ct3"><a class="r" href="${MAIL}"><span>contact@eccerobot.xyz</span><i>→</i></a>${out('https://it.fiverr.com/simoliguori', 'fiverr')}${out('https://www.malt.com/profile/simoneliguori', 'malt')}</div>` },
+    <h3>contact me</h3></div><div class="ct3"><a class="r" href="${MAIL}"><span>contact@eccerobot.xyz</span><i>→</i></a>${out(IG + 'eccerobot/', 'instagram dm, @eccerobot')}${out('https://it.fiverr.com/simoliguori', 'fiverr')}${out('https://www.malt.com/profile/simoneliguori', 'malt')}</div>` },
   guestbook: { wide: 1, html: GB.html, mount: el => GB.mount(el, () => SFX.play(st.mode, 'ui'), l => emit(l, 0), NOTE) }
 };
 
