@@ -28,7 +28,7 @@ const WORKS = [
 const row = (t, i, m = '') => `<button class="r" data-w="${i}" aria-expanded="false"><span>${t}</span>${m && `<i>${m}</i>`}</button>`, out = (h, t) => `<a class="r" href="${h}" target="_blank" rel="noopener"><span>${t}</span><i>↗</i></a>`;
 /* bandcamp non c'è ancora: spento, e al passaggio lo dice */
 const SOON = `<button class="r soon" aria-disabled="true" aria-label="bandcamp, soon"><span>bandcamp</span><i>soon™</i></button>`;
-const demoList = () => { let y = ''; return DEMOS.L.map((t, i) => (t.y === y ? '' : `<p class="k">${(y = t.y) === '22-24' ? '2022-24, unmixed and unmastered' : y}</p>`) + row(`<em>${String(t.n).padStart(2, '0')}</em>${t.t}`, i, DEMOS.mm(t.ms))).join(''); };
+const demoList = () => { let y = ''; return DEMOS.L.map((t, i) => (t.y === y ? '' : `<p class="k">${(y = t.y) === '22-24' ? '2022-24, unmixed and unmastered' : y}</p>`) + row(t.t, i, DEMOS.mm(t.ms))).join(''); };
 /* ricerca: prima la tesi, poi lo statement */
 const NOTES = [
   { t: 'jumping is not a crime', k: 'thesis', html: () => `
@@ -246,7 +246,7 @@ function openSec(k) {
     for (const n of ['touchstart', 'touchmove']) h.addEventListener(n, at, { passive: true }); for (const n of ['touchend', 'touchcancel']) h.addEventListener(n, () => { face = [0, 0]; }); }
 }
 function openWork(i) {
-  if (work === i) return leave(2); const fresh = !c2; closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'music' ? `${String(w.n).padStart(2, '0')}/${n}, ${w.y === '22-24' ? '2022-24' : w.y}` : open !== 'research' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
+  if (work === i) return leave(2); const fresh = !c2; closeWork(); work = i; $(`.r[data-w="${i}"]`, c1).setAttribute('aria-expanded', true); const P = SEC[open].pages, w = P[i], n = P.length, pv = (i + n - 1) % n, nx = (i + 1) % n, num = open === 'music' ? (w.y === '22-24' ? '2022-24' : w.y) : open !== 'research' ? `${String(i + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : '';
   c2 = mk('c2 ' + open, `<button class="back">← ${open}</button><h2 class="ti"><span>${w.t}</span><i>${open === 'portfolio' ? '' : num}</i></h2>` + (w.html ? w.html() : DEMOS.html(i)) + (w.html && num ? `<div class="pn">${n > 2 ? `<button data-go="${pv}">← ${P[pv].t}</button>` : '<i></i>'}<button data-go="${nx}">${P[nx].t} →</button></div>` : ''), $(`.r[data-w="${i}"]`, c1));
   if (fresh) under(c1, c2); c2.setAttribute('aria-label', w.t); $('.back', c2).onclick = () => leave(2); root.dataset.open = 2; stamp(); SFX.play(st.mode, 'ui'); hint();
   c2.onclick = e => {
