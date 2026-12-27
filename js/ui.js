@@ -44,6 +44,8 @@ const NOTES = [
 const insta = (t, u, f) => ({ t, html: () => spec({ account: a(IG + u + '/', '@' + u) }) + `<div class="igw"><div class="ig"><a href="${IG}${u}/" target="_blank" rel="noopener" aria-label="latest posts by ${u}, open on instagram"><img src="ig/${f}.webp" width="1120" height="740" alt="the latest six posts by ${u}"></a><iframe src="${IG}${u}/embed/" title="latest posts by ${u} on instagram" tabindex="-1" scrolling="no" referrerpolicy="no-referrer"></iframe></div></div><p><a href="${IG}${u}/" target="_blank" rel="noopener">open on instagram ↗</a></p>` });
 addEventListener('message', e => { if (e.origin !== 'https://www.instagram.com') return; let m = e.data; try { if (typeof m === 'string') m = JSON.parse(m); } catch (x) { return; } if (m?.type !== 'MEASURE' || !(m.details?.height > 300)) return; const f = $$('.ig iframe').find(f => f.contentWindow === e.source); if (f) setTimeout(() => f.parentNode.classList.add('in'), 900); });
 const SOCIAL = [insta('instagram, av work', 'eccerobot', 'eccerobot'), insta('instagram, personal', 'mi.rai____', 'mi.rai')];
+/* commissioni: l'email si apre con le domande già scritte */
+const MAIL = 'mailto:contact@eccerobot.xyz?subject=commission&body=' + encodeURIComponent(['what it is:', 'date or deadline:', 'place:', 'budget:', 'references:'].join('\r\n\r\n'));
 const SEC = {
   about: { wide: 1, html: () => `<div class="head" aria-label="Point cloud of my head" role="img"></div><div class="bio"><p>simone liguori, funny man likes funny beep boop music</p>
     <h3>identity</h3><p>Name: Simone Liguori<br>Pronouns: he / they<br>Location: Napoli, IT</p>
@@ -53,6 +55,15 @@ const SEC = {
   research: { pages: NOTES, html: () => `<div class="list">${NOTES.map((n, i) => row(n.t, i, n.k)).join('')}</div>` },
   portfolio: { pages: WORKS, html: () => `<div class="list">${WORKS.map((w, i) => row(w.t, i, [w.k, w.y].filter(Boolean).join(' '))).join('')}</div>` },
   music: { pages: DEMOS.L, html: () => `<div class="list dm">${demoList()}<p class="k">elsewhere</p>${out('https://soundcloud.com/eccerobot', 'soundcloud')}${SOON}</div>` },
+  commissions: { wide: 1, html: () => `<div class="com"><p>open for work, remote or in Napoli.</p>
+    <h3>what i do</h3><dl>
+    <dt>live visuals</dt><dd>realtime and audio-reactive, for concerts, dj sets and festivals. played live, or delivered as loops or a touchdesigner project.<br><a href="#portfolio/resonant-bends">→ resonant bends</a></dd>
+    <dt>music videos</dt><dd>experimental videos and visualizers, built around your track.<br><a href="#portfolio/a-ga-maeba">→ a ga maeba</a></dd>
+    <dt>sound design</dt><dd>for video, performances and installations.<br><a href="#music">→ music</a></dd>
+    <dt>websites</dt><dd>for musicians, ensembles and artists, designed around your work.</dd></dl>
+    <h3>how it works</h3><p>1. you tell me what you have in mind<br>2. i reply with a quote and a timeline<br>3. half of the payment upfront, then i start<br>4. i send a first sketch, we agree on the direction<br>5. i finish the work, you pay the other half</p>
+    <h3>what to send me</h3><p>what it is, date or deadline, place, budget, references. the track, if there is one.</p>
+    <h3>contact me</h3></div><div class="ct3"><a class="r" href="${MAIL}"><span>contact@eccerobot.xyz</span><i>→</i></a>${out('https://it.fiverr.com/simoliguori', 'fiverr')}${out('https://www.malt.com/profile/simoneliguori', 'malt')}</div>` },
   links: { pages: SOCIAL, html: () => `<div class="list">${SOCIAL.map((s, i) => row(s.t, i, '→')).join('')}${out('https://soundcloud.com/eccerobot', 'soundcloud')}${out('https://www.youtube.com/@eccerobot-xyz', 'youtube')}${SOON}</div>` },
   guestbook: { wide: 1, html: GB.html, mount: el => GB.mount(el, () => SFX.play(st.mode, 'ui'), l => emit(l, 0), NOTE) }
 };
