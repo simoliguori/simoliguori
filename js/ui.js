@@ -20,7 +20,7 @@ const film = (id, t, l = '', f = 'maxresdefault') => `<h3>watch</h3><button clas
 const WORKS = [
   { t: 'a ga maeba', k: 'm/v', y: '', g: 'maeba', html: () => spec({ what: 'audiovisual work, original music video', shown: `prints from the video, exhibited and sold at ${a(IG + 'santafeira_fest/', 'Santa Feira Festival')}, 2025` }) + film('97KSk3I0vUA', 'a ga maeba, music video') + `<div class="eq">${sheet('maeba', 'a ga maeba, still', 0, 5)}</div>` + `
     <p>An ambivalent emphasis on both the sonic and visual registers, the two pulling against each other only to converge on the sense of urgency dictated by accelerationism and transhumanism.</p><p>The track samples Kenji Kawai's Making of a Cyborg, the opening cue from Mamoru Oshii's Ghost in the Shell.</p>` },
-  { t: 'resonant bends', k: 'live', y: '2025', g: 'nema', html: () => top2({ what: 'realtime audio-responsive visuals, improvised', with: a(IG + 'nemaensemble/', 'nema ensemble'), where: `Spazio Arena, Avellino<br>Contemporary Speech, ${a('https://progettosonora.it', 'Progetto Sonora')}`, when: 'october 5, 2025', tools: 'touchdesigner' }, 'nema', 'resonant bends, poster', 3) + film('6_2Ete1W8p8', 'resonant bends, full performance', 'PLfsmYX1gM9Xe6KlpNEazfUuI70T0ItmxJ', 'nema/cover-resonant-bends.jpg') + sheet('nema', 'resonant bends, projection', 0, 3) + `
+  { t: 'resonant bends', k: 'live', y: '2025', g: 'nema', html: () => top2({ what: 'realtime audio-responsive visuals, improvised', with: a(IG + 'nemaensemble/', 'nema ensemble'), where: `Spazio Arena, Avellino<br>Contemporary Speech, ${a('https://progettosonora.it', 'Progetto Sonora')}`, when: 'october 5, 2025', tools: 'touchdesigner' }, 'nema', 'resonant bends, poster', 3) + film('6_2Ete1W8p8', 'resonant bends, full performance', 'PLfsmYX1gM9Xe6KlpNEazfUuI70T0ItmxJ', 'nema/cover-resonant-bends.jpg') + `<div class="eq two">${sheet('nema', 'resonant bends, live', 0, 3)}</div>` + `
     <p>A concert-project conceived by NEMA Ensemble exploring timbre as a generative force of musical form. It unfolds as a continuous perceptual journey, listening guided by evolving sonic qualities rather than themes or narratives.</p>` },
   { t: 'last resort', k: 'live', y: '2022', g: 'last', html: () => top2({ what: 'session guitarist', with: 'demoncandy × demoni caramella', where: `${a(IG + 'lastresortstudio/', 'Last Resort Studio')}, opening night<br>Via Carlo De Marco 30, Napoli`, when: 'november 26, 2022' }, 'last', 'last resort, poster', 6) + `<div class="lead">${sheet('last', 'last resort, live', 0, 1)}${sheet('last', 'last resort, live', 1, 6)}</div>` + `
     <p>With the band I re-shaped the beats produced by ${a(IG + 'mr.m0nk3y/', 'Mr. Monkey')} into a rock, analog live arrangement.</p>` }
@@ -182,14 +182,17 @@ function emit(el, wait = 160, only) {
   const all = (only || $$('.r,.ph,.cv,.ct,.card,' + TEXT, el)).filter(e => e.offsetParent && !e.closest('.r *')), now = performance.now(), from = Math.max(wait, busy - now), L = [];
   for (const e of all) { if (e.querySelector('.r,.ph,.cv,' + TEXT)) continue; const b = e.getBoundingClientRect(); if (b.height < 1 || b.top >= innerHeight || b.bottom <= 0) continue;
     const lh = e.matches(TEXT) && !e.querySelector('input,textarea') ? parseFloat(getComputedStyle(e).lineHeight) || b.height : b.height; L.push([e, Math.max(1, Math.min(Math.round(b.height / lh), Math.ceil((innerHeight - b.top) / lh))), lh]); if (L.length >= 60) break; }
-  const n = L.reduce((s, l) => s + l[1], 0), step = pace(n), D = ROWMS; let i = 0;
+  const n = L.reduce((s, l) => s + l[1], 0), step = pace(n), D = ROWMS, E = []; let i = 0;
   for (const [e, m, lh] of L) {
     const d = from + i * step;
-    for (let j = 0; j < m; j++, i++) if (i < 34) { const q = i; setTimeout(() => { if (e.isConnected && !e.closest('[inert]')) SFX.play(0, 'row', q / Math.max(1, Math.min(n, 34) - 1), q, q === Math.min(n, 34) - 1); }, from + q * step); }
+    for (let j = 0; j < m; j++, i++) E.push(e);
     if (m === 1) e.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: D, delay: d, fill: 'backwards', easing: 'steps(8)' });
     else e.animate(stairs(m, lh, step), { duration: (m - 1) * step + D, delay: d, fill: 'backwards' });
     if (e.matches('.r')) { setTimeout(() => scramble($('span', e)), d); settle(e.closest('.col'), d + 450); }
   }
+  /* i granelli sono al massimo 34, sparsi su tutta la comparsa: nelle pagine lunghe l'ultimo cade quando l'ultima riga ha finito di scoprirsi */
+  const G = Math.min(n, 34), span = (n - 1) * step + D * Math.min(1, n / 34);
+  for (let q = 0; q < G; q++) { const u = q / Math.max(1, G - 1), e = E[Math.round(u * (n - 1))]; setTimeout(() => { if (e.isConnected && !e.closest('[inert]')) SFX.play(0, 'row', u, q, q === G - 1); }, from + u * span); }
   busy = now + from + n * step;
 }
 /* guestbook. un messaggio appena pubblicato: gli altri scendono a fargli posto, lui si apre come una colonna e poi il testo si scopre riga per riga */
